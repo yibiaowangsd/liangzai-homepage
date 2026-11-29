@@ -1,0 +1,13 @@
+version=OpenSSL 3.5.9 29 Sep 2026 pid=13
+established before load: TLS1.3 group=x25519 signature=ecdsa_secp256r1_sha256 trust=OK application=OK
+provider=loaded EVP KEM=found EVP signature=found
+old_ctx group=0 sigalg=0; new_ctx group=1 sigalg=1
+old_ctx real hybrid: TLS1.3 group=X25519MLKEM768 signature=ecdsa_secp256r1_sha256 trust=OK application=OK
+old_ctx builtin: TLS1.3 group=x25519 signature=ecdsa_secp256r1_sha256 trust=OK application=OK
+new_ctx test group: TLS1.3 group=xorkemgroup signature=ecdsa_secp256r1_sha256 trust=OK application=OK
+new_ctx test signature: TLS1.3 group=x25519 signature=xorhmacsig trust=OK application=OK
+original connection after new contexts: group=x25519 application=OK
+ce766975e2748030cdcab09302cae4a2e774130dff9376e42e1bef4f9918a490  libssl.a
+d603449c56df6e8f74cee7591aa8bd6344e84f41c24ff4750c21a10730294b7f  libcrypto.a
+6e7b99a76478c7deb97d23a23755bde5194ae51ffcc0ad88d99c9b6f78ffe727  test/sslapitest-bin-tls-provider.o
+dc020e08dcf965a5d4c2f9d1791bcc9ace2b120ddfaf2c62bac8caa40635796d  probe.c
