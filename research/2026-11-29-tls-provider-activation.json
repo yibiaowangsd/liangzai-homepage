@@ -49,7 +49,7 @@
       "用独立客户端先测标准混合组，然后再覆盖标准签名、证书链、跨库和 TLCP；复用观测维度，不把 OpenSSL 的上下文实现直接当作 TLCP 规范。"]}
   ],
   "sources": [
-    {"id":"rfc9846","title":"TLS 1.3：密钥份额、签名通告与 CertificateVerify","url":"https://www.rfc-editor.org/rfc/rfc9846.html","version":"RFC 9846，§§4.2.3、4.2.7–8、4.4.3","note":"提供协议证据划分，不规定 provider 或上下文生命周期。"},
+    {"id":"rfc9846","title":"TLS 1.3：密钥份额、签名通告与 CertificateVerify","url":"https://www.rfc-editor.org/rfc/rfc9846.html","version":"RFC 9846，§§4.3.3、4.3.7–8、4.5.2","note":"提供协议证据划分，不规定 provider 或上下文生命周期。"},
     {"id":"rfc10024","title":"TLS 1.3 后量子／传统混合密钥建立","url":"https://www.rfc-editor.org/rfc/rfc10024.html#section-3","version":"RFC 10024，Proposed Standard，2026-08","note":"标准混合组证据；不涉及 PKI 或服务端重载。"},
     {"id":"provider","title":"OpenSSL provider 协议能力接口","url":"https://docs.openssl.org/3.5/man7/provider-base/#capabilities","version":"OpenSSL 3.5 文档","note":"TLS-GROUP 与 TLS-SIGALG 是各自的能力映射。"},
     {"id":"sslctx","title":"SSL_CTX 初始化源码","url":"https://github.com/openssl/openssl/blob/openssl-3.5.9/ssl/ssl_lib.c#L4073-L4086","version":"OpenSSL 3.5.9 固定标签","note":"对照创建阶段加载组与签名能力的实现。"},
