@@ -112,6 +112,9 @@
       },
       "more": "Mira de cerca", "models": "Girar los modelos de los personajes", "archive": "Abrir los dos perfiles"
     },
+    "rollcall": {
+      "title": "La familia de la leche", "viewAll": "Ver a todos", "resume": "Reanudar el desplazamiento"
+    },
     "night": {
       "time": "Noche · Antes de apagar las luces", "title": "Después del laboratorio,\nun cuento para dormir",
       "description": "Viaje entre las estrellas cuenta en once páginas ilustradas y narradas cómo Liangzai y Naiwa se enfrentan juntos al señor Shor. En el cuento aún lo llaman Nailong. Lo escucha cada noche y suele dormirse antes de la página nueve.",

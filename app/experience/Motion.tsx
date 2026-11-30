@@ -117,22 +117,20 @@ export function usePageMotion(root: RefObject<HTMLElement | null>, active = true
               scrollTrigger: { trigger: target, start: "top 92%", once: true },
             });
           });
-          if (context.conditions?.desktop) {
-            el.querySelectorAll<HTMLElement>("[data-parallax]").forEach(
-              (target) => {
-                gsap.to(target, {
-                  yPercent: Number(target.dataset.parallax || 8),
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: target.parentElement,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: 1,
-                  },
-                });
+          el.querySelectorAll<HTMLElement>("[data-parallax]").forEach((target) => {
+            const scene = target.closest("[data-parallax-scene]");
+            if (!scene && !context.conditions?.desktop) return;
+            gsap.to(target, {
+              yPercent: Number(target.dataset.parallax || 8),
+              ease: "none",
+              scrollTrigger: {
+                trigger: scene ?? target.parentElement,
+                start: scene ? "clamp(top top)" : "top bottom",
+                end: "bottom top",
+                scrub: scene ? true : 1,
               },
-            );
-          }
+            });
+          });
           const cleanups: (() => void)[] = [];
           if (context.conditions?.fine) {
             el.querySelectorAll<HTMLElement>("[data-magnetic]").forEach(

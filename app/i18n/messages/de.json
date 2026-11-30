@@ -112,6 +112,9 @@
       },
       "more": "Genauer hinsehen", "models": "Die Figurenmodelle drehen", "archive": "Beide Figurenprofile öffnen"
     },
+    "rollcall": {
+      "title": "Die Milchfamilie", "viewAll": "Alle anzeigen", "resume": "Weiterlaufen lassen"
+    },
     "night": {
       "time": "Abends · Bevor das Licht ausgeht", "title": "Nach der Technik\neine Geschichte",
       "description": "Reise zu den Sternen erzählt auf elf illustrierten Seiten mit Hörtext, wie Liangzai und Naiwa gemeinsam dem finsteren Shor entgegentreten. In der Geschichte heißt er noch Nailong. Er hört sie jeden Abend und schläft meist vor Seite neun ein.",

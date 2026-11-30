@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { MotionSurface } from "./experience/Motion";
 import HomeDispatch from "./studio/HomeDispatch";
+import FamilyRollCall from "./milk/FamilyRollCall";
 import Greeting from "./milk/Greeting";
 import NaiwaAsks from "./milk/NaiwaAsks";
 import MilkSurface from "./milk/MilkSurface";
@@ -27,7 +28,11 @@ export default async function QuantumHome() {
   return (
     <MotionSurface className="mk-film">
       <main id="main-content" className="milk mk-home">
-        <section className="mk-hero milk-on-cobalt" aria-labelledby="home-title">
+        <section className="mk-hero milk-on-cobalt" aria-labelledby="home-title" data-parallax-scene>
+          <div className="mk-hero-depth" aria-hidden="true">
+            <div className="mk-hero-glow" data-parallax="16" />
+            <div className="mk-hero-orbits" data-parallax="8" />
+          </div>
           <div className="mk-hero-copy">
             <Greeting copy={home.greeting} />
             <h1 id="home-title" className="milk-display">{home.hero.title}</h1>
@@ -107,7 +112,7 @@ export default async function QuantumHome() {
               </li>;
             })}
           </ul>
-          <p className="mk-more" data-reveal>{home.family.more}<Link className="milk-link" href="/models">{home.family.models}</Link><Link className="milk-link" href="/archive">{home.family.archive}</Link></p>
+          <p className="mk-more" data-reveal>{home.family.more}<Link className="milk-link" href="/models">{home.family.models}</Link><Link className="milk-link" href="/archive">{home.family.archive}</Link><a className="milk-link" href="#milk-family">{home.rollcall.title}</a></p>
         </section>
 
         <section className="mk-night milk-on-night" id="night" aria-labelledby="night-title">
@@ -125,6 +130,7 @@ export default async function QuantumHome() {
             </figure>
           </div>
         </section>
+        <FamilyRollCall copy={home.rollcall} />
       </main>
     </MotionSurface>
   );
