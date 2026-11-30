@@ -118,15 +118,20 @@ export function usePageMotion(root: RefObject<HTMLElement | null>, active = true
             });
           });
           el.querySelectorAll<HTMLElement>("[data-parallax]").forEach((target) => {
-            const scene = target.closest("[data-parallax-scene]");
+            const scene = target.closest<HTMLElement>("[data-parallax-scene]");
             if (!scene && !context.conditions?.desktop) return;
+            const stage = scene?.querySelector<HTMLElement>("[data-parallax-stage]");
             gsap.to(target, {
               yPercent: Number(target.dataset.parallax || 8),
               ease: "none",
               scrollTrigger: {
                 trigger: scene ?? target.parentElement,
-                start: scene ? "clamp(top top)" : "top bottom",
-                end: "bottom top",
+                start: stage
+                  ? () => `clamp(top ${getComputedStyle(stage).getPropertyValue("--site-header-height").trim() || "0px"})`
+                  : "top bottom",
+                end: scene && stage
+                  ? () => `+=${Math.max(270, scene.offsetHeight - stage.offsetHeight)}`
+                  : "bottom top",
                 scrub: scene ? true : 1,
               },
             });

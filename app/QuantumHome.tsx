@@ -28,33 +28,41 @@ export default async function QuantumHome() {
   return (
     <MotionSurface className="mk-film">
       <main id="main-content" className="milk mk-home">
-        <section className="mk-hero milk-on-cobalt" aria-labelledby="home-title" data-parallax-scene>
-          <div className="mk-hero-depth" aria-hidden="true">
-            <div className="mk-hero-glow" data-parallax="16" />
-            <div className="mk-hero-orbits" data-parallax="8" />
-          </div>
-          <div className="mk-hero-copy">
-            <Greeting copy={home.greeting} />
-            <h1 id="home-title" className="milk-display">{home.hero.title}</h1>
-            <p className="mk-lede">{home.hero.description}</p>
-            <div className="mk-actions">
-              <Link className="milk-button" data-tone="butter" href="/news">{home.hero.news}</Link>
-              <Link className="milk-link" href="/about">{home.hero.about}</Link>
-              <Link className="milk-link" href="/play">{home.hero.play}</Link>
+        <section className="mk-opening" aria-labelledby="home-title" data-parallax-scene>
+          <div className="mk-hero milk-on-cobalt" data-parallax-stage>
+            <div className="mk-hero-depth" aria-hidden="true">
+              <div className="mk-hero-glow" data-parallax="12" />
             </div>
+            <div className="mk-hero-copy">
+              <Greeting copy={home.greeting} />
+              <h1 id="home-title" className="milk-display">{home.hero.title}</h1>
+              <p className="mk-lede">{home.hero.description}</p>
+              <div className="mk-actions">
+                <Link className="milk-button" data-tone="butter" href="/news">{home.hero.news}</Link>
+                <Link className="milk-link" href="/about">{home.hero.about}</Link>
+                <Link className="milk-link" href="/play">{home.hero.play}</Link>
+              </div>
+            </div>
+            <div className="mk-hero-stage">
+              <div className="mk-hero-orb" aria-hidden="true" data-parallax="18" />
+              <NaiwaAsks copy={home.naiwa} />
+              <div className="mk-hero-rim" aria-hidden="true" data-parallax="-50" />
+            </div>
+            <nav className="mk-day" aria-label={home.day.label}>
+              {day.map(({ section, time }) => {
+                const [part, label] = home.day[section];
+                return <a key={section} href={`#${section}`}>
+                  <b className="milk-latin">{time}</b><span><small>{part}</small>{label}</span>
+                  {section === "morning" && <i aria-hidden="true">↓</i>}
+                </a>;
+              })}
+            </nav>
+            <MilkSurface className="mk-hero-surface" />
           </div>
-          <NaiwaAsks copy={home.naiwa} />
-          <nav className="mk-day" aria-label={home.day.label}>
-            {day.map(({ section, time }) => {
-              const [part, label] = home.day[section];
-              return <a key={section} href={`#${section}`}><b className="milk-latin">{time}</b><span><small>{part}</small>{label}</span></a>;
-            })}
-          </nav>
-          <MilkSurface className="mk-hero-surface" />
         </section>
 
         <section className="mk-section mk-morning" id="morning" aria-labelledby="morning-title">
-          <header className="mk-head" data-reveal>
+          <header className="mk-head">
             <p className="milk-time"><b>08:10</b>{home.morning.time}</p>
             <h2 id="morning-title" className="milk-display">{home.morning.title}</h2>
             <p>{home.morning.description}</p>

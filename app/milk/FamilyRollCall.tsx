@@ -12,9 +12,9 @@ const portraits = [
   ["nai-bo", "奶博"],
   ["nai-jing", "奶静"],
   ["nai-biao", "奶彪"],
-  ["nai-feng", "奶峰"],
+  ["nai-feng", "奶峰", 586],
   ["nai-ning", "奶宁"],
-  ["nai-chen", "奶晨"],
+  ["nai-chen", "奶晨", 549, "?v=garden"],
 ] as const;
 
 export default function FamilyRollCall({ copy }: { copy: Messages["home"]["rollcall"] }) {
@@ -36,9 +36,9 @@ export default function FamilyRollCall({ copy }: { copy: Messages["home"]["rollc
       <img src="/assets/naiwa/stand.webp" width="760" height="1140" alt="" loading="lazy" decoding="async" />
       <span lang="zh-CN">奶蛙</span>
     </li>,
-    ...portraits.map(([id, name]) => (
+    ...portraits.map(([id, name, height = 550, version = ""]) => (
       <li key={id} data-member={id}>
-        <img src={`/assets/milk-family/${id}.webp`} width="440" height={id === "nai-feng" ? 586 : 550} alt="" loading="lazy" decoding="async" />
+        <img src={`/assets/milk-family/${id}.webp${version}`} width="440" height={height} alt="" loading="lazy" decoding="async" />
         <span lang="zh-CN">{name}</span>
       </li>
     )),

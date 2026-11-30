@@ -20,7 +20,7 @@ export default function NaiwaAsks({ copy }: { copy: Messages["home"]["naiwa"] })
   const [ask, answer] = copy.questions[current.id];
   const Answer = current.href === "/pqc-practice" ? "a" : Link;
   return (
-    <div className="mk-naiwa" data-parallax="-6">
+    <div className="mk-naiwa" data-parallax="-14">
       <div className="mk-bubble" key={index}>
         <p aria-live="polite">{ask}</p>
         <Answer href={current.href}>{answer}<span aria-hidden="true"> →</span></Answer>
