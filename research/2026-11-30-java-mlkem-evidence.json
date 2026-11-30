@@ -1,0 +1,65 @@
+{
+  "slug": "java-mlkem-evidence",
+  "date": "2026-11-30",
+  "updated": "2026-11-30",
+  "title": "Java 都显示 ML-KEM，怎么确认用的是哪一档？",
+  "subtitle": "用三档参数、默认配置和只导入不封装做对照",
+  "question": "迁移盘点发现了 Java 的 ML-KEM 调用，怎样区分「支持这个算法」「拿到的是哪一档的密钥」和「当前业务真的执行了封装」？",
+  "status": "标准对照 · Corretto 25 / SunJCE 本机实测",
+  "tags": ["ML-KEM", "Java", "密码敏捷", "迁移验收"],
+  "summary": [
+    "三个参数集的 getAlgorithm() 都是 ML-KEM。重导入的公钥可由 getParams() 和 SPKI OID 区分；不指定参数时，本次 SunJCE 实跑选择了 ML-KEM-768，不应把这一观察当成所有环境的默认值。",
+    "同一测试程序用同一个通用 KEM 名称封装和解封装：三档密文分别是 768、1088、1568 字节，双方共享秘密均为 32 字节且一致。共享秘密长度不能区分这三档。",
+    "只生成和导入的对照组也拿到了 ML-KEM-768 公钥并识别出 provider，但没有进行封装。盘点时应把密钥证据、操作证据和协议握手证据分开。"
+  ],
+  "scope": "Debian 13 x86-64，Amazon Corretto 25.0.5.1.2，运行时 25.0.5.1+2-LTS，默认 provider 列表；单进程、临时密钥。比较身份与调用证据，不测耗时、跨 provider 互通、实际业务调用覆盖率或 TLS。",
+  "process": [
+    {"title": "先定对照，不从 Java 字符串猜参数", "detail": "以 FIPS 203 表 3 确定密文与秘密长度，以 RFC 9935 §3 确定公钥 OID。核对 Java SE 25 标准名与 KEM API，明确家族名和最终操作 provider 是不同字段。"},
+    {"title": "只改变参数来源或操作是否执行", "detail": "使用同名 KeyPairGenerator，分别显式设 512、768、1024 以及不初始化。每次用通用 KeyFactory 重新导入 SPKI，读取对象参数和 ASN.1 标识；再加一条显式 768、只导入不调用 KEM 的对照。"},
+    {"title": "读取操作对象和真实输出", "detail": "用导入的公钥封装、对应私钥解封装，分别读取两个操作对象的 provider；比较实际密文长度和共享秘密是否相等。用新密钥重复运行，记录输出一致，只保存非秘密字段。"}
+  ],
+  "sections": [
+    {"id":"model","title":"风险模型：把扫描命中误当成迁移完成","paragraphs":[
+      "不讨论破解 ML-KEM；假设进程和 provider 可信，问题是错误归因。举例：发布要求某调用点用 1024，但报告看到 ML-KEM 就标绿，结果 768 与 1024 在报告里不可区分；甚至仅加载密钥也可能被记为完成了一次 KEM。",
+      "对业务验收，配置目标与实际必须分开保存。只有看到期望分支执行且操作成功，才能说该次操作发生；观测窗口没看到的路径归为未观测，不能推成不支持或从未执行。"
+    ]},
+    {"id":"mechanism","title":"机制：家族名、密钥参数、执行方分别从哪里取","paragraphs":[
+      "Java SE 25 的标准命名说明明确区分 KeyPairGenerator 的参数集名和生成密钥的家族名。此版本导入后的公钥通过 getParams() 暴露了具体 NamedParameterSpec；通用 AsymmetricKey 接口允许返回 null。因此混用 provider 时不能把这个字段永远可读当成前提。",
+      "RFC 9935 用 AlgorithmIdentifier 的 OID 标明参数集，而且该字段中的 parameters 必须缺省。这与 Java 的 getParams() 并不矛盾：Java 对象可提供从 OID 得到的参数名。拿不到对象参数时，可以从可信、可编码的公钥 SPKI 读 OID；遇到不支持导出的对象或未知映射，应该保留未知，不猜一个默认值。",
+      "KEM 未显式指定 provider 时，API 允许封装器与解封装器按输入分别选择实现。KeyPairGenerator 与 KeyFactory 的 provider 不是这两个操作的执行证据；创建了操作对象也不等于其封装方法收到过调用。"
+    ]},
+    {"id":"results","title":"实测：同一个家族名，四次完整操作与一次仅导入","paragraphs":[
+      "所有行导入后的公钥 getAlgorithm() 均为 ML-KEM；生成与导入 provider 均为 SunJCE，完成操作的行中，封装与解封装也均为 SunJCE。公钥 OID 前缀均为 2.16.840.1.101.3.4.4。"
+    ],"table":{"headers":["请求","导入公钥命名参数","OID 尾号","实际密文","两端共享秘密"],"rows":[
+      ["显式 512","ML-KEM-512",".1","768 字节","32 字节／相同"],
+      ["显式 768","ML-KEM-768",".2","1088 字节","32 字节／相同"],
+      ["显式 1024","ML-KEM-1024",".3","1568 字节","32 字节／相同"],
+      ["未显式配置","ML-KEM-768",".2","1088 字节","32 字节／相同"],
+      ["显式 768，仅生成和导入","ML-KEM-768",".2","未调用","未调用"]
+    ]}},
+    {"id":"migration","title":"验收设计：要求 768 时，哪些证据才够","bullets":[
+      "只发现包依赖、API 名称或 provider 服务声明：记为可用或候选调用点；不计作实际执行。",
+      "密钥已识别：记录调用点、请求参数、实际公钥参数及取证来源（对象参数、可信的 SPKI 或 provider 元数据）。可用两个独立字段交叉核对；与策略冲突则告警，不以家族名相同放行。",
+      "操作已执行：把授权测试中的成功操作与调用点、实际参数和封装／解封装 provider 关联起来，区分只创建对象、方法成功与失败。密文长度只用于同一已知格式的交叉检查，不用于从任意数据反推算法。",
+      "协议层另验：如果报告要说某条 TLS 等会话用了混合组，应读取实际协商组并单列对端认证；JCE 的独立 KEM 成功不能替代握手记录。生产遥测不保留密钥、共享秘密、密文或原始业务载荷。"
+    ]},
+    {"id":"limits","title":"结论与限制","paragraphs":[
+      "这不是库缺陷：同一个家族名是 Java 接口的预期行为。缺陷会出现在把这个名字同时当成参数、执行和协议证据的盘点逻辑里。",
+      "实验只用一个版本、一个 provider 和有效的自生成密钥，没有实现或接入生产扫描器。匹配只说明本次同库往返一致，不是标准向量验证，不覆盖 HSM、JNI、JDK 8/11/21 的第三方 provider、跨库互通或 FIPS 认证。"
+    ]},
+    {"id":"next","title":"下一步：验证盘点器，而不是再跑一遍算法","bullets":[
+      "给盘点器准备固定五类任务：只声明依赖、仅创建工厂、只导入、成功封装、业务回归未走该路径。把人工标注与盘点状态逐项对照，避免把前三类计入运行覆盖。",
+      "在目标 JDK 和另一个 provider 上重复同样矩阵，加入参数无法读取和不同 provider 的操作；分别统计参数可辨认率、调用检测覆盖率和把静态命中误报为已执行的比例。"
+    ]}
+  ],
+  "sources": [
+    {"id":"fips203","title":"ML-KEM 参数与长度","url":"https://csrc.nist.gov/pubs/fips/203/final","version":"NIST FIPS 203，2024-08-13，表 3","note":"规定参数及长度；测试不等于符合性认证。"},
+    {"id":"rfc9935","title":"ML-KEM 的 X.509 算法标识符","url":"https://www.rfc-editor.org/rfc/rfc9935.html#section-3","version":"RFC 9935，Proposed Standard，2026-03","note":"三个公钥参数集的 OID；AlgorithmIdentifier.parameters 缺省。"},
+    {"id":"java-names","title":"Java 标准算法名称","url":"https://docs.oracle.com/en/java/javase/25/docs/specs/security/standard-names.html#keypairgenerator-algorithms","version":"Java SE 25","note":"KeyPairGenerator 的参数集名与 Key 的家族名分别定义。"},
+    {"id":"java-key","title":"Java 公钥对象的参数接口","url":"https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/security/AsymmetricKey.html#getParams()","version":"Java SE 25","note":"通用接口的默认实现可能无参数可读。"},
+    {"id":"java-kem","title":"KEM 操作与 provider 选择","url":"https://docs.oracle.com/en/java/javase/25/docs/api/java.base/javax/crypto/KEM.html","version":"Java SE 25","note":"记录实际封装器和解封装器的 provider，而不是拿 KeyFactory 代替。"},
+    {"id":"corretto","title":"Amazon Corretto 官方发行与校验值","url":"https://github.com/corretto/corretto-25/releases/tag/25.0.5.1.2","version":"25.0.5.1.2，2026-11-17","note":"官方 Linux x64 JDK tar.gz 的 SHA-256 与实验下载一致。"},
+    {"id":"kyber","title":"CRYSTALS–Kyber 原始论文","url":"https://eprint.iacr.org/2017/634","version":"IACR ePrint 2017/634（作者公开稿）","note":"算法谱系背景，不作为 ML-KEM 格式、参数或 Java 行为的规范。"}
+  ],
+  "revisions": [{"date":"2026-11-30","detail":"初版。复现实验 KemEvidence.java、说明及观察记录见仓库 research/experiments/2026-11-30。"}]
+}
