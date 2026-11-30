@@ -1,0 +1,6 @@
+runtime=25.0.5.1+2-LTS vendor=Amazon.com Inc. os=Linux arch=amd64
+request=ML-KEM-512 keygen=SunJCE keyfactory=SunJCE key=ML-KEM key_params=ML-KEM-512 oid=2.16.840.1.101.3.4.4.1 kem=completed enc=SunJCE dec=SunJCE ct_bytes=768 ss_bytes=32 match=true
+request=ML-KEM-768 keygen=SunJCE keyfactory=SunJCE key=ML-KEM key_params=ML-KEM-768 oid=2.16.840.1.101.3.4.4.2 kem=completed enc=SunJCE dec=SunJCE ct_bytes=1088 ss_bytes=32 match=true
+request=ML-KEM-1024 keygen=SunJCE keyfactory=SunJCE key=ML-KEM key_params=ML-KEM-1024 oid=2.16.840.1.101.3.4.4.3 kem=completed enc=SunJCE dec=SunJCE ct_bytes=1568 ss_bytes=32 match=true
+request=default keygen=SunJCE keyfactory=SunJCE key=ML-KEM key_params=ML-KEM-768 oid=2.16.840.1.101.3.4.4.2 kem=completed enc=SunJCE dec=SunJCE ct_bytes=1088 ss_bytes=32 match=true
+request=ML-KEM-768 keygen=SunJCE keyfactory=SunJCE key=ML-KEM key_params=ML-KEM-768 oid=2.16.840.1.101.3.4.4.2 kem=not_invoked
