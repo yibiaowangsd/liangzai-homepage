@@ -1,5 +1,5 @@
 /** The surface of the milk: two offset waves filled with the colour of the field below. */
-const wave = "M0 40Q180 4 360 40T720 40T1080 40T1440 40T1800 40T2160 40T2520 40T2880 40V80H0Z";
+const wave = "M0 40Q180 4 360 40T720 40T1080 40T1440 40T1800 40T2160 40T2520 40T2880 40T3240 40V80H0Z";
 
 export default function MilkSurface({ className = "" }: { className?: string }) {
   return (
