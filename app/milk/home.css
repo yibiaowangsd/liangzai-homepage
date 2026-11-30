@@ -10,7 +10,9 @@
 .mk-home:not(:lang(zh-CN)) :is(.mk-hero h1, .mk-lab h3, .mk-night h2) { white-space: normal; }
 
 /* ---------- Hero ---------- */
-.mk-opening { background: var(--milk-cobalt-deep); }
+/* Keep direct section links aligned while the opening's scroll space is added. */
+html:has([data-motion="paused"] .mk-opening) { scroll-behavior: auto; }
+.mk-opening { background: var(--milk-cobalt-deep); overflow-anchor: none; }
 .mk-hero {
   position: relative;
   display: grid;
