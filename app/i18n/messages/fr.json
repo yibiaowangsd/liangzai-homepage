@@ -112,6 +112,9 @@
       },
       "more": "Voir de plus près", "models": "Faire pivoter les modèles 3D", "archive": "Ouvrir les deux portraits"
     },
+    "rollcall": {
+      "title": "La famille du lait", "viewAll": "Voir tout le monde", "resume": "Reprendre le défilement"
+    },
     "night": {
       "time": "Soir · Avant d’éteindre", "title": "Après le labo,\nun conte du soir",
       "description": "Voyage parmi les étoiles raconte, en onze pages illustrées et commentées, comment Liangzai et Naiwa affrontent le seigneur Shor ensemble. Dans l’histoire, il s’appelle encore Nailong. Il l’écoute tous les soirs et s’endort généralement avant la neuvième page.",

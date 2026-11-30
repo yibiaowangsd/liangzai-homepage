@@ -112,6 +112,9 @@
       },
       "more": "Take a closer look", "models": "Rotate the character models", "archive": "Open both character profiles"
     },
+    "rollcall": {
+      "title": "The Milk Family", "viewAll": "View everyone", "resume": "Resume scrolling"
+    },
     "night": {
       "time": "Evening · Before lights out", "title": "A bedtime story\nafter the engineering",
       "description": "Journey Among the Stars is an eleven-page illustrated and narrated story about Liangzai and Naiwa facing Lord Shor together. In the story, he still goes by Nailong. He listens every night and usually drifts off before page nine.",
