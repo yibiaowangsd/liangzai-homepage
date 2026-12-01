@@ -113,7 +113,8 @@
       "more": "Mira de cerca", "models": "Girar los modelos de los personajes", "archive": "Abrir los dos perfiles"
     },
     "rollcall": {
-      "title": "La familia de la leche", "viewAll": "Ver a todos", "resume": "Reanudar el desplazamiento"
+      "title": "La familia de la leche", "viewAll": "Ver a todos", "resume": "Reanudar el desplazamiento",
+      "drag": "Arrastra o desliza y elige un personaje"
     },
     "night": {
       "time": "Noche · Antes de apagar las luces", "title": "Después del laboratorio,\nun cuento para dormir",
