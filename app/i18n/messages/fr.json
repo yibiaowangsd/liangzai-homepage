@@ -113,7 +113,8 @@
       "more": "Voir de plus près", "models": "Faire pivoter les modèles 3D", "archive": "Ouvrir les deux portraits"
     },
     "rollcall": {
-      "title": "La famille du lait", "viewAll": "Voir tout le monde", "resume": "Reprendre le défilement"
+      "title": "La famille du lait", "viewAll": "Voir tout le monde", "resume": "Reprendre le défilement",
+      "drag": "Faites glisser, puis choisissez un personnage"
     },
     "night": {
       "time": "Soir · Avant d’éteindre", "title": "Après le labo,\nun conte du soir",

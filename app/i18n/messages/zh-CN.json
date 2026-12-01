@@ -113,7 +113,8 @@
       "more": "想凑近看：", "models": "旋转查看角色模型", "archive": "翻开两份角色档案"
     },
     "rollcall": {
-      "title": "奶家全员", "viewAll": "查看全部", "resume": "恢复滚动"
+      "title": "奶家全员", "viewAll": "查看全部", "resume": "恢复滚动",
+      "drag": "左右拖动或滑动，点击角色看介绍"
     },
     "night": {
       "time": "晚 · 关灯之前", "title": "工程之外，\n一个睡前故事",

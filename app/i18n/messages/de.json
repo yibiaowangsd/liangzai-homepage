@@ -113,7 +113,8 @@
       "more": "Genauer hinsehen", "models": "Die Figurenmodelle drehen", "archive": "Beide Figurenprofile öffnen"
     },
     "rollcall": {
-      "title": "Die Milchfamilie", "viewAll": "Alle anzeigen", "resume": "Weiterlaufen lassen"
+      "title": "Die Milchfamilie", "viewAll": "Alle anzeigen", "resume": "Weiterlaufen lassen",
+      "drag": "Ziehen oder wischen und eine Figur auswählen"
     },
     "night": {
       "time": "Abends · Bevor das Licht ausgeht", "title": "Nach der Technik\neine Geschichte",

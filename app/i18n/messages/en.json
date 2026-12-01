@@ -113,7 +113,8 @@
       "more": "Take a closer look", "models": "Rotate the character models", "archive": "Open both character profiles"
     },
     "rollcall": {
-      "title": "The Milk Family", "viewAll": "View everyone", "resume": "Resume scrolling"
+      "title": "The Milk Family", "viewAll": "View everyone", "resume": "Resume scrolling",
+      "drag": "Drag or swipe, then select a character"
     },
     "night": {
       "time": "Evening · Before lights out", "title": "A bedtime story\nafter the engineering",
