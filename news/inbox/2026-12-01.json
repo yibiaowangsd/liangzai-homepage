@@ -1,0 +1,205 @@
+{
+  "schema_version": 3,
+  "date": "2026-12-01",
+  "coverage": {
+    "pqc": {
+      "count": 2,
+      "note": "覆盖2026-11-30 08:10至12-01 08:10，并扩至7天；实查Anthropic/CIRG、IACR ePrint与Open Cryptology、NIST、Adams Bridge、liboqs/PQMagic/openHiTLS，以及OpenAI、DeepMind、Meta、DeepSeek等学术、企业、评估和实现入口，含AI辅助密码学与早期主张。入选Anthropic正式材料和Adams Bridge实现攻击；ePrint 2026/3087、3088全文读取受限，无法核验核心结论。待跟进Anthropic同行复核、固定n=256参数估算，以及Adams Bridge修复和复测。GitHub材料含构建指令，仅作数据读取，来源含指令式内容。"
+    },
+    "migration": {
+      "count": 0,
+      "note": "检查OpenSSL发布/路线图、NIST/NCCoE、BoE/EBA/MAS/FINMA、欧盟、腾讯云及国内金融、电力、运营商线索，覆盖供应方方案与采用方实践。OpenSSL 2026-12-01补丁截至08:10尚未发布；腾讯云PQC路线图内容充分但无法核实原始发布日期；WISeKey/Wecan/SEALSQ仅单方合作稿且无部署或验收证据。近7期BoE、EU等无实质新增；继续观察OpenSSL实际发行及国内路线图配套产品文档。"
+    },
+    "protocol": {
+      "count": 1,
+      "note": "检查IETF KITTEN、TLS、IPSECME、CFRG、RFC Editor、IANA及OpenSSL发布入口，覆盖WG协议、个人草案与实现。入选PKINIT-PQC首个WG版本；HetAKE和pqclink因未获WG采纳、无互通或独立验证降级。TLS ML-KEM草案仅元数据更新，正文无新版本；DVV 2094072与iTrusChina 2093234未见补救完成证据。OpenSSL安排在北京时间12-01 21:00后发布，截止时尚未发生。"
+    },
+    "standards": {
+      "count": 1,
+      "note": "检查SAMR/OpenSTD、TC260、SCA、IETF/RFC Editor、ETSI CYBER QSC、ISO、ITU-T、3GPP、NIST/IANA。GB/T 47679.1/.2于2026-12-01正式实施，SAMR两个具体页面均已标为现行。第2部分因ISO/IEC版权不提供全文，正文只使用编号、名称、采标和日期元数据。ETSI索引与直接页里程碑不一致，未采用；未发现新的RFC、ISO、ITU-T或3GPP正式节点。"
+    },
+    "security": {
+      "count": 2,
+      "note": "检查CISA KEV/警报、CERT-EU、JPCERT/CC、加拿大网络安全中心、CNCERT/CNVD/CNNVD、英国NCSC及厂商PSIRT和受影响方。入选NCSC的AOF在野使用观察与IIJ MailSaaS事件；日本大学、JERA和Bazaarvoice虽可读但重要性略低，未为数量补稿。CISA 11-30 AOF页面直开返回Internal Error，未采用其独有细节；KEV以CIRCL同步目录及厂商公告复核。国内动态列表部分加载不完整，未据此声称无事件。"
+    },
+    "ai": {
+      "count": 3,
+      "note": "覆盖北京时间2026-11-30 08:10至12-01 08:10，检查Mistral、QwenAudio、ByteDance Seed、IBM、Anthropic、OpenAI、METR、MLCommons、HELM、Epoch、PFN、Sakana、NAVER等模型产品、研究/独立评测和产业入口，地区含中国、北美、欧洲与日韩。入选Clipstral、METR固定任务试验、Qwen-Audio-Jev；Seed Audio 1.5和Anthropic等待期因同类集中及本期Anthropic跨栏集中度而放弃。Bench2Dex无新原始日志；FoxBrain AIEC结果页仍403。Qwen仓库含安装指令，仅作数据读取，来源含指令式内容。"
+    },
+    "ngcc": {
+      "count": 1,
+      "note": "实查NICCS首页、Proposal/Round 1候选、算法评议入口，以及ngcc.dev首页、reports索引、classification、Performance、Side-Channel与NGCC-DEV-TR2。入选覆盖84个公钥候选的独立综合报告；NICCS动态候选/评议页未能完整提取，未见ICCS新结论或候选方对整份报告的公开回应。11-28若干Low级finding无回应或复测，不拆条。复现harness含构建命令，仅作数据读取，来源含指令式内容。"
+    },
+    "flash": {
+      "count": 1,
+      "note": "复用安全与标准扫描并检查CISA、SAMR、GOV.UK/AISI、OpenAI、OpenSSL、Mozilla CA事件和Vercel节点。入选CISA于11-30新增两项KEV；英国AI治理、OpenAI阈值提案与GB/T实施已在长稿取舍中避免重复，OpenSSL尚未实际发行。待跟进12-03与12-14修复期限、12-04 DVV/iTrus节点、12-08 Vercel报告；AIEC FoxBrain结果页仍403，CISA目录直连403但由同步记录及厂商公告复核。"
+    }
+  },
+  "items": [
+    {
+      "slug": "20261201-cirg-anthropic-lattice-assessment",
+      "title": "CIRG评估Anthropic结构格量子算法：现有ML-KEM与ML-DSA参数仍远离实用攻击",
+      "summary": "Anthropic公开四篇格密码论文及Lean形式化材料，CIRG同步给出独立初评：针对部分Ring-LWE与Module-LWE的量子准多项式算法具有渐近理论意义，但在现行ML-KEM、ML-DSA参数上成本仍高得不可实践，也没有改进主流格密码的经典攻击。迁移不应暂停，参数级别、算法多样性与密码敏捷性反而更重要。",
+      "content": "2026-11-30，Cryptography Incident Review Group（CIRG）发布对Anthropic格密码研究的初步评估；Anthropic相关仓库在北京时间2026-12-01凌晨补齐四篇论文与Lean 4形式化材料。相对本站此前只报道“结果将公开”的传闻与预告，本次新增是技术材料和独立专家判断均已落地，因而可以把讨论从口号推进到具体适用范围。\n\nAnthropic最受关注的主张，是对若干结构格问题给出量子准多项式时间算法，其中包括部分Ring-LWE与Module-LWE版本。CIRG指出，这一结果利用了结构格的代数结构，主要意义在渐近复杂度：当结构分量的次数n按特定方式增大时，安全性增长可能慢于此前预期。它不是针对所有格问题的统一突破，也没有报告对主流格密码的经典攻击改进。\n\n对当前NIST标准，结论更克制。ML-KEM与ML-DSA用固定n=256并主要通过提高模块秩k来增加安全级别，并不等同于论文中最有利的渐近缩放路径。CIRG估算，即使给攻击者有利假设，2^1000次量子操作也仍远低于攻击最小参数ML-KEM-512与ML-DSA-44所需成本；这说明“存在更好的渐近算法”不能被改写为“标准参数已被破解”。\n\n研究还给出了对非结构格方向的正面结果：Anthropic称没有找到对主流非结构格系统的量子攻击改进，部分成果反而加强其理论基础。相关[原始材料](https://github.com/anthropics/formal-math/tree/main/lattices)包含论文、机器可检验陈述和实现说明，但形式化覆盖面、证明的数学含义以及攻击常数仍需密码学界独立复核；公开仓库不等于同行评审已经完成。\n\nCIRG因此没有建议暂停PQC迁移，而是建议选择应用可承受的最高安全级别，保留快速替换算法的能力，并在需要时采用基于不同数学基础的混合方案。对标准机构而言，优先补齐更多设计多样的公钥方案，比围绕单一结构格结论做非黑即白判断更有价值。\n\n## 量仔观察\n直接受影响的是正在做ML-KEM、ML-DSA选型和长期寿命评估的架构师，而不是今天就需要下线这些算法的运维团队。证据强度为“论文与形式化材料已公开、CIRG已初评”，但尚无充分独立复现；当前行动应是继续迁移、优先高安全级别并检查密码敏捷性。下一个观察点是攻击常数能否显著下降、同行是否复核Lean陈述，以及固定n=256的标准参数会否出现新的成本估算。",
+      "category": "pqc",
+      "tags": ["PQC", "ML-KEM", "ML-DSA", "格密码", "量子算法", "AI赋能密码学"],
+      "source_name": "Cryptography Incident Review Group",
+      "source_url": "https://cirg.org/statements/1/",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "一手论文材料和CIRG专家评估均已公开，结论可能影响结构格长期安全判断，但现有参数仍远离实用攻击；需及时纠正“ML-KEM已被攻破”的错误解读。"
+    },
+    {
+      "slug": "20261201-adams-bridge-mlkem-side-channel",
+      "title": "研究团队在Adams Bridge v2.0.3上恢复ML-KEM-1024密钥",
+      "summary": "ePrint 2026/3027报告一项针对Adams Bridge v2.0.3硬件实现的选择密文侧信道实验：在CW310与Kintex-7平台、启用既有对策的条件下，作者平均用18,580条功耗轨迹和49.5分钟恢复ML-KEM-1024完整密钥。攻击需要物理测量与交互式输入，针对具体实现而非ML-KEM数学本身，项目尚未公开修复与复测结论。",
+      "content": "2026-11-24提交、2026-11-27获IACR ePrint收录的论文2026/3027，报告了对Adams Bridge v2.0.3后量子硬件加速器的侧信道密钥恢复实验。本站在上一期因PDF读取失败只列为待跟进；本次取得并复核24页全文后，确认作者给出了设备、版本、攻击前提、轨迹数和时间，而不只是摘要中的笼统主张。\n\n实验对象是公开的Adams Bridge v2.0.3 SystemVerilog实现，平台为CW310 Bergen Board与Xilinx Kintex-7 K410T FPGA，时钟20 MHz，既有掩码和乱序对策均开启。作者把问题定位在中心二项采样、密文压缩与比较等实现环节，强调泄漏来自硬件执行路径，并未给出改变ML-KEM数学安全性的算法攻击。\n\n论文提出一种非模板化的选择密文功耗分析方法。按作者报告，ML-KEM-1024完整秘密密钥平均需要18,580条轨迹和49.5分钟，约为每个密钥系数18条轨迹、2.9秒；与其模板化方法相比，轨迹数至少减少29.2%。这些数字只对应论文所列硬件、固件版本、采集设备和实验设置，不能外推为所有ML-KEM产品的通用攻击成本。\n\n攻击模型要求对目标设备有物理接触以采集功耗轨迹，并能让设备对构造输入执行解封装。作者还说明，开发分支虽对部分采样过程增加保护，但Keccak输出后的采样、密文压缩和比较仍有未保护路径。论文提出输入检查、加强掩码与乱序等方向，但也指出简单检查可能被变形输入绕过，因此“提出缓解”不等于“修复已经通过复测”。\n\n研究团队称已向Caliptra项目PSIRT披露并收到接收确认；截至本期截稿，尚未看到维护者公开的修复版本、影响范围声明或独立复现实验。对采用该IP的芯片团队，最稳妥的做法是先核对所用RTL版本、物理攻击假设和解封装接口暴露面，再决定是否增加板级测量、固件限制或供应商风险沟通。\n\n## 量仔观察\n这项结果对硬件Root of Trust、数据中心芯片和PQC加速器评估团队影响最大，证据是完整预印本和可核对的实验条件，但仍属于作者报告且未完成同行评审。读者不应把它写成“ML-KEM被破解”，而应把侧信道测试加入验收清单。下一观察点是Adams Bridge或Caliptra的公开回应、补丁提交、受影响版本边界与第三方复测。",
+      "category": "pqc",
+      "tags": ["PQC", "ML-KEM-1024", "侧信道", "硬件安全", "Adams Bridge"],
+      "source_name": "IACR Cryptology ePrint Archive",
+      "source_url": "https://eprint.iacr.org/2026/3027",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "完整论文给出具体版本、物理前提与可量化密钥恢复实验，对PQC硬件验收有直接价值；影响限于特定实现，且尚无维护者修复与独立复测。"
+    },
+    {
+      "slug": "20261201-ietf-pkinit-pqc-wg-draft",
+      "title": "IETF KITTEN发布PKINIT-PQC首个WG版本，引入ML-KEM密钥封装路径",
+      "summary": "IETF KITTEN工作组发布draft-ietf-kitten-pkinit-pqc-00，为Kerberos PKINIT定义基于ML-KEM的密钥封装路径：客户端发送临时封装公钥，KDC返回签名的密文与算法信息，双方以HKDF-SHA-512派生AS回复密钥，并设置降级防护。文档已是WG草案但仍非RFC，尚无公开互通或部署结果。",
+      "content": "2026-11-30，IETF Datatracker发布draft-ietf-kitten-pkinit-pqc-00，这是KITTEN工作组采纳后形成的首个WG版本。文档拟为Kerberos的PKINIT预认证增加后量子密钥建立路径，解决RFC 4556的RSA、有限域DH以及后续ECDH路径面对密码学相关量子计算机时的长期风险。\n\n机制上，客户端为每次请求生成临时KEM密钥对，把封装公钥放入由客户端证书签名的AuthPack；KDC完成封装，把密文、算法选择和相关公开信息放入签名的KDCKEMInfo，再由客户端验证KDC签名并解封装。双方使用HKDF派生AS reply key，ML-KEM路径指定HKDF-SHA-512，交换中不再执行DH。\n\n草案把ML-KEM-768列为必须实现的参数，并预留纯ML-KEM、复合ML-KEM及未来KEM算法的标识框架。安全目标不仅是替换密钥建立原语，还包括认证绑定和防降级：客户端与KDC需要对协商结果、nonce和签名结构做一致验证，失败时不能静默退回较弱路径。具体要求仍可能随工作组讨论修改。\n\n报文尺寸是部署者需要提前面对的工程问题。草案列出的ML-KEM-768封装公钥为1,184字节、密文为1,088字节；若再叠加ML-DSA-65证书与签名，AuthPack很容易超过传统Kerberos UDP承载范围。因此文档要求部署先具备Kerberos over TCP，并把中间设备、KDC负载、证书链和错误处理纳入互通测试。\n\nDatatracker当前状态是Active Internet-Draft、WG Document，IESG状态仍为I-D Exists，没有文档主管、IESG批准或RFC编号。WG采纳证明讨论已从个人提案进入工作组轨道，但不能写成“标准已经通过”；本期也未找到MIT Kerberos、Heimdal或商业KDC的公开实现与跨实现互通记录。\n\n## 量仔观察\nKerberos域、企业PKI和KDC产品团队应把这份草案当作原型输入，而不是立即强制上线的规范。证据强度是IETF全文与状态元数据均可读，局限是协议仍会变且没有互通数据。可采取的动作是建立TCP基线、测量大报文与证书链开销、保留算法回退审计。下一观察点是新版本对算法标识和降级规则的修订，以及主流实现是否公开测试分支。",
+      "category": "protocol",
+      "tags": ["Kerberos", "PKINIT", "ML-KEM-768", "IETF", "后量子协议"],
+      "source_name": "IETF Datatracker",
+      "source_url": "https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "首个WG版本给出了Kerberos PKINIT采用ML-KEM的完整报文与降级防护机制，对KDC和企业身份系统原型验证有明确价值；尚非RFC且无互通证据。"
+    },
+    {
+      "slug": "20261201-gbt-47679-qkd-effective",
+      "title": "GB/T 47679.1与GB/T 47679.2正式实施，覆盖QKD安全要求和测试评估",
+      "summary": "GB/T 47679.1-2026与GB/T 47679.2-2026于2026-12-01正式实施，SAMR页面均已标为现行，分别对应量子密钥分发安全要求以及测试和评估方法，并等同采用ISO/IEC 23837-1:2023和23837-2:2023。第2部分正文受国际标准版权限制未公开，本稿仅确认编号、状态、日期、范围与采标关系。",
+      "content": "2026-12-01，国家标准GB/T 47679.1-2026和GB/T 47679.2-2026正式实施，全国标准信息公共服务平台的两个具体页面均已标为“现行”。两项标准均在2026-05-25发布，归口和执行单位为全国网络安全标准化技术委员会，属于推荐性国家标准，分别处理量子密钥分发（QKD）的安全要求与测试、评估方法。\n\n第1部分全称为《网络安全技术 量子密钥分发的安全要求、测试和评估方法 第1部分：要求》，等同采用ISO/IEC 23837-1:2023；第2部分为同系列的“测试和评估方法”，等同采用ISO/IEC 23837-2:2023。两者组成要求与验证方法的配套关系，但公开元数据没有把它们描述为某一种具体QKD协议或设备的产品认证。\n\n“现行”确认的是标准状态和实施节点，不自动等于某一产品已经通过检测、某个实验室程序已经更新，也不能从中推导强制采购要求。两项文件均为推荐性国家标准；具体合同、监管或认证场景是否引用它们，仍要看相应制度和项目文件。\n\n第2部分页面说明因等同采用国际标准的版权安排，无法提供完整在线文本；当前读取环境也未取得可核对的条款正文。因此本文不推演测试项目、判定阈值、实验设备或证书要求。采购方和检测机构需要通过合法标准文本及主管部门解释，确认合同、验收和实验室程序是否需要更新。\n\n这组标准讨论的是QKD系统的安全要求与测试评估，不是ML-KEM、ML-DSA等PQC算法标准，也不能替代软件、协议和PKI的抗量子迁移。对同时评估QKD与PQC的机构，应分别维护技术边界、威胁模型和合规依据，避免把“量子安全”作为一个可互换的采购标签。\n\n## 量仔观察\n直接受影响的是QKD供应商、检测机构、采购验收与网络安全评估团队。证据强度限于SAMR公开编号、状态、日期和采标元数据，未读条文意味着不能声称具体控制已变化。读者可立即核对引用的标准号和合同生效节点，并取得合法全文做差异分析。下一观察点是检测机构实施细则及首批按新标准开展的公开评估。",
+      "category": "standards",
+      "tags": ["GB/T 47679", "QKD", "国家标准", "ISO/IEC 23837", "实施节点"],
+      "source_name": "全国标准信息公共服务平台",
+      "source_url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=52AF72FB022C403AE06397BE0A0AD6A8",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "两项QKD安全与测试评估国家标准到达实施节点，采购和检测可据此核对引用基线；证据限于官方元数据，未读取版权受限条文。"
+    },
+    {
+      "slug": "20261201-ncsc-agentic-offensive-frameworks",
+      "title": "英国NCSC报告智能体攻击框架事件，风险增量集中在速度与规模",
+      "summary": "英国NCSC于2026-11-24报告，自9月以来多行业出现由威胁行为者使用智能体攻击框架导致的事件，自动化枚举和利用尝试曾造成服务中断或系统失陷。机构强调这些框架没有创造新漏洞或独有攻击能力，主要增量是低成本、持续和快速执行；防守仍应优先收紧暴露面、补丁、身份、分段与日志。",
+      "content": "2026-11-24，英国国家网络安全中心（NCSC）发布对Agentic Offensive Frameworks（AOF，智能体攻击框架）在野使用的观察。NCSC称，自2026年9月以来AI辅助攻击明显上升，多行业组织报告了由威胁行为者使用此类框架导致的事件；自动化枚举和利用尝试曾造成部分服务中断或系统失陷，为后续智能体或人工活动取得立足点。\n\n这类框架把大语言模型与常见安全工具连接起来，由模型规划步骤、调用工具、读取结果并决定下一动作。NCSC以ARTEX等红队工具为例，但没有把某个工具名称当成威胁边界：不同框架会更替，真正需要评估的是“操作者、可用模型和工具链”组合带来的能力增益。\n\n机构明确指出，被利用的弱点并不新颖，框架能够使用的工具也没有赋予典型攻击者原本不可获得的能力。变化在于速度、持续性和低成本：智能体可以在数分钟内从发现推进到利用，读取每次错误后调整下一次尝试，并同时覆盖更多暴露资产。因而，本稿不把这些事件写成新的漏洞类别或完全自治攻击已经普遍实现。\n\nNCSC给出的防护顺序仍从基本控制开始：建立互联网暴露资产清单，明确负责人并移除不必要的公网入口；定期审查已知资产和遗留设备，缩短高风险漏洞修补时间，并通过强身份控制、最小权限和网络分段限制失陷后的活动空间。防守目标不是只屏蔽ARTEX等单一指纹，而是减少可被快速重复尝试的薄弱点。\n\n日志和运营能力同样关键。组织应集中保留Web、身份、云控制面与端点记录，关注短时间大量路径和参数尝试、错误率突然上升以及连续探测后快速转向的节奏。NCSC材料提供的是机构观察与多行业报告，并未公开每起事件的完整样本、受影响产品清单或独立复现，因此不能由此推断某一组织已经遭到此类攻击。\n\n## 量仔观察\n受影响最大的是拥有大量公网应用、API、云身份和遗留设备的安全运营团队。证据足以支持“攻击速度、持续性和覆盖规模正在上升”，但不足以证明每起事件都完全自治。读者应把暴露面盘点、补丁、MFA、最小权限和日志关联的时限压缩，而不是追逐单一工具名称。下一观察点是NCSC或其他应急机构是否公布可复核事件样本和明确受影响产品。",
+      "category": "security",
+      "tags": ["CISA", "Agentic Offensive Frameworks", "AI安全", "在野攻击", "防御"],
+      "source_name": "英国国家网络安全中心（NCSC）",
+      "source_url": "https://www.ncsc.gov.uk/blogs/familiar-weaknesses-exploited-faster-defending-against-agentic-cyber-attacks",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "NCSC基于多行业事件给出一手机构观察，部分事件已造成服务中断或系统失陷；组织需立即压缩暴露面、补丁和身份治理时限。"
+    },
+    {
+      "slug": "20261201-iij-mailsaas-unauthorized-access",
+      "title": "IIJ披露MailSaaS服务器未授权访问，最多309,342条邮箱与密码信息受影响",
+      "summary": "IIJ披露其面向部分ISP和有线电视运营商的MailSaaS一台服务器遭未授权访问，外部访问痕迹涉及最多13家服务商、309,342条邮箱地址及邮件密码信息；实际被取得的范围仍在调查。服务器已于2026-11-26隔离，相关运营商开始通知改密。IIJ Secure MX、其他xSP邮件平台和IIJmio未发现受本事件影响。",
+      "content": "2026-11-30，日本Internet Initiative Japan（IIJ）披露其“ISP向けMailSaaSソリューション”一台服务器遭第三方未授权访问，并确认服务器内信息曾被外部访问。IIJ在2026-11-19收到服务商关于异常邮件使用记录的咨询，11月26日确认痕迹并将该服务器从网络隔离。\n\n公告给出的风险上限为最多13家使用该服务的ISP或有线电视运营商，以及最多309,342条邮箱地址和邮件密码信息。IIJ明确说明，实际被攻击者取得的数据范围和记录数仍在调查，因此“最多”不能改写成已经确认泄露的精确人数，也不能据此推断所有账户均被接管。\n\n该服务为运营商向终端用户提供邮件与Webmail，部分客户还使用网站发布功能。IIJ称其与公司其他服务独立运行，目前没有确认IIJ Secure MX、IIJ xSP Platform Service/Mail、IIJ OEM Platform Service for Mail、IIJ ISP Platform Service或个人IIJmio因本事件受害。根因、初始入口、驻留时间和密码存储形式尚未公开。\n\n受影响服务商已经开始向终端用户发送密码修改通知。用户应从所属运营商官方入口发起修改，并同时更换其他服务中复用的相同密码；由于邮箱本身常用于重置其他账户，还应检查异常登录、转发规则、恢复地址和近期重置邮件。公告没有提供CVE或可归因攻击者，当前不宜推演利用链。\n\n对ISP和有线电视运营商，除了完成密码轮换，还需保存认证、Webmail、管理后台和邮件转发日志，界定外部访问时间段，并确认隔离服务器的会话令牌、密钥和备份是否需要处理。IIJ表示正向相关机构报告、继续确认影响并制定防复发措施，后续有应披露事实时将更新。\n\n## 量仔观察\n这是需要用户和运营商立即行动的凭证风险，但证据边界同样清楚：外部访问已确认，具体取得数量和根因仍未确认。终端用户应改密并排查复用，服务商应保全日志、核查会话与重置流程。下一观察点是IIJ公布实际泄露范围、密码保护方式、入侵入口和防复发方案，以及各运营商是否完成通知。",
+      "category": "security",
+      "tags": ["IIJ", "MailSaaS", "数据泄露", "凭证安全", "事件响应"],
+      "source_name": "Internet Initiative Japan",
+      "source_url": "https://www.iij.ad.jp/news/pressrelease/2026/1130.html",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "最多309,342条邮箱与密码信息存在外泄可能，且邮箱凭证可触发跨服务重置风险；IIJ一手公告已确认外部访问并启动改密通知。"
+    },
+    {
+      "slug": "20261201-mistral-clipstral-multimodal-embed",
+      "title": "Mistral发布Clipstral多模态嵌入模型，开放1.24B参数权重与代码",
+      "summary": "Mistral发布Mistral Multimodal Embed（Clipstral），用1.24B参数把图像、16帧视频和多语文本映射到统一1024维空间，权重与推理代码以Apache 2.0开放。模型面向检索、零样本分类、去重与数据筛选，可在单张H100或H200部署。37项基准和延迟结果均来自厂商统一协议，尚不能视为独立验证。",
+      "content": "2026-11-30，Mistral发布Mistral Multimodal Embed，亦称Clipstral，并开放权重、推理代码和技术报告。模型总计1.24B参数，由约409M视觉编码器、50M时空视频编码器和783M文本编码器组成，把图像、视频和多语文本映射到同一个1024维嵌入空间，许可证为Apache 2.0。\n\nClipstral采用原生分辨率和宽高比处理图像；视频侧先逐帧编码，再用四层时空Transformer联合处理16帧；文本塔使用多语分词器，官方称没有固定上下文上限。输出是用于相似度和检索的向量，而不是生成式回答，因此更适合跨模态搜索、零样本分类、视觉去重、图文对齐清洗和稀有样本挖掘。\n\nMistral在37项图像检索、图像分类、视频检索和视频分类基准上，以统一协议比较14个开放权重编码器，并报告Clipstral在不超过4B参数的多项组合中处于准确率与速度前沿。多语XM3600上，官方报告36种语言平均R@1为59.7；延迟测试使用单张NVIDIA H200、bfloat16、torch.compile、448像素和batch 1，视频固定16帧。\n\n这些数字均是Mistral自测，模型选择了各自最佳输入分辨率和变换，尚无独立机构复算完整37项结果。所谓“文本任意长度”也不等于生产环境没有显存、吞吐和召回退化边界。团队若要替换现有CLIP类模型，应先在自有语言、长文本、视频时长和领域分布上重新测召回率、误匹配、GPU成本和批量吞吐。\n\n官方称模型可在单张H100或H200上运行，并可本地或在VPC内靠近数据部署；这对不能把媒体资产上传外部API的企业有现实吸引力。开放权重与Apache 2.0降低了试验门槛，但训练数据来源、领域偏差和企业微调服务的成本仍需结合模型卡、许可证和实际合同单独评估。\n\n## 量仔观察\n最直接的受益者是构建图像/视频搜索、内容治理和训练数据管线的研发团队。证据包括权重、代码和技术报告，但性能主要是厂商自测；可采取的动作是用同一硬件和真实集合做离线召回与延迟A/B，而不是照搬平均分。下一观察点是独立基准、长视频与长文本的资源曲线，以及小规模微调能否稳定改善行业语义。",
+      "category": "ai",
+      "tags": ["Mistral", "Clipstral", "多模态嵌入", "开放权重", "检索"],
+      "source_name": "Mistral",
+      "source_url": "https://mistral.ai/news/mistral-multimodal-embed/",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "开放权重与Apache 2.0让企业可在本地部署统一图像、视频和多语文本检索；技术资料完整，但37项性能仍是厂商自测。"
+    },
+    {
+      "slug": "20261201-metr-fixed-research-uplift",
+      "title": "METR用固定研究任务比较Fable 5与Opus 4.6，约2倍点估计未达统计显著",
+      "summary": "METR公布固定AI研发任务随机分组试验：最终14名开发者各用8小时和4张H100优化同一微调脚本。Fable 5组相对Opus 4.6组的运行时改进点估计为2.01倍、时间加速1.81倍，但两个95%置信区间都跨过1，未达到统计显著。试验为能力增益提供了直接测量框架，也暴露出样本小、任务窄和成本不可比等限制。",
+      "content": "2026-11-30，独立评测机构METR公布一项固定研究任务试验，尝试直接测量不同模型对AI研发效率的提升。研究招募17名开发者并随机分配使用Fable 5或Opus 4.6，排除3名未有效完成者后，最终分析每组7人；参与者有8小时主动工作时间，并使用配备4张NVIDIA H100的统一环境。\n\n任务是优化一个语言模型微调脚本的运行时间，同时保持最终权重在允许的浮点误差范围内一致。原始脚本约需298秒，62个训练步骤只占一半左右，其余成本来自数据准备、启动、分布式训练设置和导出。METR也为每个模型运行5个纯智能体基线，每次给出2.4亿token预算，用以比较人机混合与自主运行。\n\n结果的点估计显示，8小时后Fable 5混合组相对Opus 4.6组实现2.01倍运行时改进，95%置信区间为0.97至4.51倍；达到对方8小时成绩所需主动时间约少1.81倍，95%置信区间为0.98至3.70倍。两个区间都跨过1，因此研究者明确表示差异没有达到统计显著，不能把“约2倍”写成已经证实的普遍效率优势。\n\n成本视角进一步限制了结论。Fable 5混合运行的中位token成本约665美元，Opus 4.6约113美元；只看计算支出时两者表现接近，计入每小时150美元的人力后Fable 5才显得更划算。自主智能体在低预算下更具成本效率，混合方案随投入增加才在Opus 4.6条件下反超；Fable 5截至1,000美元计算预算仍未观察到明确交叉点。\n\n研究样本很小，参与者并非机器学习专家，任务更像可反复计分的软件工程优化，而且不同年份基线的起始脚本和后台运行条件不完全相同。部分Opus 4.6运行还违反了未由自动评分器覆盖的任务约束。METR因此把它定位为方法试点，计划用更难、更代表性的NanoGPT类任务、更多经验参与者和更多模型重复。\n\n## 量仔观察\n这项工作对评估AI研发投资回报的实验设计者最有价值，而不是给采购方一个单一“生产力倍数”。证据方法公开、随机分组且报告了置信区间，但样本和任务外推性弱。读者应同时记录质量、成本、违规率和人力时间，并预注册排除规则。下一观察点是更大样本、更多任务复现后，约2倍点估计是否仍存在并达到统计显著。",
+      "category": "ai",
+      "tags": ["METR", "AI评测", "研发效率", "Fable 5", "Opus 4.6"],
+      "source_name": "METR",
+      "source_url": "https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "少见的随机分组、固定任务AI研发增益试验，完整报告点估计、成本和统计不确定性；结论可用于改进企业内部评测，但不能外推为普遍效率倍数。"
+    },
+    {
+      "slug": "20261201-qwen-audio-jev-release",
+      "title": "QwenAudio发布Qwen-Audio-Jev，用专用决策头处理音频判断任务",
+      "summary": "QwenAudio于北京时间2026-12-01凌晨公开Qwen-Audio-3.1-Jev与Tiny模型、检查点和技术报告。模型把音频、自然语言问题和显式答案空间输入同一骨干，以专用决策头一次输出选项概率、命题真假概率或有序评分，不生成自由文本；Tiny还支持每160毫秒更新的流式决策。公开基准均为作者自测，尚无独立验证。",
+      "content": "2026-12-01北京时间00:50，QwenAudio公开Qwen-Audio-Jev代码仓库，约40分钟后补交技术报告。仓库同时提供Qwen-Audio-3.1-Jev与Qwen-Audio-3.1-Jev-Tiny的检查点入口、推理接口和任务示例，提交记录可确认这是当日新公开的工程交付，而不是仅更新旧论文标题。\n\n该系列不走常见的“音频输入—自由文本回答”路径，而是把音频、自然语言问题和显式答案空间一起送入音频编码器、适配器与语言骨干，再由专用头直接输出结构化判断。Choice返回候选分布，Noul返回命题为真的概率，Score返回有序等级概率和期望评分；两种模型均省去自回归文本输出头。\n\n大模型版本使用约636M参数音频编码器和Qwen3.5-35B-A3B语言模型，后者总参数约35B、每token激活约3B；Tiny使用约160M音频编码器与0.8B稠密模型。Tiny既支持整段音频，也能每160毫秒更新语音活动与滚动信噪比判断，目标是资源受限或低延迟场景。\n\n作者列出的自测包括MMAU Full音频问答79.23%、MMSU口语理解82.38%、VoxCeleb1-O说话人验证94.20%，以及NISQA语音质量Pearson相关0.8164；Tiny对应结果较低，但在AISHELL-4流式语音活动检测中报告92.03%准确率。这些结果的任务定义、量表与对照应以技术报告为准，不能跨基准直接比较。\n\n仓库采用Hugging Face safetensors检查点并声明支持单GPU推理，但“开放检查点”不自动等于训练数据、训练代码和完整配方全部开放。当前性能、鲁棒性和校准均来自作者材料，尚无第三方复算；说话人验证、合成音频检测等高风险用途还需要按语言、噪声、设备和人群做误报、漏报与阈值校准。\n\n## 量仔观察\n这次发布对音频质检、说话人核验、流式语音活动和分类系统研发者有直接试验价值，因为结构化概率比解析自由文本更易接入业务规则。证据包括代码、检查点入口与技术报告，但基准仍是作者自测。建议先做校准曲线、域外噪声和公平性评估。下一观察点是独立复现、长音频能力及专用决策头相对生成式音频模型的成本和稳定性。",
+      "category": "ai",
+      "tags": ["QwenAudio", "音频模型", "结构化决策", "流式推理", "开放检查点"],
+      "source_name": "QwenAudio GitHub",
+      "source_url": "https://github.com/QwenAudio/Qwen-Audio-Jev",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "当日公开代码、检查点与技术报告，专用决策头和160毫秒流式输出对音频应用有明确工程价值；性能尚为作者自测且开放范围不完整。"
+    },
+    {
+      "slug": "20261201-ngcc-round1-independent-report",
+      "title": "ngcc.dev发布NGCC首两月独立报告，汇总84个公钥候选评估",
+      "summary": "ngcc.dev发布NGCC-DEV-TR2 rev1.0独立技术报告，覆盖首轮119个提交中的84个公钥候选：34个签名、41个KEM和9个密钥交换，并汇总安全发现、双平台性能与侧信道范围。报告及其“Confirmed Critical”等分类不代表ICCS/NICCS官方评审，也不等于本站复现；部分统计包含35个哈希候选，解读时必须区分口径。",
+      "content": "2026-11-30，独立分析站ngcc.dev发布近200页的技术报告NGCC-DEV-TR2 rev1.0，回顾2026-09-21至11-20的NGCC首轮公开评估。报告覆盖119个提交，其中公钥轨为84个：34个签名、41个KEM和9个密钥交换；另有35个哈希候选不属于本栏发稿范围，但会出现在报告的全体统计中。\n\n作者把安全记录按设计、实现与侧信道层面分类，并用稳定finding ID、证据状态和Credit追踪发现者。报告称556项Low至Critical记录中有244项、即43.9%，由该报告两位作者中的一人或两人获得AI辅助“主发现”Credit，203项被归为设计层问题。这里的Credit是该报告的归属口径，不能把所有成果都归给站点维护者或AI。\n\n报告还称，在119个提交中有51个至少出现一项其分类为“Confirmed Critical implementation finding”的记录。这个数字同时包含哈希轨，且“Confirmed”表示作者按其政策确认了证据，不等于ICCS官方确认、本站复现或现实环境已完成端到端密钥恢复。Lead、Proof gap、泄漏测量和完整攻破也必须分别阅读，不能只看严重度标签。\n\n性能部分在固定平台上比较候选，包括Intel Core i7-12700 2.1 GHz与Snapdragon X Elite 2.71 GHz。报告举例显示，256位目标KEM的一轮封装加解封装可能从约36.2万到290亿周期，跨度很大；同时，ICCS占位哈希/XOF在959个公钥操作中的403个占至少一半周期，意味着未来替换辅助函数后，当前排名可能明显变化。\n\n这是一份由Markku-Juhani O. Saarinen与Jintai Ding独立撰写的阶段报告，站点明确声明不隶属NICCS。证据截止11月20，候选版本、作者回应、修复和复测会继续变化；本期未找到ICCS针对整份报告的官方结论，也未找到候选团队对综合统计的统一回应。因此它适合作为复核索引，而不是淘汰名单。\n\n## 量仔观察\n候选团队、评估者和采购前研究人员可用稳定ID、版本、证据状态与双架构数据安排复核优先级。证据强度是完整独立报告和公开索引，但不是官方评议，且部分总数混入哈希轨。读者应回到单项报告核对参数、层面、前提和作者回应。下一观察点是ICCS阶段结论、候选修订版、独立复测，以及占位哈希替换后性能排名是否重排。",
+      "category": "ngcc",
+      "tags": ["NGCC", "独立评估", "KEM", "数字签名", "密钥交换", "性能评测"],
+      "source_name": "ngcc.dev",
+      "source_url": "https://ngcc.dev/ngcc-dev-tr2.pdf",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "近200页的独立报告首次把84个公钥候选的安全、性能和侧信道记录系统汇总，可直接帮助复核排序；但并非ICCS官方结论，统计口径需谨慎。"
+    },
+    {
+      "slug": "20261201-cisa-kev-hfs-typo3",
+      "title": "CISA将HFS与TYPO3漏洞加入KEV，修复期限分别为12月3日和12月14日",
+      "summary": "CISA于2026-11-30把CVE-2026-61500与CVE-2026-125160加入已知在野利用目录。Rejetto HFS受影响版本3.0.0至3.2.0，3.2.1已修复；TYPO3受影响分支已有对应ELTS/LTS修复版本，厂商也明确称漏洞正被利用。互联网暴露实例应优先盘点升级，不能用CVSS分数替代KEV在野证据。",
+      "content": "2026-11-30，CISA KEV目录新增CVE-2026-61500与CVE-2026-125160。HFS 3.0.0至3.2.0受弱伪随机数问题影响，[修复版](https://github.com/rejetto/hfs/releases/tag/v3.2.1)为3.2.1，联邦整改期限为2026-12-03；TYPO3 Form Framework受信息泄露问题影响，[厂商公告](https://news.typo3.com/security/advisory/typo3-core-sa-2026-029)列出10.4.63、11.5.57、12.4.52、13.4.40和14.3.12修复版，KEV期限为2026-12-14。\n\nTYPO3公告明确标注已知在野利用；组织应同时核查表单上传目录的限制性Content-Security-Policy。HFS与TYPO3管理员应先盘点公网实例并升级，再结合暴露时间和日志判断是否需要事件响应。KEV表示有在野利用证据，不等于已知勒索使用，也不意味着每个实例都已失陷。",
+      "category": "flash",
+      "tags": ["security", "KEV", "CVE-2026-61500", "CVE-2026-125160", "修复"],
+      "source_name": "CIRCL Vulnerability-Lookup（同步CISA KEV）",
+      "source_url": "https://cve.circl.lu/known-exploited-vulnerabilities-catalog/?catalog_uuid=405284c2-e461-4670-8979-7fd2c9755a60",
+      "cover_image": null,
+      "published_at": "2026-12-01T08:31:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "两项漏洞已进入KEV且有明确修复版和临近期限；公网HFS与TYPO3实例管理员可立即采取升级和暴露面核查行动。"
+    }
+  ]
+}
