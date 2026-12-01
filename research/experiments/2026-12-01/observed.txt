@@ -1,0 +1,8 @@
+OpenSSL 3.5.9 29 Sep 2026
+case | browser-edge group / signature | edge-origin group / signature or rejection | application result | both groups hybrid | channel binding
+classic baseline | x25519 / ecdsa_secp256r1_sha256 | x25519 / ecdsa_secp256r1_sha256 | origin ACK | no | match within each hop, differ across hops
+edge hybrid / upstream compatible | X25519MLKEM768 / ecdsa_secp256r1_sha256 | x25519 / ecdsa_secp256r1_sha256 | origin ACK | no | match within each hop, differ across hops
+edge classic / upstream hybrid | x25519 / ecdsa_secp256r1_sha256 | X25519MLKEM768 / ecdsa_secp256r1_sha256 | origin ACK | no | match within each hop, differ across hops
+both hybrid | X25519MLKEM768 / ecdsa_secp256r1_sha256 | X25519MLKEM768 / ecdsa_secp256r1_sha256 | origin ACK | yes | match within each hop, differ across hops
+strict incompatible origin | X25519MLKEM768 / ecdsa_secp256r1_sha256 | no established TLS / no suitable key share | not sent | no | not compared
+wrong origin name | X25519MLKEM768 / ecdsa_secp256r1_sha256 | no established TLS / hostname mismatch | not sent | no | not compared
