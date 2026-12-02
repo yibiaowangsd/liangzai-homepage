@@ -104,7 +104,8 @@ HostKeyAlgorithms ssh-ed25519
                         "-o", "HostKeyAlgorithms=ssh-ed25519", f"{user}@127.0.0.1"]
 
             def observations(log):
-                return re.findall(r"kex: algorithm: ([\w@.-]+)", log), log.count('using "publickey"')
+                return (re.findall(r"kex: algorithm: ([\w@.-]+)", log),
+                        log.count('using "publickey"'), log.count("SSH2_MSG_NEWKEYS received"))
 
             dual, classic = listeners
             switch(CLASSIC)
@@ -121,8 +122,8 @@ HostKeyAlgorithms ssh-ed25519
                          ready.strip().endswith(f" 127.0.0.1 {dual}"), "initial command not ready")
                     original = tuple(ready.strip().split()[1:])
                     logfile.seek(0)
-                    kexes, auths = observations(logfile.read())
-                    need(kexes == [CLASSIC] and auths == 1, "initial negotiation not classic")
+                    kexes, auths, complete = observations(logfile.read())
+                    need(kexes == [CLASSIC] and auths == 1 and complete == 1, "initial negotiation not classic")
                     print("1 initial policy A    | curve25519-sha256     | 1 user authentication | READY")
 
                     switch(HYBRID)
@@ -133,13 +134,13 @@ HostKeyAlgorithms ssh-ed25519
                     need(active.returncode == 0 and rest == b"\0" * bulk + b"SSH-LAB-OK\n",
                          "missing exact post-change payload or ACK")
                     logfile.seek(0)
-                    kexes, auths = observations(logfile.read())
-                    need(len(kexes) >= 2 and set(kexes) == {CLASSIC} and auths == 1,
+                    kexes, auths, complete = observations(logfile.read())
+                    need(len(kexes) >= 2 and set(kexes) == {CLASSIC} and auths == 1 and complete >= 2,
                          "expected all rekeys on the old session to remain classical")
                     print("2 existing + rekey    | curve25519-sha256     | no new user auth     | 524288 bytes + ACK")
 
                     fresh = call(args(dual) + [ACK])
-                    need(fresh.returncode == 0 and observations(fresh.stderr) == ([HYBRID], 1)
+                    need(fresh.returncode == 0 and observations(fresh.stderr) == ([HYBRID], 1, 1)
                          and "kex: host key algorithm: ssh-ed25519" in fresh.stderr, "new hybrid negotiation", fresh)
                     receipt = fresh.stdout.strip().split()
                     need(len(receipt) == 5 and receipt[0] == "SSH-LAB-OK" and
@@ -154,10 +155,11 @@ HostKeyAlgorithms ssh-ed25519
                     hybrid_bulk = subprocess.run(args(dual) + [remote], input=b"GO\n",
                                                  capture_output=True, timeout=8, check=False)
                     end = hybrid_bulk.stdout.partition(b"\n")[2]
-                    hybrids, user_auths = observations(hybrid_bulk.stderr.decode())
+                    hybrids, user_auths, hybrid_complete = observations(hybrid_bulk.stderr.decode())
                     need(hybrid_bulk.returncode == 0 and hybrid_bulk.stdout.startswith(b"READY 127.0.0.1 ")
                          and end == b"\0" * bulk + b"SSH-LAB-OK\n"
-                         and len(hybrids) >= 2 and set(hybrids) == {HYBRID} and user_auths == 1,
+                         and len(hybrids) >= 2 and set(hybrids) == {HYBRID} and user_auths == 1
+                         and hybrid_complete >= 2,
                          "expected hybrid rekeys but only one authentication")
                     print("5 fresh B + rekey    | mlkem768x25519-sha256 | no new user auth     | 524288 bytes + ACK")
                 finally:
