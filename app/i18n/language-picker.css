@@ -29,12 +29,12 @@
   background: var(--milk-card);
 }
 .language-picker:focus-within { outline: 2px solid var(--milk-accent); outline-offset: 3px; }
-.site-chrome:is([data-scene="home"], [data-scene="night"]) .language-picker {
+.site-chrome[data-scene="night"] .language-picker {
   border-color: #ffffff59;
   color: var(--milk-white);
   background: transparent;
 }
-.site-chrome:is([data-scene="home"], [data-scene="night"]) .language-picker:focus-within { outline-color: var(--milk-butter); }
+.site-chrome[data-scene="night"] .language-picker:focus-within { outline-color: var(--milk-butter); }
 .language-picker:hover { border-color: currentColor; }
 :is(.jump-search-icon, .settings-icon) { display: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .site-chrome[data-localized] .brand strong span { display: none; }

@@ -9,7 +9,7 @@ export default function WoPage() {
       latin="Slowly,"
       kicker="我 · 生活回顾"
       title="把时间，慢慢展开"
-      naiwa={{ src: "/assets/naiwa/album.webp", width: 820, height: 1230, alt: "坐着翻看蓝色相册的奶蛙" }}
+      naiwa={{ src: "/assets/naiwa/album-clean.webp", width: 820, height: 1230, alt: "坐着翻看蓝色相册的奶蛙" }}
       meta={<a href="https://github.com/yibiaowangsd/myapp" target="_blank" rel="noreferrer">了解 Android App</a>}
     >
       <p>「我」App 的网页阅读端。用更大的屏幕，回看自己的生活片段；文件只在本页读取，不会上传。</p>

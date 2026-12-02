@@ -5,7 +5,6 @@ import HomeDispatch from "./studio/HomeDispatch";
 import FamilyRollCall from "./milk/FamilyRollCall";
 import Greeting from "./milk/Greeting";
 import NaiwaAsks from "./milk/NaiwaAsks";
-import MilkSurface from "./milk/MilkSurface";
 import { coreCategories } from "./news/news-api";
 import { getSiteLanguage } from "./i18n/site-language";
 import "./milk/home.css";
@@ -18,7 +17,7 @@ const day = [
 ] as const;
 
 const family = [
-  { id: "liangzai", verb: "量", image: "/assets/characters-v2/arsenal-liangzai-cutout.webp", width: 1024, height: 1536 },
+  { id: "liangzai", verb: "量", image: "/assets/characters-v2/arsenal-liangzai-clean.webp", width: 1024, height: 1536 },
   { id: "naiwa", verb: "守", image: "/assets/naiwa/stand.webp", width: 760, height: 1140 },
 ] as const;
 
@@ -29,7 +28,7 @@ export default async function QuantumHome() {
     <MotionSurface className="mk-film">
       <main id="main-content" className="milk mk-home">
         <section className="mk-opening" aria-labelledby="home-title" data-parallax-scene>
-          <div className="mk-hero milk-on-cobalt" data-parallax-stage>
+          <div className="mk-hero" data-parallax-stage>
             <div className="mk-hero-depth" aria-hidden="true">
               <div className="mk-hero-glow" data-parallax="12" />
             </div>
@@ -57,7 +56,6 @@ export default async function QuantumHome() {
                 </a>;
               })}
             </nav>
-            <MilkSurface className="mk-hero-surface" />
           </div>
         </section>
 
@@ -91,7 +89,7 @@ export default async function QuantumHome() {
             </div>
             <div className="mk-lab-stage" aria-hidden="true">
               <span className="mk-lab-key" data-side="a">pk</span><span className="mk-lab-key" data-side="b">ct</span>
-              <img src="/assets/characters-v2/arsenal-liangzai-cutout.webp" width="1024" height="1536" alt="" loading="lazy" decoding="async" />
+              <img src="/assets/characters-v2/arsenal-liangzai-clean.webp" width="1024" height="1536" alt="" loading="lazy" decoding="async" />
             </div>
           </div>
           <dl className="mk-engineering" data-reveal>
@@ -124,7 +122,6 @@ export default async function QuantumHome() {
         </section>
 
         <section className="mk-night milk-on-night" id="night" aria-labelledby="night-title">
-          <MilkSurface className="mk-night-surface" />
           <div className="mk-night-inner">
             <div className="mk-night-copy" data-reveal>
               <p className="milk-time"><b>21:30</b>{home.night.time}</p>

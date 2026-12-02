@@ -154,17 +154,17 @@ html:root body .site-settings-panel h2 { font: 900 17px/1.4 var(--milk-display);
 html:root body .site-settings-panel :is(select, .settings-motion) { border-radius: 999px; }
 
 /* Morning scene on the home page: the header sits inside the cobalt field. */
-html:root body .site-chrome[data-scene="home"] { background: var(--milk-cobalt); color: var(--milk-white); border-color: transparent; box-shadow: 0 1px 0 var(--milk-cobalt); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* The home masthead now matches every other page; only the storybook goes dark. */
 /* Bedtime scene in the storybook: lights off. */
 html:root body .site-chrome[data-scene="night"] { background: var(--milk-night); color: var(--milk-white); border-color: #ffffff1f; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) .desktop-nav > a { color: var(--milk-white); }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) .desktop-nav > a:hover { background: #ffffff1f; }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) .desktop-nav > a[aria-current] { background: var(--milk-butter); color: var(--milk-night); }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) .brand strong span { color: #c9d3ff; }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) .jump-trigger { background: transparent; color: var(--milk-white); border-color: #ffffff59; }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) .jump-trigger kbd { background: #ffffff26; color: var(--milk-white); }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) .menu-toggle { background: var(--milk-white); color: var(--milk-cobalt-deep); }
-html:root body .site-chrome:is([data-scene="home"], [data-scene="night"]) :focus-visible { outline-color: var(--milk-butter); }
+html:root body .site-chrome[data-scene="night"] .desktop-nav > a { color: var(--milk-white); }
+html:root body .site-chrome[data-scene="night"] .desktop-nav > a:hover { background: #ffffff1f; }
+html:root body .site-chrome[data-scene="night"] .desktop-nav > a[aria-current] { background: var(--milk-butter); color: var(--milk-night); }
+html:root body .site-chrome[data-scene="night"] .brand strong span { color: #c9d3ff; }
+html:root body .site-chrome[data-scene="night"] .jump-trigger { background: transparent; color: var(--milk-white); border-color: #ffffff59; }
+html:root body .site-chrome[data-scene="night"] .jump-trigger kbd { background: #ffffff26; color: var(--milk-white); }
+html:root body .site-chrome[data-scene="night"] .menu-toggle { background: var(--milk-white); color: var(--milk-cobalt-deep); }
+html:root body .site-chrome[data-scene="night"] :focus-visible { outline-color: var(--milk-butter); }
 @media (max-width: 700px) {
   html:root body .site-chrome { --header-height: 64px; }
   html:root body .site-chrome .brand strong { font-size: 20px; }
@@ -224,3 +224,28 @@ html:root body .practice-mobile-menu nav a { font-family: var(--milk-display); f
   .milk-footer-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print { .milk-footer { display: none; } }
+
+/* Work pages open on the same morning field as the home page, quieter. */
+.milk-intro { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-butter) 11%, var(--milk-card)), var(--milk-paper) 85%); }
+:root[data-theme="midnight"] .milk-intro { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-cobalt) 20%, var(--milk-card)), var(--milk-paper) 85%); }
+
+/* About opens on the same morning field; research principle cards read as cards, not grey slabs. */
+.ab-hero { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-butter) 11%, var(--milk-card)), var(--milk-paper) 85%); }
+:root[data-theme="midnight"] .ab-hero { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-cobalt) 20%, var(--milk-card)), var(--milk-paper) 85%); }
+html body .research-principles > div { border: 1px solid var(--milk-rule); background: var(--milk-card); }
+
+/* The mascot on work pages: no drop-shadow filter (it was clipped into a pale rectangle by the card below); a soft ground shadow instead. */
+html body .milk-intro-naiwa { filter: none; }
+.milk-intro:has(.milk-intro-naiwa)::after { content: ""; position: absolute; z-index: 0; right: calc(var(--milk-gutter) + clamp(14px, 1.6vw, 28px)); bottom: 6px; width: clamp(88px, 8vw, 130px); height: 12px; border-radius: 50%; background: #0b143633; filter: blur(8px); pointer-events: none; }
+
+/* Grey slabs on work pages become cards: same fill and hairline as the research principle cards. */
+html body :is(.wo-import, .wo-snapshot, .wo-search-results, .dossier-card .dossier-latest, .dossier-aside section) { border: 1px solid var(--milk-rule); background: var(--milk-card); }
+
+/* Archive and arsenal open on the same morning field as the other pages. */
+html body .ar-page #liangzai { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-butter) 11%, var(--milk-card)), var(--milk-paper) 85%); }
+html body .cinematic-arsenal .arsenal-hero { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-butter) 11%, var(--milk-card)), var(--milk-paper) 85%); }
+:root[data-theme="midnight"] :is(.ar-page #liangzai, .cinematic-arsenal .arsenal-hero) { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-cobalt) 20%, var(--milk-card)), var(--milk-paper) 85%); }
+
+/* Models: the showroom heading opens on the same morning field. */
+html body .model-gallery-page { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-butter) 11%, var(--milk-card)), var(--milk-paper)) top / 100% 340px no-repeat, var(--milk-paper); }
+:root[data-theme="midnight"] body .model-gallery-page { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-cobalt) 20%, var(--milk-card)), var(--milk-paper)) top / 100% 340px no-repeat, var(--milk-paper); }

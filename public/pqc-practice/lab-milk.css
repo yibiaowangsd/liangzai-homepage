@@ -40,3 +40,7 @@ html body .milk-footer { margin-top: clamp(64px, 7vw, 112px); }
   .lab-naiwa { display: none; }
   html body .page-heading { flex-direction: column; align-items: start; }
 }
+
+/* Morning field behind the heading: one full-width layer on the body, since the heading itself sits inside the padded .main. */
+html:root body:not(.lab-no-morning) { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-butter) 11%, var(--milk-card)), var(--milk-paper)) 0 72px / 100% 340px no-repeat, var(--milk-paper); }
+html:root[data-theme="midnight"] body:not(.lab-no-morning) { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-cobalt) 20%, var(--milk-card)), var(--milk-paper)) 0 72px / 100% 340px no-repeat, var(--milk-paper); }

@@ -40,15 +40,15 @@
   gap: var(--tracking-gap);
   padding: clamp(24px, 5vw, 66px);
   overflow: hidden;
-  color: var(--milk-white);
-  background: linear-gradient(120deg, var(--milk-cobalt-deep), var(--milk-cobalt) 71%, #5267e2);
+  color: var(--milk-ink);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--milk-cobalt) 14%, var(--milk-card)), color-mix(in srgb, var(--milk-cobalt) 5%, var(--milk-card))); border: 1px solid var(--milk-rule);
   border-radius: var(--milk-radius-l);
 }
 
 .tracking-hero-kicker {
   display: block;
   margin-bottom: 10px;
-  color: var(--milk-butter);
+  color: var(--milk-accent);
   font-size: .85rem;
   font-weight: 700;
   letter-spacing: .07em;
@@ -60,17 +60,18 @@
   letter-spacing: -.065em;
 }
 
-.tracking-hero p { max-width: 31rem; color: #ecf0ff; font-size: clamp(1rem, 1.4vw, 1.16rem); }
+.tracking-hero p { max-width: 31rem; color: var(--milk-dim); font-size: clamp(1rem, 1.4vw, 1.16rem); }
 .tracking-hero dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   padding-top: 18px;
-  border-top: 1px solid #ffffff50;
+  border-top: 1px solid var(--milk-rule);
 }
 .tracking-hero dl > div { display: flex; flex-direction: column-reverse; gap: 6px; }
-.tracking-hero dt { color: #ecf0ff; font-size: .79rem; }
+.tracking-hero dt { color: var(--milk-dim); font-size: .79rem; }
 .tracking-hero dd { font: italic 600 clamp(1.85rem, 4vw, 3.8rem)/1 var(--milk-latin); font-variant-numeric: tabular-nums; }
+.tracking-hero dd { color: var(--milk-accent); }
 
 .tracking-bar {
   display: flex;
