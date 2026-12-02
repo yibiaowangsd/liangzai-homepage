@@ -1,0 +1,117 @@
+/* Home v4: one pinned day. Clock on the left, four scenes on the right. Desktop first. */
+.v4 { overflow-x: clip; background: var(--milk-white); color: var(--milk-night); }
+.v4 :is(h1, h2) { text-wrap: balance; }
+
+/* SECTION: hero */
+.v4-hero { position: relative; display: grid; align-items: end; min-height: min(920px, calc(100svh - var(--site-header-height, 72px))); padding: 0 var(--milk-gutter) clamp(40px, 8vh, 96px); background: var(--milk-cobalt); color: var(--milk-white); isolation: isolate; overflow: clip; }
+.v4-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); column-gap: clamp(24px, 4vw, 80px); }
+.v4-hero-copy { position: relative; z-index: 2; }
+.v4-title { font-size: clamp(52px, 7.4vw, 140px); line-height: 1.04; letter-spacing: -.02em; }
+.v4-line { display: block; overflow: hidden; padding-bottom: .12em; white-space: nowrap; }
+.v4-line > span { display: block; animation: v4-rise 1s var(--milk-ease) both; }
+.v4-line:nth-child(2) > span { animation-delay: .14s; }
+@keyframes v4-rise { from { transform: translateY(108%); } }
+.v4-sub { max-width: 30em; margin-top: clamp(20px, 2.4vw, 36px); font-size: clamp(16px, 1.3vw, 21px); line-height: 1.9; color: color-mix(in srgb, var(--milk-white) 82%, transparent); }
+.v4-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: clamp(24px, 2.6vw, 40px); }
+.v4-hero .milk-link { color: var(--milk-white); }
+.v4-hero-naiwa { position: relative; z-index: 1; align-self: end; justify-self: center; width: min(100%, 540px); }
+.v4-hero-naiwa .mk-naiwa-figure { width: min(84%, clamp(260px, 50svh, 520px)); animation: none; }
+.v4-hero-naiwa .mk-naiwa-hint { color: color-mix(in srgb, var(--milk-white) 72%, transparent); }
+.v4-cue { position: absolute; z-index: 3; left: 50%; bottom: 18px; display: grid; justify-items: center; gap: 8px; translate: -50% 0; font-size: 13px; color: color-mix(in srgb, var(--milk-white) 78%, transparent); }
+.v4-cue i { width: 1px; height: 44px; background: linear-gradient(var(--milk-butter), transparent); transform-origin: top; animation: v4-cue 1.8s var(--milk-ease) infinite; }
+@keyframes v4-cue { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v4-line > span, .v4-cue i { animation: none; } }
+[data-motion="paused"] :is(.v4-line > span, .v4-cue i) { animation: none; }
+
+/* Hero fixes from the first screenshot: the headline fits its column, the bubble clears the header, no orphan in the lede. */
+.v4-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.v4-title { font-size: clamp(48px, min(5.6vw, 11svh), 120px); }
+.v4-sub { max-width: 32em; text-wrap: pretty; }
+.v4-hero-naiwa { padding-top: clamp(24px, 4svh, 56px); }
+.v4-hero-naiwa .mk-naiwa-figure { width: min(84%, clamp(220px, 36svh, 420px)); }
+
+/* SECTION: proof strip */
+.v4-proof ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; background: var(--milk-butter); color: var(--milk-night); }
+.v4-proof li { display: grid; gap: 6px; padding: clamp(20px, 3vw, 44px) var(--milk-gutter); }
+.v4-proof strong { font: 900 clamp(44px, 6vw, 104px)/1 var(--milk-display); font-variant-numeric: tabular-nums; }
+
+/* SECTION: stage */
+.v4-stage { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); background: var(--milk-night); color: var(--milk-white); }
+.v4-clock { position: sticky; top: var(--site-header-height, 72px); align-self: start; height: calc(100svh - var(--site-header-height, 72px)); display: grid; place-items: center; font: 900 clamp(96px, 13vw, 240px)/1 var(--milk-display); font-variant-numeric: tabular-nums; }
+.v4-scene { min-height: 100svh; padding: clamp(40px, 4.4vw, 68px) var(--milk-gutter) clamp(40px, 4.4vw, 68px) 0; }
+.v4-scene-body { display: grid; gap: clamp(16px, 2vw, 28px); max-width: 44em; }
+.v4-scene-tag { font: 600 15px/1 var(--milk-mono); color: var(--milk-butter); }
+.v4-scene-title { font-size: clamp(34px, 4vw, 72px); line-height: 1.1; max-width: 14em; }
+.v4-scene-lead { text-wrap: balance; }
+.v4-scene-body { max-width: 40em; }
+.v4-scene-lead { max-width: 30em; font-size: clamp(16px, 1.3vw, 21px); line-height: 1.9; color: color-mix(in srgb, var(--milk-white) 82%, transparent); }
+.v4-more { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.v4-scene .milk-link { color: var(--milk-white); }
+
+/* Pinned day: the clock stays, the scene tone shifts, the active scene is lit. */
+.v4-stage { background-color: #0b1436; }
+.v4-clock { color: var(--milk-butter); text-shadow: 0 0 80px color-mix(in srgb, var(--milk-butter) 30%, transparent); }
+.v4-scene { opacity: .38; transition: opacity .6s var(--milk-ease); }
+.v4-scene.is-on { opacity: 1; }
+.v4-scene:last-child { padding-bottom: clamp(24px, 3vw, 48px); }
+.v4-nb { white-space: nowrap; }
+.v4-pre { white-space: pre-line; }
+.v4-dispatch-label { margin-top: clamp(8px, 1.2vw, 20px); font: 600 15px/1 var(--milk-mono); color: var(--milk-butter); }
+.v4-motto { white-space: pre-line; font: 600 clamp(18px, 1.7vw, 28px)/1.5 var(--milk-display); color: var(--milk-butter); }
+
+/* Scroll guide: a tick rail on the right edge, one tick per scene, filled by progress. */
+.v4-rail { position: fixed; z-index: 40; right: clamp(14px, 1.6vw, 28px); top: 50%; display: grid; gap: 22px; translate: 0 -50%; opacity: 0; pointer-events: none; transition: opacity .4s var(--milk-ease); }
+.v4-rail.is-visible { opacity: 1; pointer-events: auto; }
+.v4-rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: var(--milk-white); font: 600 13px/1 var(--milk-mono); font-variant-numeric: tabular-nums; mix-blend-mode: difference; }
+.v4-rail b { font-weight: 600; opacity: .5; transition: opacity .3s var(--milk-ease); }
+.v4-rail i { width: 18px; height: 2px; background: currentColor; opacity: .4; transition: width .4s var(--milk-ease), opacity .3s var(--milk-ease); }
+.v4-rail a.is-on b { opacity: 1; }
+.v4-rail a.is-on i { width: 40px; opacity: 1; }
+.v4-rail a:hover i { width: 32px; opacity: .9; }
+.v4-rail { right: 96px; }
+@media (max-width: 1199px) { .v4-rail { display: none; } }
+@media (prefers-reduced-motion: reduce) { .v4-scene { opacity: 1; transition: none; } .v4-rail { transition: none; } }
+[data-motion="paused"] .v4-scene { opacity: 1; transition: none; }
+
+/* Night: the book cover with Naiwa listening in the corner. */
+.v4-book { position: relative; width: min(100%, 640px); margin: 0 0 12px; }
+.v4-cover { display: block; width: 100%; height: auto; border-radius: 22px; rotate: 1.5deg; box-shadow: 0 30px 70px #00000080; }
+.v4-listener { position: absolute; left: -2%; bottom: -4%; width: 20%; height: auto; filter: drop-shadow(0 16px 20px #00000080); }
+
+/* Next-scene teaser: one line at the end of each scene, pointing at the next time on the clock. */
+.v4-next { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(12px, 2vw, 28px); font: 600 15px/1 var(--milk-mono); color: var(--milk-butter); }
+.v4-next::after { content: ""; width: 36px; height: 2px; background: currentColor; transform-origin: left; animation: v4-next 1.8s var(--milk-ease) infinite; }
+@keyframes v4-next { 0% { transform: scaleX(.2); } 60% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v4-next::after { animation: none; } }
+[data-motion="paused"] .v4-next::after { animation: none; }
+
+/* Evening: the two leads, side by side, each with a one-line job. */
+.v4-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 40px); align-items: end; margin: 0; padding: 0; list-style: none; }
+.v4-pair a { display: grid; justify-items: start; gap: 14px; }
+.v4-pair img { width: auto; max-width: 100%; height: clamp(260px, 32vw, 460px); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 20px 22px #0b143666); transform-origin: 50% 100%; transition: transform .5s var(--milk-ease); }
+.v4-pair a:hover img { transform: translateY(-8px) rotate(-1.5deg); }
+.v4-pair-name { display: grid; gap: 6px; font-size: clamp(28px, 3vw, 48px); line-height: 1.1; }
+.v4-pair-name small { font: 400 clamp(14px, 1.05vw, 16px)/1.7 var(--font-sans); opacity: .82; }
+.v4-pair-name em { font: 650 15px/1.4 var(--font-sans); font-style: normal; text-decoration: underline; text-underline-offset: 6px; color: var(--milk-butter); }
+
+/* Noon: the size table is the point of the scene. */
+.v4-sizes { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.v4-sizes caption { padding-bottom: 12px; text-align: left; font-size: 14px; opacity: .7; }
+.v4-sizes :is(th, td) { padding: 14px 12px; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--milk-white) 22%, transparent); font-size: clamp(15px, 1.2vw, 19px); }
+.v4-sizes thead th { font-size: 14px; font-weight: 600; opacity: .7; }
+.v4-sizes tbody th { font: 700 clamp(16px, 1.3vw, 21px)/1.2 var(--milk-mono); color: var(--milk-butter); }
+
+/* Morning: the seven categories as a compact index. */
+.v4-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.v4-topics a { display: grid; gap: 4px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--milk-white) 24%, transparent); border-radius: 16px; transition: background .3s var(--milk-ease), color .3s var(--milk-ease), transform .3s var(--milk-ease); }
+.v4-topics a:hover { background: var(--milk-butter); color: var(--milk-night); transform: translateY(-3px); }
+.v4-topics strong { font-size: clamp(16px, 1.3vw, 20px); }
+.v4-topics span { font-size: 14px; opacity: .72; }
+/* Morning: the live dispatch was styled for a light page; recolour it for the night-blue scene. */
+.v4-scene .mk-dispatch-date { color: color-mix(in srgb, var(--milk-white) 70%, transparent); }
+.v4-scene .mk-dispatch-date time { color: var(--milk-white); }
+.v4-scene .mk-story-meta { color: var(--milk-butter); }
+.v4-scene .mk-lead-summary { color: color-mix(in srgb, var(--milk-white) 78%, transparent); }
+.v4-scene .mk-lead h3, .v4-scene .mk-stories h3 { color: var(--milk-white); }
+.v4-scene .mk-stories li { border-color: color-mix(in srgb, var(--milk-white) 24%, transparent); }
+.v4-scene .mk-dispatch-empty { color: var(--milk-white); border: 2px dashed color-mix(in srgb, var(--milk-white) 36%, transparent); border-radius: 20px; padding: clamp(20px, 3vw, 40px); }
