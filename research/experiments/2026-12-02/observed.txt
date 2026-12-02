@@ -1,0 +1,7 @@
+client: OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026
+server: OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026
+1 initial policy A    | curve25519-sha256     | 1 user authentication | READY
+2 existing + rekey    | curve25519-sha256     | no new user auth     | 524288 bytes + ACK
+3 fresh under B      | mlkem768x25519-sha256 | 1 user authentication | ACK
+4 fresh B vs A-only  | no matching exchange  | no channel            | no ACK
+5 fresh B + rekey    | mlkem768x25519-sha256 | no new user auth     | 524288 bytes + ACK
