@@ -1,0 +1,122 @@
+/* Home v3: one day as four full-bleed colours; a giant word sits behind each scene. */
+.v3 { overflow-x: clip; background: var(--milk-cobalt); color: var(--milk-white); }
+.v3 :is(h1, h2) { white-space: normal; text-wrap: balance; }
+
+/* Shared ghost word */
+.v3-ghost { position: absolute; z-index: 0; right: 1vw; bottom: -.14em; font: 900 clamp(280px, 46vw, 760px)/1 var(--milk-display); color: color-mix(in srgb, var(--fg, var(--milk-white)) 9%, transparent); pointer-events: none; user-select: none; }
+
+/* Hero */
+.v3-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; min-height: min(940px, calc(100svh - var(--site-header-height, 72px))); padding: 0 var(--milk-gutter); background: var(--milk-cobalt); color: var(--milk-white); overflow: clip; isolation: isolate; --fg: var(--milk-white); }
+:root[data-theme="midnight"] .v3-hero { background: var(--milk-cobalt-deep); }
+.v3-hero-copy { position: relative; z-index: 2; padding-bottom: clamp(40px, 8vh, 96px); }
+.v3-title { font-size: clamp(52px, min(9vw, 15svh), 160px); line-height: 1; letter-spacing: -.02em; }
+.v3-line { display: block; overflow: hidden; padding-bottom: .1em; white-space: nowrap; }
+.v3-line > span { display: block; animation: v3-rise .9s var(--milk-ease) both; animation-delay: calc(.15s + var(--i, 0) * .12s); }
+@keyframes v3-rise { from { transform: translateY(105%); } }
+.v3-sub { max-width: 28em; margin-top: clamp(20px, 2.4vw, 36px); font-size: clamp(16px, 1.25vw, 20px); line-height: 1.9; color: color-mix(in srgb, var(--milk-white) 80%, transparent); }
+.v3-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: clamp(24px, 2.6vw, 40px); }
+.v3-hero .milk-link { color: var(--milk-white); }
+.v3-naiwa { position: relative; z-index: 1; align-self: end; justify-self: center; width: min(100%, 560px); margin-bottom: calc(-1 * clamp(24px, 6svh, 72px)); }
+.v3-naiwa .mk-naiwa-figure { width: min(86%, clamp(260px, 52svh, 540px)); animation: none; }
+.v3-naiwa .mk-naiwa-hint { color: color-mix(in srgb, var(--milk-white) 70%, transparent); }
+
+/* Chapters: each one is a full colour */
+.v3-chapter { position: relative; min-height: 100svh; padding: clamp(72px, 9vw, 160px) var(--milk-gutter); background: var(--bg); color: var(--fg); overflow: clip; isolation: isolate; scroll-margin-top: var(--site-header-height, 72px); }
+.v3-chapter[data-tone="butter"] { --bg: var(--milk-butter); --fg: var(--milk-night); }
+.v3-chapter[data-tone="milk"] { --bg: var(--milk-white); --fg: var(--milk-night); }
+.v3-chapter[data-tone="cobalt"] { --bg: var(--milk-cobalt); --fg: var(--milk-white); }
+.v3-chapter[data-tone="night"] { --bg: var(--milk-night); --fg: var(--milk-white); }
+.v3-chapter > :not(.v3-ghost) { position: relative; z-index: 1; }
+.v3-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px clamp(24px, 4vw, 80px); align-items: end; margin-bottom: clamp(28px, 4vw, 64px); }
+.v3-head h2 { font-size: clamp(36px, 6vw, 104px); line-height: 1.05; }
+.v3-head p { max-width: 26em; font-size: clamp(15px, 1.15vw, 19px); line-height: 1.85; opacity: .78; }
+.v3-more { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: clamp(24px, 3vw, 48px); }
+.v3-chapter .milk-link { color: var(--fg); }
+.v3-topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.v3-topics a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); border-radius: 999px; font-size: 14px; }
+.v3-topics a:hover { background: var(--fg); color: var(--bg); }
+.v3-cutout { display: block; width: min(34vw, 380px); height: auto; margin: 32px 0 0 auto; }
+.v3-cover { display: block; width: min(100%, 720px); height: auto; margin-top: 40px; border-radius: 24px; rotate: 2deg; box-shadow: 0 30px 70px #00000073; }
+
+@media (max-width: 1000px) {
+  .v3-hero { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
+  .v3-naiwa { width: min(100%, 440px); margin-bottom: calc(-1 * 6vw); }
+  .v3-head { grid-template-columns: minmax(0, 1fr); }
+  .v3-cutout { width: min(60vw, 300px); }
+}
+@media (prefers-reduced-motion: reduce) { .v3-line > span { animation: none; } }
+[data-motion="paused"] .v3-line > span { animation: none; }
+
+/* Links must follow the chapter colour (they were falling back to the accent blue on cobalt). */
+.milk .v3-chapter .milk-link { color: var(--fg); }
+
+/* Evening: the pair stand in front of their own word. */
+.v3-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 48px); align-items: end; margin: 0; padding: 0; list-style: none; }
+.v3-pair li { min-width: 0; }
+.v3-pair a { position: relative; display: grid; justify-items: center; align-items: end; min-height: clamp(320px, 40vw, 580px); color: var(--fg); isolation: isolate; }
+.v3-pair img { height: clamp(280px, 34vw, 520px); }
+.v3-pair-verb { font-size: clamp(240px, 30vw, 480px); }
+
+/* Headings break by hand; keep each manual line whole and stop single-character orphans. */
+.v3-head h2 { text-wrap: nowrap; }
+@media (max-width: 700px) { .v3-head h2 { text-wrap: balance; } }
+
+/* Long headings stack the sentence underneath instead of beside it (morning, noon). */
+@media (min-width: 1001px) {
+  .v3-chapter:is([data-tone="milk"], [data-tone="butter"]) .v3-head { grid-template-columns: minmax(0, 1fr); }
+  .v3-chapter[data-tone="milk"] .v3-head p { max-width: min(24em, 46vw); }
+  .v3-chapter[data-tone="butter"] .v3-head p { max-width: 30em; }
+}
+
+/* Evening: the sentence sits under the heading; each character gets a readable introduction. */
+@media (min-width: 1001px) {
+  .v3-chapter[data-tone="cobalt"] .v3-head { grid-template-columns: minmax(0, 1fr); }
+}
+.v3-pair-name small { font-size: clamp(14px, 1.15vw, 18px); max-width: 24em; opacity: .88; }
+.v3-pair-name em { margin-top: 6px; font: 650 clamp(14px, 1.05vw, 16px)/1.4 var(--font-sans); font-style: normal; text-decoration: underline; text-underline-offset: 6px; }
+
+/* Night: Naiwa listens from the bottom-left corner of the book. */
+.v3-book { position: relative; width: min(100%, 720px); margin: 40px 0 0; }
+.v3-book .v3-cover { margin-top: 0; width: 100%; }
+.v3-listener { position: absolute; left: -6%; bottom: -14%; width: 26%; height: auto; filter: drop-shadow(0 16px 20px #00000080); }
+@media (max-width: 700px) { .v3-listener { left: 0; width: 30%; } }
+
+/* News unavailable: a real state, so it gets a real block instead of a stray line. */
+.v3-chapter .mk-dispatch-empty { flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(28px, 4vw, 56px); border: 2px dashed color-mix(in srgb, var(--fg) 40%, transparent); border-radius: 24px; color: var(--fg); font-size: clamp(16px, 1.3vw, 20px); }
+.v3-chapter .mk-dispatch-empty .milk-link { color: var(--fg); }
+
+/* Evening: names and introductions sit under the figures on a solid band, not over the giant words. */
+.v3-pair-verb { color: color-mix(in srgb, var(--milk-butter) 16%, transparent); }
+.v3-pair [data-member="liangzai"] .v3-pair-verb { color: color-mix(in srgb, var(--milk-white) 9%, transparent); }
+.v3-pair-name { position: relative; z-index: 1; width: 100%; margin-top: 0; padding: clamp(16px, 2vw, 28px) 0 0; background: var(--milk-cobalt); }
+
+/* Night: the sentence sits under the heading on desktop too. */
+@media (min-width: 1001px) {
+  .v3-chapter[data-tone="night"] .v3-head { grid-template-columns: minmax(0, 1fr); }
+  .v3-chapter[data-tone="night"] .v3-head p { max-width: 30em; }
+}
+
+/* Hero: keep the poke hint clear of the chapter edge below. */
+.v3-naiwa .mk-naiwa-hint { margin-bottom: clamp(20px, 4svh, 44px); }
+
+/* Heading reveal: words rise through a mask, once. The rest state is visible if JS never runs. */
+.v3-word-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.v3-word { display: inline-block; will-change: transform; }
+
+/* Noon: algorithm chips, and Liangzai standing on the bottom edge of the chapter. */
+.v3-algos { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 clamp(24px, 3vw, 40px); padding: 0; list-style: none; }
+.v3-algos li { padding: clamp(9px, 1.4vw, 12px) clamp(14px, 2vw, 22px); border-radius: 999px; background: var(--milk-cobalt); color: var(--milk-white); font: 600 clamp(15px, 1.5vw, 22px)/1 var(--milk-mono); letter-spacing: .02em; }
+@media (min-width: 1001px) {
+  .v3-chapter[data-tone="milk"] .v3-cutout { position: absolute; right: var(--milk-gutter); bottom: 0; width: min(30vw, 440px); margin: 0; }
+  .v3-chapter[data-tone="milk"] { padding-bottom: clamp(96px, 12vw, 200px); }
+}
+.v3-pair-verb { position: absolute; z-index: -1; left: 50%; bottom: -.1em; translate: -50% 0; font-size: clamp(260px, 34vw, 560px); line-height: 1; color: color-mix(in srgb, var(--milk-butter) 24%, transparent); pointer-events: none; }
+.v3-pair [data-member="liangzai"] .v3-pair-verb { color: color-mix(in srgb, var(--milk-white) 14%, transparent); }
+.v3-pair img { width: auto; max-width: 78%; height: clamp(320px, 40vw, 600px); object-fit: contain; filter: drop-shadow(0 22px 24px #0b143659); transform-origin: 50% 100%; transition: transform .5s var(--milk-ease); }
+.v3-pair a:hover img { transform: scale(1.03); }
+.v3-pair-name { justify-self: start; display: grid; gap: 4px; margin-top: 12px; font-size: clamp(28px, 3.2vw, 52px); line-height: 1.1; }
+.v3-pair-name small { font: 400 clamp(13px, 1vw, 16px)/1.6 var(--font-sans); opacity: .8; }
+@media (max-width: 700px) {
+  .v3-pair { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .v3-pair a { min-height: 0; }
+}
