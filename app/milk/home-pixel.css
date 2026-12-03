@@ -56,7 +56,7 @@
 
 /* The pressed button is rendered with the saved preference on the server.
    It exists only on the home route, which also scopes the footer and day clock. */
-body:has(.home-pixel-toggle[aria-pressed="true"]) {
+body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
   --pixel-ink: #142139;
   --pixel-paper: #fff1ce;
   --pixel-mint: #96edc8;
@@ -122,7 +122,7 @@ body:has(.home-pixel-toggle[aria-pressed="true"]) {
   .v4-hero .v4-certificate-link { border-radius: 0; }
 }
 
-html:root body:has(.home-pixel-toggle[aria-pressed="true"]) .site-chrome {
+html:root body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) .site-chrome {
   background: #fff1ce;
   border-bottom: 3px solid #142139;
   --milk-ink: #142139;
@@ -136,17 +136,17 @@ html:root body:has(.home-pixel-toggle[aria-pressed="true"]) .site-chrome {
   --milk-cobalt-deep: #183943;
   --milk-white: #fff1ce;
 }
-html:root body:has(.home-pixel-toggle[aria-pressed="true"]) .site-chrome :is(.desktop-nav a, .home-pixel-toggle, .jump-trigger, .menu-toggle, .language-picker, .site-settings-panel) { border-radius: 0; }
+html:root body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) .site-chrome :is(.desktop-nav a, .home-pixel-toggle, .jump-trigger, .menu-toggle, .language-picker, .site-settings-panel) { border-radius: 0; }
 
 @media (width < 900px) {
-  body:has(.home-pixel-toggle[aria-pressed="true"]) {
+  body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
     .v4-hero::before { height: 18px; }
     .v4-hero .mk-bubble::after { background: var(--pixel-paper); box-shadow: -2px 2px 0 var(--pixel-ink); }
     .v4-proof li:nth-child(odd) { border-inline-start: 0; }
   }
 }
 
-:root[data-theme="midnight"] body:has(.home-pixel-toggle[aria-pressed="true"]) {
+:root[data-theme="midnight"] body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
   .v4-hero { background-color: #112d35; }
   .v4-proof ul { background: #253a42; color: var(--pixel-mint); }
   .site-chrome {

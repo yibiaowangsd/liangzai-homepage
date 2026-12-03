@@ -1,0 +1,81 @@
+.town-home {
+  --town-paper: #f9f2dc;
+  --town-ink: #243d32;
+  --town-faded: #475d50;
+  --town-rule: #acb499;
+  padding: clamp(1.25rem, 4vw, 3.6rem) max(1rem, calc((100% - 72rem) / 2)) clamp(2.5rem, 5vw, 5rem);
+  min-height: 90vh;
+  background: radial-gradient(ellipse 80% 40% at 51% 2%, #fff9e8, transparent), var(--town-paper);
+  color: var(--town-ink);
+  font-family: system-ui, sans-serif;
+}
+.town-home :where(a) { color: inherit; }
+.town-home :where(a:focus-visible) { outline: 3px solid #355939; outline-offset: 4px; }
+.town-home .town-masthead { display: grid; grid-template-columns: 1fr 2.5fr 1fr; align-items: center; gap: 1rem; padding-block: 1.05rem 1.35rem; border-block: 1px solid var(--town-rule); text-align: center; }
+.town-home .town-masthead p, .town-home .town-masthead h1 { margin: 0; }
+.town-home .town-headline h1 { font-family: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif; font-size: clamp(3rem, 8.5vw, 7.25rem); font-weight: 900; line-height: 1.07; letter-spacing: -.045em; text-wrap: nowrap; }
+.town-home .town-headline p { color: var(--town-faded); font-size: clamp(.73rem, 1.5vw, 1rem); letter-spacing: .21em; margin-bottom: .6rem; }
+.town-home .town-edition, .town-home .town-hours { display: flex; align-items: center; gap: .65rem; color: var(--town-faded); font: 700 .73rem/1.6 ui-monospace, monospace; letter-spacing: .075em; }
+.town-home .town-edition { text-align: left; }
+.town-home .town-edition > span:first-child { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 1px solid; font-size: 1.65rem; color: #315341; }
+.town-home .town-hours { flex-direction: column; gap: .15rem; align-items: flex-end; }
+.town-home .town-hours time { color: var(--town-ink); font: 800 clamp(1.6rem, 4vw, 3rem)/1 Georgia, serif; }
+.town-home .town-intro { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; padding: 1rem 0; color: var(--town-faded); font-size: .86rem; }
+.town-home .town-intro strong { color: var(--town-ink); }
+.town-home .town-intro p { margin: 0; flex: 1; }
+.town-home .town-intro a, .town-home .town-postcard a { font-weight: 700; text-decoration: underline; text-underline-offset: .22em; }
+.town-home .town-map { margin: 0; padding: .48rem; background: #fff9e8; border: 1px solid #707e67; }
+.town-home .town-map-surface { position: relative; isolation: isolate; aspect-ratio: 5 / 3; background: #dfe4be; border: 1px solid var(--town-rule); }
+.town-home .town-map-art { display: block; width: 100%; height: 100%; }
+.town-home .town-map-caption-ink { font: 600 13px system-ui, sans-serif; fill: #425f54; letter-spacing: 3px; }
+.town-home .town-map-links { position: absolute; inset: 0; pointer-events: none; }
+.town-home .town-pin { --town-accent: #456250; position: absolute; z-index: 1; pointer-events: auto; display: inline-flex; align-items: center; min-height: 2.75rem; padding: .25rem .65rem .25rem .28rem; gap: .4rem; border: 1px solid var(--town-accent); border-radius: 99px; white-space: nowrap; font-weight: 750; font-size: clamp(.7rem, 1.55vw, .94rem); color: var(--town-ink); background: #fff9e8; box-shadow: 0 3px 0 var(--town-accent); transform: translate(-50%, -50%); text-decoration: none; }
+.town-home .town-pin::after { position: absolute; content: ""; width: .62rem; height: .62rem; top: calc(100% - 4px); left: calc(50% - .31rem); border-bottom: 1px solid var(--town-accent); border-right: 1px solid var(--town-accent); background: inherit; transform: rotate(45deg); border-radius: 0 0 2px; }
+.town-home .town-pin:is(:hover, :focus-visible) { z-index: 2; background: var(--town-accent); color: #fff7dd; }
+.town-home .town-pin-index, .town-home .town-address-number { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: #fff8e5; background: var(--town-accent); font: 800 .68rem/1 ui-monospace, monospace; }
+.town-home .town-pin:is(:hover, :focus-visible) .town-pin-index { color: var(--town-accent); background: #fff7dd; }
+.town-home .town-terracotta { --town-accent: #904b39; }
+.town-home .town-pine { --town-accent: #355b4c; }
+.town-home .town-honey { --town-accent: #805321; }
+.town-home .town-rose { --town-accent: #874e5e; }
+.town-home .town-lilac { --town-accent: #5e516f; }
+.town-home .town-navy { --town-accent: #3b5367; }
+.town-home figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .6rem; padding: .63rem .45rem .19rem; color: var(--town-faded); font-size: .77rem; }
+.town-home .town-addresses { margin-top: clamp(2.5rem, 7vw, 5.4rem); display: grid; grid-template-columns: minmax(8rem, .8fr) minmax(0, 2fr); gap: clamp(1rem, 5vw, 4rem); scroll-margin-top: 6rem; }
+.town-home .town-addresses-intro p, .town-home .town-addresses-intro h2 { margin: 0; }
+.town-home .town-addresses-intro p:first-child, .town-home .town-postcard p:first-child { color: var(--town-faded); font: 700 .73rem/1.3 ui-monospace, monospace; letter-spacing: .12em; }
+.town-home .town-addresses-intro h2 { font-size: clamp(1.85rem, 4.5vw, 3.65rem); line-height: 1.25; padding-bottom: .42rem; }
+.town-home .town-addresses-intro p:last-child { color: var(--town-faded); font-size: .88rem; }
+.town-home .town-addresses ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--town-rule); }
+.town-home .town-address { min-height: 4.2rem; padding: .65rem .35rem; border-bottom: 1px solid var(--town-rule); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: clamp(.55rem, 2vw, 1.35rem); align-items: center; text-decoration: none; }
+.town-home .town-address:hover { background: #fff9e7; }
+.town-home .town-address strong, .town-home .town-address small { display: block; }
+.town-home .town-address small { color: var(--town-faded); font-size: .76rem; line-height: 1.55; }
+.town-home .town-address-steward, .town-home .town-address-arrow { color: var(--town-accent); text-align: right; font-size: .84rem; font-weight: 800; }
+.town-home .town-address-arrow { font-size: 1.1rem; }
+.town-home .town-postcard { position: relative; display: grid; grid-template-columns: auto minmax(5rem, 12rem); align-items: center; justify-content: space-between; gap: .65rem; margin: clamp(2.1rem, 5vw, 4.8rem) 0 0; padding: .5rem clamp(.82rem, 5vw, 3rem); border: 1px solid #97a389; background: repeating-linear-gradient(135deg,#829b83 0 7px,#ecdfbc 7px 14px,#af755e 14px 21px,#ecdfbc 21px 28px) left top/100% 5px no-repeat,#eeead2; }
+.town-home .town-postcard blockquote { margin: .65rem 0; font-family: "Noto Serif SC","Songti SC",SimSun,Georgia,serif; font-size: clamp(1rem, 3vw, 2rem); font-weight: 800; }
+.town-home .town-postcard p:not(:first-child) { font-size: .77rem; color: var(--town-faded); }
+.town-home .town-postcard img { width: 100%; height: clamp(7rem, 15vw, 12rem); object-fit: contain; }
+@media (max-width: 44rem) {
+  .town-home .town-masthead { grid-template-columns: minmax(0, 1fr) auto; text-align: left; gap: .5rem; }
+  .town-home .town-headline { grid-column: 1; grid-row: 2; }
+  .town-home .town-edition { grid-column: 1 / -1; grid-row: 1; font-size: .66rem; }
+  .town-home .town-edition > span:first-child { width: 1.8rem; height: 1.8rem; font-size: 1rem; }
+  .town-home .town-hours { grid-column: 2; grid-row: 2; }
+  .town-home .town-headline p { letter-spacing: .08em; margin-bottom: .2rem; }
+  .town-home .town-intro { font-size: .79rem; }
+  .town-home .town-intro p { flex-basis: 62%; }
+  .town-home .town-map { padding: .28rem; }
+  .town-home .town-pin { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; padding: .17rem; font-size: .63rem; gap: .17rem; }
+  .town-home .town-pin-index { width: 1.32rem; height: 1.32rem; font-size: .62rem; }
+  .town-home .town-pin-name { padding-right: .1rem; }
+  .town-home .town-addresses { grid-template-columns: minmax(0, 1fr); }
+  .town-home .town-address small { font-size: .72rem; }
+}
+@media (max-width: 27rem) {
+  .town-home .town-headline h1 { font-size: clamp(2rem,12.1vw,3.8rem); }
+  .town-home .town-pin { border-radius: .65rem; padding-inline: .25rem; flex-direction: column; gap: .07rem; min-width: 3.1rem; }
+  .town-home .town-pin-name { padding-right: 0; }
+  .town-home .town-postcard { grid-template-columns: minmax(0,1fr) 5.6rem; }
+}

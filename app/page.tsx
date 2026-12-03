@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import QuantumHome from "./QuantumHome";
+import WorldSwitch from "./home-worlds/WorldSwitch";
+import { resolveHomeWorld } from "./home-worlds/worlds";
+import Town from "./home-worlds/Town";
+import Paper from "./home-worlds/Paper";
+import Radio from "./home-worlds/Radio";
 import { locales } from "./i18n/locales";
 import { getSiteLanguage } from "./i18n/site-language";
 
@@ -16,6 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function Home() {
-  return <QuantumHome />;
+export default async function Home({ searchParams }: { searchParams: Promise<{ world?: string | string[] }> }) {
+  const [{ world }, { locale }] = await Promise.all([searchParams, getSiteLanguage()]);
+  const active = resolveHomeWorld(world);
+  return (
+    <>
+      <WorldSwitch active={active} chinese={locale === "zh-CN"} />
+      {active === "original" ? <QuantumHome /> :
+        <div className="home-world-alt" lang="zh-CN">
+          {active === "town" ? <Town /> : active === "paper" ? <Paper /> : <Radio />}
+        </div>}
+    </>
+  );
 }
