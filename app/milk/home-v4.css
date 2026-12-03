@@ -36,14 +36,22 @@
 .v4-proof strong { font: 900 clamp(44px, 6vw, 104px)/1 var(--milk-display); font-variant-numeric: tabular-nums; }
 
 /* SECTION: stage */
-.v4-stage { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); background: var(--milk-night); color: var(--milk-white); }
-.v4-clock { position: sticky; top: var(--site-header-height, 72px); align-self: start; height: calc(100svh - var(--site-header-height, 72px)); display: grid; place-items: center; font: 900 clamp(96px, 13vw, 240px)/1 var(--milk-display); font-variant-numeric: tabular-nums; }
-.v4-scene { min-height: 100svh; padding: clamp(40px, 4.4vw, 68px) var(--milk-gutter) clamp(40px, 4.4vw, 68px) 0; }
-.v4-scene-body { display: grid; gap: clamp(16px, 2vw, 28px); max-width: 44em; }
+.v4-stage {
+  --stage-gutter: max(var(--milk-gutter), calc((100% - 76rem) / 2));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  column-gap: clamp(24px, 4vw, 64px);
+  padding-inline: var(--stage-gutter);
+  background: var(--milk-night);
+  color: var(--milk-white);
+}
+.v4-clock { position: sticky; top: var(--site-header-height, 72px); align-self: start; height: calc(100svh - var(--site-header-height, 72px)); display: grid; place-items: center; font: 900 clamp(68px, 8vw, 128px)/1 var(--milk-display); font-variant-numeric: tabular-nums; }
+.v4-scene { min-height: 100svh; padding-block: clamp(40px, 4.4vw, 68px); }
+.v4-scene-body { display: grid; gap: clamp(16px, 2vw, 28px); }
 .v4-scene-tag { font: 600 15px/1 var(--milk-mono); color: var(--milk-butter); }
 .v4-scene-title { font-size: clamp(34px, 4vw, 72px); line-height: 1.1; max-width: 14em; }
 .v4-scene-lead { text-wrap: balance; }
-.v4-scene-body { max-width: 40em; }
 .v4-scene-lead { max-width: 30em; font-size: clamp(16px, 1.3vw, 21px); line-height: 1.9; color: color-mix(in srgb, var(--milk-white) 82%, transparent); }
 .v4-more { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .v4-scene .milk-link { color: var(--milk-white); }
@@ -69,7 +77,19 @@
 .v4-rail a.is-on i { width: 40px; opacity: 1; }
 .v4-rail a:hover i { width: 32px; opacity: .9; }
 .v4-rail { right: 96px; }
+/* Leave room for the fixed progress rail and bottle beside the reading column. */
+@media (min-width: 1180px) and (min-height: 620px) {
+  .v4-stage { padding-inline-end: max(var(--stage-gutter), 6rem); }
+}
+@media (min-width: 1200px) {
+  .v4-stage { padding-inline-end: max(var(--stage-gutter), 13rem); }
+}
 @media (max-width: 1199px) { .v4-rail { display: none; } }
+@media (width < 900px) {
+  .v4-stage { grid-template-columns: minmax(0, 1fr); }
+  .v4-clock { display: none; }
+  .v4-scene { min-height: auto; opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .v4-scene { opacity: 1; transition: none; } .v4-rail { transition: none; } }
 [data-motion="paused"] .v4-scene { opacity: 1; transition: none; }
 
