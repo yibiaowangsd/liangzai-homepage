@@ -1,0 +1,38 @@
+{
+  "slug":"cmp-certconf-digest",
+  "date":"2026-12-03",
+  "updated":"2026-12-03",
+  "title":"后量子证书签发后，CMP 确认到底用哪个摘要？",
+  "subtitle":"OpenSSL 四组对照：显式 SHA-256 与草案缺省 SHA-512 并不矛盾",
+  "question":"同一设备密钥分别领取经典和后量子签名证书时，CMP 客户端实际发出什么 certConf？怎样区分正常的显式摘要、草案缺省和确认失败？",
+  "status":"标准对照 · OpenSSL 3.5.9 本机实测",
+  "tags":["CMP","PKI","ML-DSA","SLH-DSA","互通"],
+  "summary":[
+    "OpenSSL 3.5.9 对 ML-DSA-65 和 SLH-DSA-SHA2-128s 签发的测试证书，都发出显式 SHA-256、32 字节 certHash，使用 CMP 版本 3，并收到本机模拟端的 pkiconf。",
+    "CMP 个人草案 -01 的 SHA-512 是针对 hashAlg 缺省的约定。显式 SHA-256 不是一律不兼容；接收方是否接受，取决于它是否支持该摘要以及部署策略是否允许。",
+    "四组证书的实际确认值都由完整 DER 证书复算得到，不是对 TBSCertificate 或公钥算摘要。迁移验收应查消息字段和事务结果，不能只看证书能否验签。"
+  ],
+  "scope":"Debian 13 x86-64，OpenSSL 3.5.9，Python 3.12.16。证书签名和确认消息为实际 OpenSSL 输出，服务端是同一版本的进程内 CMP 模拟端，不使用 HTTP。固定 Ed25519 主体公钥，以合成共享口令保护 CMP 消息。未验证加密证书持有证明、跨厂商互通、耗时或生产 PKI。",
+  "process":[
+    {"title":"区分现行规则和草案增量","detail":"核对 RFC 9810 §5.3.18 的显式摘要与版本规则、RFC 9481 的算法约定，以及 12 月 2 日署名的个人草案 -01。-01 只补缺省映射，不再定义 -00 的整套配置。"},
+    {"title":"固定主体，替换签发算法","detail":"用同一个 Ed25519 请求，由四个临时 CA 分别签发；先验证各证书链，再通过 OpenSSL 进程内客户端和模拟端跑 IR、IP、certConf、pkiconf。单独保存实际证书和消息用于比对。"},
+    {"title":"从消息取证，不只读日志","detail":"用独立 Python 程序提取版本、摘要字段和 certHash，以完整 DER 证书复算，再与仅哈希 TBSCertificate 的值对照。检查最终保存证书与模拟端返回的证书相同，输出不含临时密钥或消息原文。"}
+  ],
+  "sections":[
+    {"id":"model","title":"签发、确认和签名验证是三个不同环节","paragraphs":["一个设备能验过 CA 的后量子签名，不代表它和 CA 对 certConf 的摘要有同一解释。风险是迁移中各端默认值或部署策略不一致，造成自动注册卡住，或者把只收到证书误记成事务成功。实验假定临时信任锚及 CMP 保护凭据可信；不测试攻击，不以摘要等同于身份认证。"]},
+    {"id":"mechanism","title":"先看有无 hashAlg，再看证书外层签名","paragraphs":["RFC 9810 §5.3.18 允许在证书签名标识本身没有给出适用摘要且没有另行约定时显式传递 hashAlg。带此字段时使用 cmp2021(3)。个人草案 -01 为 ML-DSA 和纯 SLH-DSA 增加缺省规则：hashAlg 不在消息里时，取完整 DER 证书的 SHA-512；这不是算法内部哈希，也不是从主体公钥推出来的。","显式 SHA-512 仍按标准规则处理；其他显式摘要要受接收端支持和策略约束，不应忽略字段、默默替换算法，或逐个试到某个摘要吻合。草案不覆盖复合签名或预哈希 SLH-DSA。"]},
+    {"id":"results","title":"实测：两个后量子 CA 都发显式 SHA-256","paragraphs":["四组的终端主体公钥、注册流程和消息保护方式不变；ECDSA 与 Ed25519 是经典对照。每组 certHash 都匹配完整证书的独立复算，不匹配只哈希 TBSCertificate；四组均收到 pkiconf。"],"table":{"headers":["签发证书的算法","CMP 版本","certConf.hashAlg","摘要长度"],"rows":[["ECDSA P-256 / SHA-256","2","缺省","32 字节"],["Ed25519","3","显式 SHA-512","64 字节"],["ML-DSA-65","3","显式 SHA-256","32 字节"],["SLH-DSA-SHA2-128s","3","显式 SHA-256","32 字节"]]}},
+    {"id":"explain","title":"为什么不能把这次结果读成草案互通失败","paragraphs":["对应版本源码中，OpenSSL 的证书摘要函数对没有直接绑定摘要的已知签名类型有回退路径；在本实验两种 PQ 签名上走通用 SHA-256，CMP 发送端将这个选择显式写入 certStatus。Ed25519 对照走另外的 SHA-512 分支。实测与源码相符，但不从源码推断其他版本或另一家 CA 的接收逻辑。","若未来接收端实现 -01 且允许显式 SHA-256，本次报文与它的缺省 SHA-512 并不冲突。若接收策略拒绝 SHA-256，应以明确的互通和策略结果记录，不宜归因为后量子签名验签失败。"]},
+    {"id":"acceptance","title":"互通验收：固定证书，分别验证三种语义","bullets":["首先在两个独立实现间确认显式 SHA-512、参数编码和完整 DER 的一致性，再对照缺省 SHA-512。把显式 SHA-256 分为策略允许与禁止两组，分别记结果。此处是待验证矩阵，不是上述 OpenSSL 实测。","同一证书分别记录外层签名 OID、主体公钥算法、CMP 消息保护、pvno、hashAlg 有无、摘要长度和最终应答；关联 certReqId 与事务，不能靠一条证书安装日志确认注册完成。","测试材料与复现说明见本文原始来源中的「实验程序与观测记录」。"]},
+    {"id":"limits","title":"持有证明和上线状态不能从这里外推","paragraphs":["本实验由模拟端返回预签证书，未测试 ML-KEM 主体。如果证书确认承担加密证书的私钥持有证明，RFC 9810 §5.2.8.3.2 要求 CA 不在确认成功前发布完整证书；摘要匹配仍不能代替事务校验与授权。应另设持有证明用例。","个人草案 -01 未获工作组采纳，不是正式新要求。实验不评价摘要性能或算法安全等级；没有测第二个实现、真实 CA/RA、传输或大批终端。"]}
+  ],
+  "sources":[
+    {"id":"rfc9810","title":"CMP 证书确认及持有证明","url":"https://www.rfc-editor.org/rfc/rfc9810.html#section-5.3.18","version":"RFC 9810，2025-07，§§5.2.8.3.2、5.3.18","note":"定义 certConf、显式 hashAlg 的版本要求和加密证书持有证明。"},
+    {"id":"rfc9481","title":"CMP 算法约定","url":"https://www.rfc-editor.org/rfc/rfc9481.html#section-3.3","version":"RFC 9481，2023-11，§3.3","note":"已有 EdDSA 确认摘要约定，可与 PQ 草案比较。"},
+    {"id":"draft01","title":"ML-DSA 和 SLH-DSA 的 CMP 确认摘要","url":"https://datatracker.ietf.org/doc/draft-liu-lamps-cmp-pqc-algorithms/01/","version":"个人草案 -01，正文 2026-12-02，§§3–4","note":"只定义缺省映射与显式字段处理，不定义完整 PQ 套件。"},
+    {"id":"opensslcmp","title":"实际 certConf 发送路径","url":"https://github.com/openssl/openssl/blob/openssl-3.5.9/crypto/cmp/cmp_msg.c","version":"OpenSSL 3.5.9，ossl_cmp_certConf_new","note":"确认值来自证书摘要函数；回退时显式写入 hashAlg。"},
+    {"id":"opensslx509","title":"证书摘要选择与回退","url":"https://github.com/openssl/openssl/blob/openssl-3.5.9/crypto/x509/x_all.c","version":"OpenSSL 3.5.9，X509_digest_sig","note":"代码给出 Ed25519 特例和通用回退路径。"},
+    {"id":"repro","title":"实验程序与观测记录","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-03","version":"2026-12-03 实验目录","note":"README、程序和已核查的四组结果。"}
+  ],
+  "revisions":[{"date":"2026-12-03","detail":"初版，记录四组本机实测和跨实现验证方案。"}]
+}

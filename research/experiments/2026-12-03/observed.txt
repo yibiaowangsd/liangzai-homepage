@@ -1,0 +1,6 @@
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+Linux-6.18.64-x86_64-with-glibc2.41 | Python 3.12.16
+ECDSA P-256 CA | pvno=2 | hashAlg=absent | 32 bytes | full DER matches | TBS differs | PKICONF
+Ed25519 CA | pvno=3 | hashAlg=explicit sha512 | 64 bytes | full DER matches | TBS differs | PKICONF
+ML-DSA-65 CA | pvno=3 | hashAlg=explicit sha256 | 32 bytes | full DER matches | TBS differs | PKICONF
+SLH-DSA-SHA2-128s CA | pvno=3 | hashAlg=explicit sha256 | 32 bytes | full DER matches | TBS differs | PKICONF
