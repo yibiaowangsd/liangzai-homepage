@@ -3,6 +3,7 @@
     "brand": { "name": "Liangzai", "tagline": "Tech news and hands-on experiments", "home": "Liangzai home", "skip": "Skip to main content" },
     "nav": { "label": "Main navigation", "home": "Home" },
     "settings": {
+      "pixel": "Pixel art",
       "language": "Choose a language", "button": "Settings", "open": "Open display settings", "title": "Display settings",
       "theme": "Theme", "paper": "Paper", "midnight": "Midnight",
       "motion": "Animation", "resume": "Resume", "pause": "Pause", "note": "Animation also follows your device’s reduced motion preference."

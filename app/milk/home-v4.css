@@ -56,7 +56,7 @@
 .v4-more { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .v4-scene .milk-link { color: var(--milk-white); }
 
-/* Pinned day: the clock stays, the scene tone shifts, the active scene is lit. */
+/* Pinned day: the clock stays, the active scene is lit. */
 .v4-stage { background-color: #0b1436; }
 .v4-clock { color: var(--milk-butter); text-shadow: 0 0 80px color-mix(in srgb, var(--milk-butter) 30%, transparent); }
 .v4-scene { opacity: .38; transition: opacity .6s var(--milk-ease); }

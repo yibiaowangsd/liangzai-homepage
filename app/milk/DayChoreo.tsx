@@ -7,7 +7,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toMinutes = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const fromMinutes = (v: number) => { const r = Math.round(v); return `${pad(Math.floor(r / 60) % 24)}:${pad(r % 60)}`; };
 
-/* Client-side choreography for the homepage: hero entrance, count-up, pinned day clock, scene tones, heading reveal, scroll guide. */
+/* Client-side choreography for the homepage: hero entrance, count-up, pinned day clock, heading reveal, scroll guide. */
 export default function DayChoreo() {
   const { enabled } = useExperience();
   useEffect(() => {
@@ -50,19 +50,17 @@ export default function DayChoreo() {
         });
       });
 
-      // SECTION: pinned clock + scene tones
+      // SECTION: pinned clock and active scene
       const stage = root.querySelector<HTMLElement>("[data-stage]");
       const clock = root.querySelector<HTMLElement>("[data-clock]");
       const scenes = Array.from(root.querySelectorAll<HTMLElement>("[data-scene]"));
       if (stage && clock && scenes.length) {
         const times = scenes.map(s => toMinutes(s.dataset.time ?? "08:10"));
-        const tones = ["#0b1436", "#1a2fa6", "#2443d6", "#0b1436"];
         scenes.forEach((scene, i) => {
           ScrollTrigger.create({
             trigger: scene, start: "top 55%", end: i === scenes.length - 1 ? "bottom top" : "bottom 55%",
             onToggle: self => { if (self.isActive) { scenes.forEach((s, k) => s.classList.toggle("is-on", k === i)); stage.dataset.scene = String(i); } },
           });
-          gsap.to(stage, { backgroundColor: tones[i % tones.length], ease: "none", scrollTrigger: { trigger: scene, start: "top 70%", end: "top 30%", scrub: true } });
         });
 
         // One trigger owns the clock: it holds the scene's time while that scene is read, then runs to the next time at the scene's end.

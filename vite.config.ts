@@ -1,3 +1,4 @@
+import { prepareHomePixels } from "./build/home-pixels";
 import { aboutPushAssets } from "./build/about-push-assets";
 import vinext from "vinext";
 import { defineConfig } from "vite";
@@ -43,6 +44,7 @@ export default defineConfig(async () => {
 
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
+  await prepareHomePixels();
 
   return {
     server: {

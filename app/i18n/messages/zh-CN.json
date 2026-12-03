@@ -3,6 +3,7 @@
     "brand": { "name": "量仔", "tagline": "前沿新闻与技术实践", "home": "量仔首页", "skip": "跳到主要内容" },
     "nav": { "label": "主导航", "home": "首页" },
     "settings": {
+      "pixel": "像素风",
       "language": "选择语言", "button": "设置", "open": "打开显示设置", "title": "显示设置",
       "theme": "页面主题", "paper": "纸白", "midnight": "午夜",
       "motion": "页面动效", "resume": "开启动效", "pause": "暂停动效", "note": "动效同时遵循系统的减少动态效果设置。"

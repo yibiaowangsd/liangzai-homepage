@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 import "../public/assets/site-typography.css";
 import "./experience/cinematic.css";
@@ -31,6 +32,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { locale, messages } = await getSiteLanguage();
+  const initialPixel = (await cookies()).get("liangzai-home-pixel")?.value === "1";
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -45,7 +47,7 @@ export default async function RootLayout({
             <ExperienceProvider>
               <PageArrival />
               <AboutPushTransition />
-              <SiteHeader />
+              <SiteHeader initialPixel={initialPixel} />
               <PageLanguage>{children}</PageLanguage>
               <SiteFooter />
               <BottleGauge />

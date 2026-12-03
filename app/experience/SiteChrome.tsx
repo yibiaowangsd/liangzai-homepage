@@ -20,7 +20,7 @@ function NavigationLink({
     <Link href={href} {...props} />
   );
 }
-function SiteSettings() {
+function SiteSettings({ home }: { home: boolean }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -30,7 +30,7 @@ function SiteSettings() {
   useEffect(() => {
     if (!open) return;
     if (focusFirst.current) {
-      root.current?.querySelector("select")?.focus();
+      root.current?.querySelector<HTMLElement>(".site-settings-panel select, .site-settings-panel button")?.focus();
       focusFirst.current = false;
     }
     const dismiss = () => setOpen(false);
@@ -60,7 +60,7 @@ function SiteSettings() {
     <button ref={trigger} className="menu-toggle" type="button" aria-label={settings.open} aria-expanded={open} aria-controls="site-settings-panel" onClick={() => setOpen(value => !value)} onKeyDown={event => {
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        if (open) root.current?.querySelector("select")?.focus();
+        if (open) root.current?.querySelector<HTMLElement>(".site-settings-panel select, .site-settings-panel button")?.focus();
         else { focusFirst.current = true; setOpen(true); }
       }
     }}>
@@ -70,15 +70,21 @@ function SiteSettings() {
     </button>
     {open && <section className="site-settings-panel" id="site-settings-panel" aria-label={settings.title}>
       <h2>{settings.title}</h2>
-      <div className="settings-row"><span>{settings.theme}</span><ThemePicker /></div>
+      {!home && <div className="settings-row"><span>{settings.theme}</span><ThemePicker /></div>}
       <div className="settings-row"><span>{settings.motion}</span><button className="settings-motion" type="button" onClick={toggle} aria-pressed={paused}>{paused ? settings.resume : settings.pause}</button></div>
       <p>{settings.note}</p>
     </section>}
   </div>;
 }
-export function SiteHeader() {
+export function SiteHeader({ initialPixel = false }: { initialPixel?: boolean }) {
+  const [pixel, setPixel] = useState(initialPixel);
   const path = usePathname();
   const { locale, chrome } = useSiteLanguage();
+  function togglePixel() {
+    const next = !pixel;
+    setPixel(next);
+    document.cookie = `liangzai-home-pixel=${next ? "1" : "0"}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -115,8 +121,11 @@ export function SiteHeader() {
         </nav>
         <div className="chrome-actions">
           <JumpNavigation onOpen={() => document.dispatchEvent(new Event("liangzai:close-settings"))} />
+          {path === "/" && <button className="home-pixel-toggle" type="button" aria-label={chrome.settings.pixel} title={chrome.settings.pixel} aria-pressed={pixel} onClick={togglePixel}>
+            <span aria-hidden="true" className="home-pixel-mark" /><span>{chrome.settings.pixel}</span>
+          </button>}
           <LanguagePicker />
-          <SiteSettings key={path} />
+          <SiteSettings key={path} home={path === "/"} />
         </div>
       </header>
     </>

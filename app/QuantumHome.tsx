@@ -11,6 +11,7 @@ import { coreCategories, categoryLabels } from "./news/news-api";
 import policy from "../news/edition-policy.json";
 import "./milk/home.css";
 import "./milk/home-v4.css";
+import "./milk/home-pixel.css";
 
 /* Every number on this page is derived from data the site already ships. */
 const STATS = [

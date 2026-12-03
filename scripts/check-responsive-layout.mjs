@@ -319,12 +319,19 @@ try {
         assert.equal(await page.getByRole('button', { name: '打开显示设置', exact: true }).evaluate(button => button === document.activeElement), true, 'Escape restores settings focus');
         await page.keyboard.press('ArrowDown');
         await settings.waitFor();
-        assert.equal(await settings.getByLabel('页面主题', { exact: true }).evaluate(select => select === document.activeElement), true, 'ArrowDown focuses the first setting');
+        assert.equal(await settings.locator('select, button').first().evaluate(control => control === document.activeElement), true, 'ArrowDown focuses the first setting');
         await page.locator('.brand').click();
         await settings.waitFor({ state: 'hidden' });
       }
-      // Native selectors and the React selector use the same two palettes.
       await page.goto(base, { waitUntil: 'networkidle' });
+      const pixel = page.getByRole('button', { name: '像素风', exact: true });
+      await pixel.click();
+      await page.reload({ waitUntil: 'networkidle' });
+      assert.equal(await pixel.getAttribute('aria-pressed'), 'true', 'the homepage remembers pixel art');
+      await pixel.press('Space');
+      assert.equal(await pixel.getAttribute('aria-pressed'), 'false', 'the keyboard restores the original style');
+      // Other pages and the standalone lab retain their shared palette.
+      await page.goto(base + '/news', { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: '打开显示设置', exact: true }).click();
       for (const theme of ['paper', 'midnight']) {
         await page.getByLabel('页面主题', { exact: true }).selectOption(theme);
