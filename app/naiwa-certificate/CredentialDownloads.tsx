@@ -2,7 +2,7 @@
 
 import { profiles, type Credential, type Profile } from "./pki-types";
 
-function FileLink({ name, contents, children }: { name: string; contents: string; children: string }) {
+export function FileLink({ name, contents, children, onDownload }: { name: string; contents: string; children: string; onDownload?: () => void }) {
   // These small ASCII PEM files stay local. No secret is placed in a page URL.
   function download() {
     const url = URL.createObjectURL(new Blob([contents], { type: "application/octet-stream" }));
@@ -12,6 +12,7 @@ function FileLink({ name, contents, children }: { name: string; contents: string
     document.body.append(link);
     link.click();
     link.remove();
+    onDownload?.();
     window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
   return <button type="button" onClick={download}>{children}</button>;
@@ -20,7 +21,7 @@ function FileLink({ name, contents, children }: { name: string; contents: string
 export default function CredentialDownloads({ credentials, serial, onInspect }: { credentials: Credential[]; serial: string; onInspect: (profile: Profile) => void }) {
   return <section className="nc-credentials" aria-labelledby="nc-credentials-title">
     <h2 id="nc-credentials-title" tabIndex={-1}>X.509 签发结果</h2>
-    <p>根 CA 与持有人证书的签名均已校验。持有人私钥以明文 PKCS#8 导出，请自行保管。</p>
+    <p>每种算法有一张持有人证书和一张对应的奶CA根证书。签发回执可以重复领取。</p>
     <div className="nc-chains">
       {credentials.map(c => {
         const prefix = `${serial}-${c.profile}`;
@@ -31,7 +32,7 @@ export default function CredentialDownloads({ credentials, serial, onInspect }: 
           <div className="nc-pem-actions">
             <FileLink name={leaf} contents={c.certificatePem}>持有人证书</FileLink>
             <FileLink name={ca} contents={c.rootPem}>根 CA 证书</FileLink>
-            <FileLink name={`${prefix}-holder-key.pem`} contents={c.privateKeyPem}>持有人私钥</FileLink>
+
           </div>
           <button type="button" className="nc-read-fields" onClick={() => onInspect(c.profile)}>让小量仔读这张证书</button>
           <details><summary>用 OpenSSL 验证证书链</summary>

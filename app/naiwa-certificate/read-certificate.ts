@@ -1,5 +1,5 @@
-import { BitString, Utf8String } from "asn1js";
-import { Certificate, type RelativeDistinguishedNames } from "pkijs";
+import { BitString, ObjectIdentifier, OctetString, Utf8String } from "asn1js";
+import { AuthorityKeyIdentifier, BasicConstraints, Certificate, type RelativeDistinguishedNames } from "pkijs";
 import { MlDsaWorker } from "./ml-dsa-worker.ts";
 
 const ecdsaSha256 = "1.2.840.10045.4.3.2";
@@ -23,10 +23,21 @@ export function readCertificate(pem: string) {
   const signature = cert.signatureValue.valueBlock.valueHexView;
   const key = cert.subjectPublicKeyInfo;
   const publicAlgorithm = key.algorithm.algorithmId;
+  const ext = (oid: string) => cert.extensions?.find(e => e.extnID === oid);
+  const ski = ext("2.5.29.14")?.parsedValue;
+  const aki = ext("2.5.29.35")?.parsedValue;
+  const bc = ext("2.5.29.19")?.parsedValue;
   const usage = cert.extensions?.find(extension => extension.extnID === "2.5.29.15")?.parsedValue;
   const oid = cert.signatureAlgorithm.algorithmId;
   const hex = (bytes: Uint8Array) => Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("").toUpperCase();
   return {
+    keyOid: publicAlgorithm, curve: key.algorithm.algorithmParams instanceof ObjectIdentifier ? key.algorithm.algorithmParams.getValue() : "",
+    publicHex: hex(key.subjectPublicKey.valueBlock.valueHexView), tbsOid: cert.signature.algorithmId,
+    signatureOid: oid, signatureHex: hex(signature), tbsHex: hex(cert.tbsView),
+    ski: ski instanceof OctetString ? hex(ski.valueBlock.valueHexView) : "",
+    aki: aki instanceof AuthorityKeyIdentifier && aki.keyIdentifier ? hex(aki.keyIdentifier.valueBlock.valueHexView) : "",
+    ca: bc instanceof BasicConstraints ? bc.cA : undefined,
+    critical: Object.fromEntries((cert.extensions || []).map(e => [e.extnID, e.critical])),
     version: cert.version + 1, subject: nameOf(cert.subject), issuer: nameOf(cert.issuer),
     serial: hex(cert.serialNumber.valueBlock.valueHexView),
     from: cert.notBefore.value.toISOString(), until: cert.notAfter.value.toISOString(),

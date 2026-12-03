@@ -1,177 +1,207 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { familyMembers } from "../milk/family-members";
-import CertificateTour, { ModeOptions } from "./CertificateTour";
+import Link from "next/link";
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { FileLink } from "./CredentialDownloads";
 import CredentialDownloads from "./CredentialDownloads";
-import type { LocalIssuers } from "./local-pki";
-import type { Credential, IssueMode, Profile } from "./pki-types";
-import CertificatePaper from "./CertificatePaper";
-import { editions, issueCertificate, type Edition, type Issue } from "./editions";
-import { certificatePng } from "./export-png";
+import FieldReader, { SignatureCheck } from "./CertificateTour";
+import { profiles, type Credential, type Prepared, type Profile, type Receipt } from "./pki-types";
+import { route, stages, type Stage } from "./stages";
+import Souvenir from "./Souvenir";
 
-const witnesses = familyMembers.filter(member => member.id !== "naiwa");
+type Selection = Profile | "both";
+type Draft = { name: string; mode: Selection; source: "generate" | "import"; requests?: Omit<Prepared, "privateKeyPem">[] };
+const blank: Draft = { name: "", mode: "classic", source: "generate" };
+const storageKey = "naiwa-ca-application-1";
+const counter: Stage[] = (Object.keys(stages) as Stage[]).filter(s => s !== "souvenir");
+const selected = (mode: Selection): Profile[] => mode === "both" ? ["classic", "pq"] : [mode];
+const go = (stage: Stage, id = "", profile = "") => window.location.assign(route(stage, id, profile));
 
-function DownloadCertificate({ paper, issue }: { paper: SVGSVGElement; issue: Issue }) {
-  const [url, setUrl] = useState("");
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    let objectUrl: string | undefined;
-    certificatePng(paper, controller.signal).then(blob => {
-      if (controller.signal.aborted) return;
-      objectUrl = URL.createObjectURL(blob);
-      setUrl(objectUrl);
-    }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [paper, attempt]);
-  if (failed) return <>
-    <p role="alert" className="nc-error">图片生成失败，请再试一次。</p>
-    <button type="button" className="nc-action" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>重新生成图片</button>
-  </>;
-  return url
-    ? <a className="nc-action" href={url} download={`奶蛙证书-${issue.serial}.png`}>下载证书 PNG <span aria-hidden="true">↓</span></a>
-    : <button className="nc-action" type="button" disabled>正在生成图片…</button>;
+function saveDraft(draft: Draft) {
+  // Only public application material crosses full page navigations.
+  sessionStorage.setItem(storageKey, JSON.stringify(draft));
+}
+function message(e: unknown) { return e instanceof Error ? e.message : "本次操作未完成，可以重试。"; }
+async function responseBody(response: Response) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "奶CA暂时无法连接，请稍后重试。");
+  return data;
 }
 
-export default function CertificateDesk() {
-  const [name, setName] = useState("");
-  const [edition, setEdition] = useState<Edition>(editions[0]);
-  const [witness, setWitness] = useState(witnesses[0]);
-  const [mode, setMode] = useState<IssueMode>("both");
-  const [signed, setSigned] = useState<{ issue: Issue; paper: SVGSVGElement; credentials: Credential[] } | null>(null);
-  const [step, setStep] = useState(0);
-  const [guideProfile, setGuideProfile] = useState<Profile>("classic");
+function Registration({ initial }: { initial: Draft }) {
+  const [draft, setDraft] = useState(initial);
+  const [error, setError] = useState("");
+  async function proceed(e: FormEvent) {
+    e.preventDefault();
+    try {
+      const { validName } = await import("./csr");
+      const name = draft.name.trim();
+      if (draft.source === "generate" && !validName(name)) throw new Error("请填写 1 至 20 个可见字符的昵称。");
+      saveDraft({ name, mode: draft.mode, source: draft.source }); go("prepare");
+    } catch (e) { setError(message(e)); }
+  }
+  return <form className="nc-service-form" onSubmit={proceed}>
+    <label>申请方式<select value={draft.source} onChange={e => setDraft({ ...draft, source: e.target.value as Draft["source"] })}>
+      <option value="generate">带我生成密钥和申请书</option><option value="import">我已经有签名申请书（CSR）</option></select></label>
+    {draft.source === "generate" && <label>证书上的昵称<input required maxLength={40} value={draft.name} placeholder="例如，奶瓶守护员"
+      onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>}
+    <label>申请哪种证书<select value={draft.mode} onChange={e => setDraft({ ...draft, mode: e.target.value as Selection })}>
+      <option value="classic">传统证书 · ECDSA P-256</option><option value="pq">抗量子证书 · ML-DSA-65</option>
+      <option value="both">同时申请两张 · 传统＋抗量子</option></select></label>
+    <button className="nc-primary">下一站 · 准备 CSR →</button>
+    <div className="nc-sidelinks"><a href={route("collect")}>凭码领证</a><a href={route("souvenir")}>制作奶蛙纪念图</a></div>
+    {error && <p role="alert">{error}</p>}
+  </form>;
+}
+
+function Preparation({ draft }: { draft: Draft }) {
+  const [items, setItems] = useState<Prepared[]>([]);
+  const [inputs, setInputs] = useState({ classic: "", pq: "" });
+  const [downloaded, setDownloaded] = useState<Profile[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const paperRef = useRef<SVGSVGElement>(null);
-  const issuers = useRef<LocalIssuers | null>(null);
-  const inFlight = useRef<AbortController | null>(null);
-
-  useEffect(() => () => {
-    inFlight.current?.abort();
-    issuers.current?.close();
-    issuers.current = null;
-  }, []);
-
-  function edit() { setSigned(null); setError(""); }
-
-  function changeName(value: string) { edit(); setName(value); }
-  function changeMode(value: IssueMode) { edit(); setMode(value); }
-  function openFields(profile: Profile) {
-    setStep(1);
-    setGuideProfile(profile);
-    const guide = document.querySelector<HTMLDetailsElement>("#nc-tour");
-    if (guide) {
-      guide.open = true;
-      guide.querySelector("summary")?.focus();
-      guide.scrollIntoView({ block: "start" });
-    }
-  }
-
-  async function sign(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const guided = (event.nativeEvent as SubmitEvent).submitter?.id === "nc-tour-sign";
-    const paper = paperRef.current;
-    if (!name.trim() || !paper || signed || inFlight.current) return;
-    const task = new AbortController();
-    inFlight.current = task;
-    setBusy(true);
-    setError("");
+  async function prepare(e: FormEvent) {
+    e.preventDefault(); if (busy) return;
+    setBusy(true); setError("");
     try {
-      const issue = issueCertificate();
-      const credentials: Credential[] = [];
-      if (mode !== "picture") {
-        const { LocalIssuers } = await import("./local-pki");
-        task.signal.throwIfAborted();
-        const ca = issuers.current ??= new LocalIssuers();
-        const selected: Profile[] = mode === "both" ? ["classic", "pq"] : [mode];
-        for (const profile of selected) {
-          credentials.push(await ca.issue(profile, name.trim(), issue.serial.slice(3)));
-          task.signal.throwIfAborted();
+      const prepared: Prepared[] = [];
+      const { prepareRequest } = await import("./enrollment");
+      const { readCsr } = await import("./csr");
+      for (const profile of selected(draft.mode)) {
+        if (draft.source === "generate") prepared.push(await prepareRequest(profile, draft.name));
+        else {
+          const csr = inputs[profile].trim();
+          const data = readCsr(csr);
+          if (data.profile !== profile) throw new Error("申请书的算法与所选证书类型不一致。");
+          prepared.push({ profile, name: data.name, csr });
         }
       }
-      setSigned({ issue, paper, credentials });
-      if (guided) setStep(3);
-    } catch {
-      if (!task.signal.aborted) setError("签发未完成，请重试。也可以切换签发类型。");
-    } finally {
-      inFlight.current = null;
-      if (!task.signal.aborted) setBusy(false);
-    }
+      if (prepared.some(r => r.name !== prepared[0].name)) throw new Error("双证申请的昵称须一致。");
+      setItems(prepared);
+    } catch (e) { setError(message(e)); }
+    finally { setBusy(false); }
   }
+  function proceed() {
+    try {
+      saveDraft({ ...draft, name: items[0].name, requests: items.map(({ profile, name, csr }) => ({ profile, name, csr })) });
+      go("submit");
+    } catch (e) { setError(message(e)); }
+  }
+  if (!draft.name && draft.source === "generate") return <a href={route("apply")}>先去登记昵称和证书类型 →</a>;
+  return <div className="nc-service-form">
+    {items.length === 0 ? <form className="nc-service-form" onSubmit={prepare}>
+      {draft.source === "import" ? <>{selected(draft.mode).map(p => <label key={p}>{profiles[p].algorithm} · CSR
+        <textarea required spellCheck={false} rows={6} maxLength={18000} placeholder="-----BEGIN CERTIFICATE REQUEST-----" value={inputs[p]} onChange={e => setInputs({ ...inputs, [p]: e.target.value })} /></label>)}
+        <p>模板只接受一个主体昵称 CN。请省略扩展请求、组织和域名字段。</p></>
+        : <p><strong>{draft.name}</strong> 将使用 {selected(draft.mode).map(p => profiles[p].algorithm).join("、")} 生成申请。</p>}
+      <button className="nc-primary" disabled={busy}>{busy ? "奶钥匙正在准备…" : draft.source === "import" ? "读取申请书" : "在本机生成密钥和 CSR"}</button></form>
+      : <>{items.map(item => <article className="nc-slip" key={item.profile}><b>{profiles[item.profile].label} · {item.name}</b>
+        <div className="nc-pem-actions"><FileLink name={'naiwa-'+item.profile+'.csr.pem'} contents={item.csr}>下载 CSR</FileLink>
+          {item.privateKeyPem && <FileLink name={'naiwa-'+item.profile+'-holder-key.pem'} contents={item.privateKeyPem}
+            onDownload={() => setDownloaded(current => [...new Set([...current, item.profile])])}>保存私钥</FileLink>}</div></article>)}
+        <button className="nc-primary" disabled={items.some(r => r.privateKeyPem && !downloaded.includes(r.profile))} onClick={proceed}>下一站 · 核对申请 →</button></>}
+    {error && <p role="alert">{error}</p>}
+  </div>;
+}
 
-  return <main className="nc-desk" id="main-content">
-    <div className="nc-wrap">
-      <header className="nc-header">
-        <div>
-          <p className="nc-postmark"><i aria-hidden="true" /> NAIWA POST</p>
-          <h1>奶蛙证书签发处</h1>
-          <p className="nc-intro">挑一枚奶蛙邮票，请家人见证，还能领走同名的传统与抗量子证书。</p>
-        </div>
-        <div aria-hidden="true" className="nc-mail">
-          <span className="nc-mail-lines" />
-          <div className="nc-envelope"><img src="/assets/naiwa/mail.webp" width="760" height="1140" alt="" /></div>
-        </div>
-      </header>
+function Submission({ draft }: { draft: Draft }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const items = draft.requests;
+  if (!items?.length) return <a href={route("prepare")}>先准备一份 CSR →</a>;
+  async function submit() {
+    if (busy || !items) return;
+    setBusy(true); setError("");
+    try {
+      const data = await responseBody(await fetch("/api/naiwa-ca/requests", { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ csrs: items.map(item => item.csr) }) }));
+      go("issue", data.id);
+    } catch (e) { setError(message(e)); setBusy(false); }
+  }
+  return <div className="nc-service-form">{items.map(item => <article key={item.profile} className="nc-slip">
+    <b>{item.name} · {profiles[item.profile].label}</b><p>{profiles[item.profile].algorithm} · 用于数字签名</p>
+    <details><summary>检查要寄出的 CSR 原文</summary><pre>{item.csr}</pre></details></article>)}
+    <button className="nc-primary" onClick={submit} disabled={busy}>{busy ? "正在投递…" : "确认投递给奶CA →"}</button>
+    {error && <p role="alert">{error}</p>}</div>;
+}
 
-      <CertificateTour step={step} onStep={setStep} profile={guideProfile} onProfile={setGuideProfile} name={name} onName={changeName}
-        mode={mode} onMode={changeMode} credentials={signed?.credentials} busy={busy} error={error} />
+function PickupForm() {
+  const [code, setCode] = useState("");
+  return <form className="nc-service-form" onSubmit={e => { e.preventDefault(); go("collect", code.trim().toLowerCase()); }}>
+    <label>领取码<input required spellCheck={false} autoCapitalize="none" pattern="[0-9a-fA-F]{64}" title="请输入完整的 64 位十六进制领取码" value={code} onChange={e => setCode(e.target.value.trim())} placeholder="粘贴回执上的 64 位领取码" /></label>
+    <button className="nc-primary">查找我的证书 →</button></form>;
+}
 
-      <div className="nc-workspace">
-        <section className="nc-board" aria-labelledby="nc-preview-title">
-          <div className="nc-board-top"><h2 id="nc-preview-title">证书预览</h2><span data-signed={!!signed}><i />{signed ? "已盖章" : "待签发"}</span></div>
-          <div className="nc-sheet"><CertificatePaper paperRef={paperRef} name={name.trim()} edition={edition} witness={witness} issue={signed?.issue || null} /></div>
-        </section>
+function Issued({ stage, id, preferred }: { stage: Stage; id: string; preferred: string }) {
+  const [receipt, setReceipt] = useState<Receipt>();
+  const [credentials, setCredentials] = useState<Credential[]>([]);
+  const [profile, setProfile] = useState(preferred);
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!id) return;
+    const controller = new AbortController();
+    (async () => {
+      if (!/^[a-f0-9]{64}$/.test(id)) throw new Error("领取码应为 64 位十六进制字符。");
+      const r: Receipt = await responseBody(await fetch("/api/naiwa-ca/requests/"+id, { signal: controller.signal }));
+      const { readCertificate } = await import("./read-certificate");
+      const certs = r.certificates.map(cert => {
+        const facts = readCertificate(cert.certificatePem);
+        return { ...cert, facts, issuer: facts.issuer, expires: facts.until };
+      });
+      if (!controller.signal.aborted) { setReceipt(r); setCredentials(certs); }
+    })().catch(e => { if (!controller.signal.aborted) setError(message(e)); });
+    return () => controller.abort();
+  }, [id, attempt]);
+  if (!id) return <PickupForm />;
+  if (error) return <div className="nc-service-form"><p role="alert">{error}</p><button onClick={() => { setError(""); setAttempt(n => n+1); }}>重试</button><a href={route("collect")}>重新输入领取码</a></div>;
+  if (!receipt || !credentials.length) return <p role="status">正在向奶CA查询签发结果…</p>;
+  const cert = credentials.find(c => c.profile === profile) || credentials[0];
+  if (stage === "issue") return <div className="nc-service-form">
+    <article className="nc-slip"><b>已签发 · {cert.facts.subject}</b><p>CSR 持钥证明已通过，奶CA已签发 {credentials.length} 张持有人证书。</p>
+      <p>签发时间　{receipt.issuedAt.replace("T", " ").slice(0,19)} UTC</p><label>领取码<output>{receipt.id}</output></label></article>
+    <a className="nc-primary" href={route("collect", id)}>下一站 · 领取证书 →</a></div>;
+  if (stage === "collect") return <CredentialDownloads serial={'naiwa-'+id.slice(0,10)} credentials={credentials} onInspect={p => go("fields", id, p)} />;
+  return <div className="nc-service-form">
+    {credentials.length > 1 && <label>正在查看<select value={cert.profile} onChange={e => setProfile(e.target.value)}>{credentials.map(c =>
+      <option key={c.profile} value={c.profile}>{profiles[c.profile].algorithm}</option>)}</select></label>}
+    {stage === "fields" ? <FieldReader key={cert.profile} credential={cert} onVerify={() => go("verify",id,cert.profile)} />
+      : <><article className="nc-slip"><b>{cert.facts.subject} · {profiles[cert.profile].algorithm}</b><p>签发方　{cert.issuer}</p></article>
+        <SignatureCheck key={cert.profile} credential={cert} /><a href={route("souvenir",id)}>去做一张奶蛙纪念图 →</a></>}
+  </div>;
+}
 
-        <form id="nc-issue-form" className="nc-form" onSubmit={sign}>
-          <h2>填写签发单</h2>
-          <div className="nc-field">
-            <label htmlFor="nc-name">证书颁给谁</label>
-            <input id="nc-name" disabled={busy} value={name} placeholder="填写名字或昵称" required maxLength={20} pattern={".*\\S.*"}
-              title="请填写名字或昵称" onChange={event => changeName(event.target.value)} />
-          </div>
-          <fieldset className="nc-editions" disabled={busy}>
-            <legend>选择称号邮票</legend>
-            {editions.map(item => <label key={item.pose} className="nc-edition">
-              <input type="radio" name="edition" checked={edition === item} onChange={() => { edit(); setEdition(item); }} />
-              <span className="nc-mini-stamp" style={{ backgroundColor: item.color }}><img src={`/assets/naiwa/${item.pose}.webp`} alt="" width="760" height="1140" /></span>
-              <span>{item.title}</span><i aria-hidden="true" />
-            </label>)}
-          </fieldset>
-          <p className="nc-choice">见证人 <strong>{witness.name}</strong><a href="#nc-witness-title">更换</a></p>
-          <div className="nc-field nc-mode">
-            <label htmlFor="nc-mode">签发类型</label>
-            <select id="nc-mode" disabled={busy} value={mode} onChange={event => changeMode(event.target.value as IssueMode)}>
-              <ModeOptions />
-            </select>
-            {mode !== "picture" && <p>本页创建本地测试 CA，用于签名联调。系统默认不信任这些根。离开或刷新页面后，根私钥即释放。</p>}
-          </div>
-          {signed
-            ? <DownloadCertificate key={signed.issue.serial} paper={signed.paper} issue={signed.issue} />
-            : <button type="submit" className="nc-action" disabled={busy}>{busy ? "正在生成密钥并签发…" : "请奶蛙盖章签发"} <span aria-hidden="true">→</span></button>}
-          {!!signed?.credentials.length && <a className="nc-jump" href="#nc-credentials-title">查看并下载 X.509 证书 ↓</a>}
-          {error && <p className="nc-error" role="alert">{error}</p>}
-          <p className="nc-note" role="status">{busy ? "正在本机签发，请稍候。" : signed ? "已签发。修改名字、邮票或见证人可重新签发。" : "每种签发类型均附高清纪念图。"}</p>
-        </form>
+const subscribeToHydration = () => () => {};
+const hydrated = () => true;
+const serverSnapshot = () => false;
 
-        {!!signed?.credentials.length && <CredentialDownloads onInspect={openFields} credentials={signed.credentials} serial={signed.issue.serial} />}
-
-        <fieldset className="nc-witnesses" disabled={busy}>
-          <legend id="nc-witness-title" tabIndex={-1}>邀请一位奶家见证人</legend>
-          <div className="nc-gallery">
-            {witnesses.map(member => <label key={member.id} className="nc-witness">
-              <input type="radio" name="witness" checked={witness.id === member.id} onChange={() => { edit(); setWitness(member); }} />
-              <span className="nc-photo"><img src={member.image} width={member.width} height={member.height} alt="" /><b aria-hidden="true">✓</b></span>
-              <span>{member.name}</span>
-            </label>)}
-          </div>
-        </fieldset>
+export default function CertificateDesk({ stage = "apply" }: { stage?: Stage }) {
+  const ready = useSyncExternalStore(subscribeToHydration, hydrated, serverSnapshot);
+  const entry = useMemo(() => {
+    if (!ready) return null;
+    const params = new URLSearchParams(window.location.search);
+    let draft = blank;
+    try { draft = JSON.parse(sessionStorage.getItem(storageKey) || "null") || blank; } catch { /* Allow direct receipt links. */ }
+    return { draft, id: params.get("ref") || "", preferred: params.get("profile") || "" };
+  }, [ready]);
+  const scene = stages[stage], id = entry?.id || "";
+  const step = counter.indexOf(stage);
+  return <main id="main-content" className="nc-desk nc-service"><div className="nc-wrap">
+    <header className="nc-office-header"><a className="nc-postmark" href={route("apply")}><i aria-hidden="true" /> NAIWA POST</a>
+      <Link href="/">返回首页 ↗</Link></header>
+    <nav className="nc-route" aria-label="办证流程">{counter.map((s,n) =>
+      <a href={route(s, ["issue","collect","fields","verify"].includes(s) ? id : "")} key={s} aria-current={s === stage ? "step" : undefined}><span>{String(n+1).padStart(2,"0")}</span>{stages[s].label}</a>)}</nav>
+    <div className="nc-counter" data-stage={stage}>
+      <div className="nc-counter-copy"><div className="nc-kicker">{step >= 0 ? "奶蛙证书签发处　/　"+String(step+1).padStart(2,"0")+" · 07" : "奶蛙证书签发处　/　纪念邮局"}</div>
+        <h1>{scene.title}</h1><p className="nc-intro">{scene.text}</p>
+        {stage === "apply" ? <Registration key={entry ? "ready" : "initial"} initial={entry?.draft || blank} /> :
+          stage === "souvenir" ? null : !entry ? <p role="status">正在打开柜台…</p> :
+          stage === "prepare" ? <Preparation draft={entry.draft} /> : stage === "submit" ? <Submission draft={entry.draft} /> :
+          <Issued stage={stage} id={id} preferred={entry.preferred} />}
       </div>
+      <aside className="nc-character"><div className="nc-character-art"><img src={scene.image} alt={scene.cast} /></div>
+        <div className="nc-reminder"><img src={'/assets/naiwa/'+scene.pose+'.webp'} alt="" /><div><h2>奶龙提醒</h2><p>{scene.tip}</p></div></div></aside>
     </div>
-  </main>;
+    {stage === "souvenir" && <Souvenir key={entry ? "loaded" : "initial"} initialName={entry?.draft.name || ""} />}
+  </div></main>;
 }

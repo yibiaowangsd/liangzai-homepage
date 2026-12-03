@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { createPrivateKey, createPublicKey, X509Certificate } from "node:crypto";
 import { Worker as NodeWorker } from "node:worker_threads";
 import test from "node:test";
-import { verifyHolderSignature } from "../app/naiwa-certificate/read-certificate.ts";
-import { LocalIssuers } from "../app/naiwa-certificate/local-pki.ts";
-import { randomSerial } from "../app/naiwa-certificate/editions.ts";
+import { readCertificate, verifyHolderSignature } from "../app/naiwa-certificate/read-certificate.ts";
+import { prepareRequest } from "../app/naiwa-certificate/enrollment.ts";
+import { NaiwaAuthority } from "../worker/naiwa-authority.ts";
+import { pem } from "../app/naiwa-certificate/csr.ts";
 
 // Relay the site's actual browser-worker messages to a Node thread in CI.
 class LabWorker extends EventTarget {
@@ -27,54 +28,67 @@ class LabWorker extends EventTarget {
   terminate() { return this.thread.terminate(); }
 }
 
-test("Naiwa issues separate CA chains with a shared holder serial and session-scoped roots", async () => {
+test("a durable Naiwa CA accepts signed CSRs, issues both profiles, and supports repeat pickup", async () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, "Worker");
   Object.defineProperty(globalThis, "Worker", { configurable: true, value: LabWorker });
-  const session = new LocalIssuers();
+  const db = new Map();
+  const tasks = [];
+  const state = { storage: { get: async k => db.get(k), put: async (k,v) => { db.set(k,structuredClone(v)); },
+    delete: async k => db.delete(k) }, waitUntil: p => tasks.push(p) };
+  const api = "https://example.test/api/naiwa-ca";
+  const post = (ca, csrs) => ca.fetch(new Request(api+"/requests", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({csrs}) }));
+  const get = (ca, path) => ca.fetch(new Request(api+path));
   try {
-    const serial = randomSerial();
-    const classic = await session.issue("classic", "奶蛙", serial);
-    const pq = await session.issue("pq", "奶蛙", serial);
-    for (const result of [classic, pq]) {
-      const leaf = new X509Certificate(result.certificatePem);
-      const root = new X509Certificate(result.rootPem);
-      const facts = result.facts;
-      assert.equal(facts.subject, "奶蛙");
-      assert.equal(facts.issuer, result.issuer);
-      assert.equal(facts.serial, serial);
-      assert.equal(facts.version, 3);
-      assert.equal(facts.digitalSignature, true);
-      assert.equal(facts.publicBytes, result.profile === "classic" ? 65 : 1952);
-      assert.equal(Date.parse(facts.until), Date.parse(leaf.validTo));
-      assert.ok(facts.signatureBytes > 0 && facts.tbsBytes > 0);
-      assert.equal(await verifyHolderSignature(result.certificatePem, result.rootPem), true);
-      const altered = Buffer.from(leaf.raw);
-      altered[altered.length - 1] ^= 1;
-      const invalidPem = `-----BEGIN CERTIFICATE-----\n${altered.toString("base64")}\n-----END CERTIFICATE-----`;
-      assert.equal(await verifyHolderSignature(invalidPem, result.rootPem), false);
-      assert.equal(root.ca, true);
-      assert.equal(leaf.ca, false);
-      assert.equal(leaf.subject, "CN=奶蛙");
-      assert.equal(leaf.issuer, root.subject);
-      assert.equal(BigInt("0x" + leaf.serialNumber), BigInt("0x" + serial));
-      assert.ok(Date.parse(leaf.validTo) <= Date.parse(root.validTo));
-      assert.match(result.privateKeyPem, /^-----BEGIN PRIVATE KEY-----/);
-      // The repo also supports Node 22 builds linked with pre-ML-DSA OpenSSL.
-      const [major, minor] = process.versions.openssl.split(".").map(Number);
-      if (result.profile === "classic" || major > 3 || (major === 3 && minor >= 5)) {
-        assert.ok(root.verify(root.publicKey));
-        assert.ok(leaf.verify(root.publicKey));
-        const spki = { format: "der", type: "spki" };
-        assert.deepEqual(createPublicKey(createPrivateKey(result.privateKeyPem)).export(spki), leaf.publicKey.export(spki));
-      }
-      const another = await session.issue(result.profile, "第二位", randomSerial());
-      assert.equal(another.rootPem, result.rootPem);
-      assert.notEqual(another.privateKeyPem, result.privateKeyPem);
+    const ca = new NaiwaAuthority(state);
+    const prepared = await Promise.all(["classic","pq"].map(p => prepareRequest(p,"奶蛙")));
+    const csrs = prepared.map(r => r.csr);
+    for (const csr of csrs) {
+      const bytes = Buffer.from(csr.replace(/-----.+?-----|\s/g,""),"base64");
+      bytes[bytes.length-1] ^= 1;
+      assert.equal((await post(ca,[pem("CERTIFICATE REQUEST",Uint8Array.from(bytes).buffer)])).status,422);
     }
-    assert.notEqual(classic.rootPem, pq.rootPem);
+    assert.equal((await post(ca,[prepared[0].privateKeyPem])).status,400);
+    assert.equal((await post(ca,[csrs[0],csrs[0]])).status,400);
+    const upload = await post(ca,csrs);
+    assert.equal(upload.status,202);
+    const {id,status} = await upload.json();
+    assert.equal(status,"accepted"); assert.match(id,/^[0-9a-f]{64}$/);
+    const receipt = await (await get(ca,"/requests/"+id)).json();
+    await Promise.all(tasks);
+    assert.equal(receipt.status,"issued");
+    assert.equal(receipt.certificates.length,2);
+    assert.ok(!JSON.stringify(receipt).includes("PRIVATE KEY"));
+    const fresh = new NaiwaAuthority(state);
+    assert.deepEqual(await (await post(fresh,[...csrs].reverse())).json(),receipt);
+    assert.deepEqual(await (await get(fresh,"/requests/"+id)).json(),receipt);
+    for (const c of receipt.certificates) {
+      const leaf = new X509Certificate(c.certificatePem), root = new X509Certificate(c.rootPem);
+      const f = readCertificate(c.certificatePem), rf = readCertificate(c.rootPem);
+      assert.equal(f.subject,"奶蛙"); assert.equal(leaf.issuer,root.subject);
+      assert.equal(f.version,3); assert.equal(f.ca,false);
+      assert.equal(f.digitalSignature,true); assert.equal(f.aki,rf.ski); assert.equal(f.tbsOid,f.signatureOid);
+      assert.equal(f.signatureHex.length,f.signatureBytes*2); assert.equal(f.publicBytes,c.profile === "classic"?65:1952);
+      assert.equal(f.publicHex.length,f.publicBytes*2); assert.equal(root.ca,true); assert.equal(leaf.ca,false);
+      assert.equal(await (await get(fresh,"/roots/"+c.profile)).text(),c.rootPem);
+      assert.equal(await verifyHolderSignature(c.certificatePem,c.rootPem),true);
+      const altered = Buffer.from(leaf.raw); altered[altered.length-1] ^= 1;
+      assert.equal(await verifyHolderSignature(pem("CERTIFICATE",Uint8Array.from(altered).buffer),c.rootPem),false);
+      const [major,minor] = process.versions.openssl.split(".").map(Number);
+      if (c.profile === "classic" || major>3 || (major===3 && minor>=5)) {
+        const opts = {format:"der",type:"spki"};
+        assert.ok(root.verify(root.publicKey)); assert.ok(leaf.verify(root.publicKey));
+        assert.deepEqual(createPublicKey(createPrivateKey(prepared.find(p=>p.profile===c.profile).privateKeyPem)).export(opts),leaf.publicKey.export(opts));
+      }
+      const second = await prepareRequest(c.profile,"第二位");
+      const duplicate = await Promise.all([post(fresh,[second.csr]),post(fresh,[second.csr])]);
+      const ids = await Promise.all(duplicate.map(r => r.json()));
+      assert.equal(ids[0].id,ids[1].id);
+      const another = await (await get(fresh,"/requests/"+ids[0].id)).json();
+      assert.equal(another.certificates[0].rootPem,c.rootPem);
+      assert.notEqual(another.certificates[0].certificatePem,c.certificatePem);
+    }
+    await Promise.all(tasks);
   } finally {
-    session.close();
-    if (original) Object.defineProperty(globalThis, "Worker", original);
-    else delete globalThis.Worker;
+    if (original) Object.defineProperty(globalThis,"Worker",original); else delete globalThis.Worker;
   }
 });

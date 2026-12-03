@@ -43,7 +43,7 @@
       "/play": { "name": "Curiosity Playground", "description": "Play with the site pet, solve the daily puzzle or draw a pixel postcard." },
       "/pet": { "name": "Puff’s House", "description": "Adopt a little browser pet, give it a treat and play together." },
       "/daily-play": { "name": "Light the Stars", "description": "Solve a new logic puzzle every day and light up the entire grid." },
-      "/naiwa-certificate": { "name": "Get a Naiwa Certificate", "description": "Choose a Naiwa stamp and a family witness for your own keepsake certificate." },
+      "/naiwa-certificate": { "name": "Get a Naiwa Certificate", "description": "Apply to the Naiwa CA for traditional and post-quantum certificates, then collect, read and verify them." },
       "/pixel-postcard": { "name": "Pixel Postcard", "description": "Draw pixel art, download it as an image or share a link." },
       "/sidequests": { "name": "Tools", "description": "Open tools for sound, timers and time zones." },
       "/sound-room": { "name": "Sound Room", "description": "Mix rain, wind, waves and a crackling fire on your device, or start a focus timer." },

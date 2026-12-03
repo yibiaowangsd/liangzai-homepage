@@ -1,44 +1,8 @@
 "use client";
-
 import { useEffect, useRef, useState } from "react";
-import { profiles, type Credential, type IssueMode, type Profile } from "./pki-types";
+import type { Credential } from "./pki-types";
 
-const stops = [
-  { name: "奶钥匙", action: "配钥匙", pose: "key", image: "/assets/naiwa/key.webp", title: "哪把钥匙可以交给别人？" },
-  { name: "奶证书", action: "读字段", pose: "book", image: "/assets/naiwa-post/scroll-v1.webp", title: "打开奶证书，里面装了什么？" },
-  { name: "奶CA", action: "签证书", pose: "mail", image: "/assets/naiwa-post/ca-v1.webp", title: "轮到奶CA，签的是哪一段？" },
-  { name: "奶签名", action: "验签名", pose: "peek", image: "/assets/naiwa-post/seal-v1.webp", title: "拿到证书，怎么认出奶CA的签名？" },
-] as const;
-
-export function ModeOptions() {
-  return <>
-    <option value="both">传统＋抗量子双证书</option>
-    <option value="classic">传统证书 · ECDSA P-256</option>
-    <option value="pq">抗量子证书 · ML-DSA-65</option>
-    <option value="picture">仅奶蛙纪念图</option>
-  </>;
-}
-
-function Fields({ credential, name }: { credential?: Credential; name: string }) {
-  const f = credential?.facts;
-  const dateTime = (iso: string) => iso.slice(0, 19).replace("T", " ");
-  const fields = [
-    ["持有人", f?.subject || name.trim() || "签发单上填写的名字"],
-    ["签发者", f?.issuer || "为这张证书签名的奶CA"],
-    ["序列号", f?.serial || "签发时由奶CA分配"],
-    ["有效期", f ? `${dateTime(f.from)} 至 ${dateTime(f.until)} UTC` : "在哪段时间内可以使用"],
-    ["持有人公钥", f ? `${f.publicKey} · ${f.publicBytes} 字节` : "公开的钥匙和对应算法"],
-    ["密钥用途", f ? (f.digitalSignature ? "数字签名" : "未声明数字签名用途") : "这把钥匙可以做什么"],
-    ["签名算法", f?.algorithm || "奶CA采用的签名算法"],
-    ["奶签名", f ? `${f.signatureBytes} 字节 · 开头 ${f.signaturePrefix}…` : "签在待签正文上的数字签名值"],
-  ];
-  return <div className="nc-tour-fields">
-    <p>{f ? `从本次持有人 PEM 解读 · X.509 v${f.version}` : "签发前的字段说明"}</p>
-    <dl>{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-  </div>;
-}
-
-function SignatureCheck({ credential }: { credential: Credential }) {
+export function SignatureCheck({ credential }: { credential: Credential }) {
   const [status, setStatus] = useState<"ready" | "working" | "passed" | "invalid" | "error">("ready");
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
@@ -49,7 +13,10 @@ function SignatureCheck({ credential }: { credential: Credential }) {
     setStatus("working");
     try {
       const { verifyHolderSignature } = await import("./read-certificate");
-      const valid = await verifyHolderSignature(credential.certificatePem, credential.rootPem, task.signal);
+      const published = await fetch("/api/naiwa-ca/roots/" + credential.profile, { signal: task.signal });
+      if (!published.ok) throw new Error("根证书暂时无法读取");
+      const root = await published.text();
+      const valid = root.trim() === credential.rootPem.trim() && await verifyHolderSignature(credential.certificatePem, root, task.signal);
       if (!task.signal.aborted) setStatus(valid ? "passed" : "invalid");
     } catch {
       if (!task.signal.aborted) setStatus("error");
@@ -63,62 +30,35 @@ function SignatureCheck({ credential }: { credential: Credential }) {
   </>;
 }
 
-type Props = {
-  step: number; onStep: (step: number) => void; profile: Profile; onProfile: (profile: Profile) => void;
-  name: string; onName: (name: string) => void; mode: IssueMode; onMode: (mode: IssueMode) => void;
-  credentials?: Credential[]; busy: boolean; error: string;
-};
-
-export default function CertificateTour({ step, onStep, profile, onProfile, name, onName, mode, onMode, credentials, busy, error }: Props) {
-  const scene = stops[step];
-  const credential = credentials?.find(c => c.profile === profile) ?? credentials?.[0];
-  const next = (label: string, to = step + 1) => <button type="button" className="nc-tour-action" onClick={() => onStep(to)}>{label} <span aria-hidden="true">→</span></button>;
-  const profileSwitch = (credentials?.length ?? 0) > 1 && <label className="nc-tour-picker">正在看
-    <select value={credential?.profile} onChange={event => onProfile(event.target.value as Profile)}>{credentials!.map(c => <option key={c.profile} value={c.profile}>{profiles[c.profile].algorithm}</option>)}</select>
-  </label>;
-  return <details className="nc-tour" id="nc-tour" open>
-    <summary id="nc-tour-heading"><h2>小量仔带你办证</h2><span aria-hidden="true" /></summary>
-    <nav className="nc-tour-stops" aria-label="办证导览步骤">{stops.map((s, i) =>
-      <button type="button" key={s.name} aria-current={step === i ? "step" : undefined} onClick={() => onStep(i)}>
-        <img src={s.image} width="34" height="34" alt="" />{s.action}
-      </button>)}</nav>
-    <div className="nc-tour-spread">
-      <figure className="nc-tour-cast" data-pose={scene.pose}>
-        <div className="nc-tour-pair">
-          <img className="nc-tour-host" src="/assets/characters-v2/arsenal-liangzai-clean.webp" width="1024" height="1536" alt="蓝白色的小量仔" />
-          <img className="nc-tour-guest" src={scene.image} width="760" height="1140" alt={scene.name} />
-        </div>
-        <figcaption>小量仔 <span>与</span> {scene.name}</figcaption>
-      </figure>
-      <div className="nc-tour-speech">
-        <h3>{scene.title}</h3>
-        {step === 0 && <>
-          <p>“看，奶钥匙是一对！公钥可以装进证书，私钥由持有人自己保管。先告诉我，这对钥匙要交给谁？”</p>
-          <label className="nc-tour-name">持有人名字<input value={name} onChange={event => onName(event.target.value)} maxLength={20} disabled={busy} placeholder="名字或昵称" /></label>
-          {next("和奶证书一起读字段")}
-        </>}
-        {step === 1 && <>
-          <p>“奶证书把名字和公钥写在一起，再记下谁来作证、能用多久。私钥留在持有人手里。”</p>
-          {profileSwitch}<Fields credential={credential} name={name} />
-          {next("去奶CA的签发台")}
-        </>}
-        {step === 2 && <>
-          <p>“奶CA先把持有人、有效期和公钥等字段编码成待签正文（TBSCertificate），用自己的私钥对正文签名，再把正文、签名算法和签名值装成一张 X.509 证书。”</p>
-          <label className="nc-tour-picker">本次签发<select value={mode} disabled={busy} onChange={e => onMode(e.target.value as IssueMode)}><ModeOptions /></select></label>
-          <p className="nc-tour-aside">{mode === "picture" ? "这次只盖纪念图红章。选一种数字证书，就能试试真正的奶签名。" :
-            mode === "both" ? "双证书会请来两位奶CA。传统奶CA用 ECDSA，抗量子奶CA用 ML-DSA，各签一张。" :
-            `本次奶CA用 ${profiles[mode].algorithm} 签发。纪念图上的红章用于留念，数字签名保存在 PEM 证书中。`}</p>
-          {credentials ? next(mode === "picture" ? "看看验签需要什么" : "去验这张证书") :
-            <button type="submit" form="nc-issue-form" id="nc-tour-sign" className="nc-tour-action" disabled={busy}>{busy ? "奶CA正在签发…" : mode === "picture" ? "给纪念图盖章" : "请奶CA实际签发"}</button>}
-          {error && <p role="alert">{error}</p>}
-        </>}
-        {step === 3 && <>
-          <p>“奶签名来报到。把持有人证书里的正文和签名取出来，再从对应根证书里取奶CA的公钥，就能核对这份签名。”</p>
-          {credential ? <>{profileSwitch}<SignatureCheck key={credential.certificatePem} credential={credential} /></> :
-            <>{mode === "picture" && <p className="nc-tour-aside">仅纪念图没有数字签名。到签发台选择传统或抗量子证书就能体验。</p>}{next("回签发台领数字证书", 2)}</>}
-          <p className="nc-tour-aside">验签验证正文和签名是否匹配。是否信任这个本地测试根，由使用方决定。</p>
-        </>}
-      </div>
-    </div>
-  </details>;
+export default function FieldReader({ credential, onVerify }: { credential: Credential; onVerify: () => void }) {
+  const f = credential.facts;
+  const [i, setI] = useState(0);
+  const critical = (oid: string) => f.critical[oid] ? "关键扩展" : "非关键扩展";
+  const fields = [
+    ["持有人", "subject.commonName", f.subject, "小量仔递给你证书。先读 CN，这就是申请书上的昵称。奶CA用签名把它和后面的公钥绑定起来。"],
+    ["持有人公钥算法", "subjectPublicKeyInfo.algorithm", f.publicKey + " · " + f.keyOid + (f.curve ? " · P-256 ("+f.curve+")" : ""), "这把公钥采用什么算法？OID 是算法的唯一编号；椭圆曲线证书还要注明具体曲线。"],
+    ["持有人公钥", "subjectPublicKeyInfo.subjectPublicKey", f.publicBytes + " 字节", "这就是申请书里那把公钥。别人可以用它检验你发来的签名，你用来签名的私钥始终自己保管。", f.publicHex],
+    ["签发者", "issuer.commonName", f.issuer, "沿着这个名字找奶CA的根证书。名字可以重名，还要用根证书中的公钥验签。"],
+    ["序列号", "serialNumber", f.serial, "这是奶CA给本张证书分配的号码。同一个签发者用它区分不同证书；办证领取码则用来找这一批申请。"],
+    ["开始生效", "validity.notBefore", f.from, "这是有效期的起点，按 UTC 显示。验证时先看当前时间是否已到这一刻。"],
+    ["到期时间", "validity.notAfter", f.until, "再看有效期的终点。过期后即使数学验签仍通过，也不能再按有效证书接受。"],
+    ["证书版本", "version", "X.509 v" + f.version, "这张证书用了第三版格式，因此可以携带下面的用途、约束和密钥标识等扩展。"],
+    ["基本约束", "extensions.basicConstraints · 2.5.29.19", "CA = " + String(f.ca).toUpperCase() + " · " + critical("2.5.29.19"), "CA 为 FALSE 表明你拿到的是持有人证书，不能用它继续签发下级证书。验证程序必须理解标为关键的扩展。"],
+    ["密钥用途", "extensions.keyUsage · 2.5.29.15", (f.digitalSignature ? "digitalSignature" : "未声明数字签名") + " · " + critical("2.5.29.15"), "这里把公钥的用途限定为数字签名。例如，你签一段消息后，对方可以用这张证书里的公钥核验。"],
+    ["主体密钥标识", "extensions.subjectKeyIdentifier · 2.5.29.14", f.ski + " · " + critical("2.5.29.14"), "这是持有人公钥的简短标识。换了公钥，就要重新看这个值。"],
+    ["签发方密钥标识", "extensions.authorityKeyIdentifier · 2.5.29.35", f.aki + " · " + critical("2.5.29.35"), "这个值用来寻找签名密钥。打开奶CA的根证书，对照它的主体密钥标识，两者应一致。"],
+    ["正文声明的签名算法", "tbsCertificate.signature", f.tbsOid, "奶CA先在待签正文里写明签名算法。稍后核对外层的算法编号，两处应该一致。"],
+    ["待签正文", "tbsCertificate", f.tbsBytes + " 字节", "申请人给 CSR 签过一次。现在轮到奶CA用自己的私钥签这段包含身份、公钥、序列号和有效期的 DER 正文。", f.tbsHex],
+    ["外层签名算法", "signatureAlgorithm", f.algorithm + " · " + f.signatureOid, "验证程序据此选择验签算法，并检查它与正文声明的算法一致。"],
+    ["奶CA的签名值", "signatureValue", f.signatureBytes + " 字节", "最后这串字节就是奶签名。下一站取奶CA的公钥，对这段签名和刚才的待签正文做实际验签。", f.signatureHex],
+  ];
+  const [name, path, value, explanation, bytes] = fields[i];
+  return <section className="nc-lesson">
+    <label>逐字段读证书 <select value={i} onChange={e => setI(Number(e.target.value))}>{fields.map(([label], n) =>
+      <option value={n} key={label}>{n+1} / {fields.length} · {label}</option>)}</select></label>
+    <div aria-live="polite"><h3>{name}</h3><code>{path}</code><output>{value}</output>
+      <p><b>小量仔</b>　{explanation}</p>{bytes && <details key={i}><summary>展开完整十六进制值</summary><pre>{bytes}</pre></details>}</div>
+    <div className="nc-row"><button type="button" disabled={!i} onClick={() => setI(i-1)}>上一项</button>
+      <button className="nc-primary" type="button" onClick={() => i+1 === fields.length ? onVerify() : setI(i+1)}>{i+1 === fields.length ? "去验签" : "读下一项 →"}</button></div>
+  </section>;
 }

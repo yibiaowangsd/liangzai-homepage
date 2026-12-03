@@ -88,13 +88,28 @@ test("renders the homepage: Naiwa, the latest dispatch and the practice destinat
 test("the certificate preview delivers its accessible SVG title before hydration", async () => {
   const { default: worker } = await import("../dist/server/index.js?certificate-test");
   const response = await worker.fetch(
-    new Request("http://localhost/naiwa-certificate"),
+    new Request("http://localhost/naiwa-certificate/souvenir"),
     { ASSETS: { fetch: async () => new Response(null, { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
   );
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<title id="nc-paper-description">预览的奶蛙证书，授予你的名字「奶瓶守护员」，见证人奶瀛<\/title>/);
+});
+
+test("each CA counter has a distinct address, one task, and a visible Nailong reminder", async () => {
+  const { default: worker } = await import("../dist/server/index.js?ca-counters");
+  const steps = [["", "向奶CA申请证书"], ["/prepare", "准备你的签名申请书"], ["/submit", "把 CSR 交给奶CA"],
+    ["/issue", "查看奶CA签发回执"], ["/collect", "领取你的奶证书"], ["/fields", "和小量仔逐字段读证"], ["/verify", "验证奶CA的签名"]];
+  for (const [path, title] of steps) {
+    const response = await worker.fetch(new Request("http://localhost/naiwa-certificate" + path),
+      { ASSETS: { fetch: async () => new Response(null, { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes("<h1>" + title + "</h1>"));
+    assert.ok(html.includes("<h2>奶龙提醒</h2>"));
+    for (const [other, heading] of steps) if (other !== path) assert.ok(!html.includes("<h1>" + heading + "</h1>"));
+  }
 });
 
 test("renders the interactive storybook route", async () => {

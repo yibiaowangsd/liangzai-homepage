@@ -60,7 +60,7 @@ const routes = [
   },
   {
     href: "/naiwa-certificate",
-    keywords: "naiwa certificate 奶蛙 奶娃 奶家 纪念 证书 签发 邮票 盖章",
+    keywords: "naiwa certificate CA CSR X.509 ECDSA ML-DSA 抗量子 奶蛙 奶娃 奶龙 奶家 纪念 证书 申请 签发 领取 验签 邮票 盖章",
   },
   {
     href: "/pixel-postcard",
