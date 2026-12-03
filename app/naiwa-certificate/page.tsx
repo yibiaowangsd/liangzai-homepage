@@ -4,7 +4,7 @@ import "./certificate.css";
 
 export const metadata: Metadata = {
   title: "奶蛙证书签发处 · 量仔与奶蛙",
-  description: "写下名字，挑一枚奶蛙邮票，请奶家成员见证，领走一张盖了章的专属纪念证书。",
+  description: "领取奶蛙纪念图和可独立验签的 X.509 证书，在本机签发 ECDSA P-256 与 ML-DSA-65 两套证书链。",
   alternates: { canonical: "https://wangyibiao.com/naiwa-certificate" },
 };
 

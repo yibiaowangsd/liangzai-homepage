@@ -86,3 +86,25 @@
   .nc-board-top { margin: 0 5px 12px; }
   .nc-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+.nc-mode select { width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid #a8ac9d; border-radius: 5px; background: #fffdf8; color: var(--nc-ink); font: inherit; }
+.nc-mode select:focus-visible, .nc-credentials summary:focus-visible { outline: 3px solid #2367ad; outline-offset: 3px; }
+.nc-mode p, .nc-credentials > p, .nc-chains details p { color: var(--nc-mute); font-size: 13px; line-height: 1.65; }
+.nc-jump { display: inline-block; margin-top: 12px; color: var(--nc-green); text-decoration: underline; text-underline-offset: 3px; }
+.nc-form :disabled { opacity: .7; }
+.nc-credentials { grid-column: 1; min-width: 0; padding: clamp(16px, 2vw, 28px); border: 1px solid var(--nc-line); background: var(--nc-paper); }
+.nc-credentials h2 { margin-bottom: 6px; font: 900 24px/1.4 var(--milk-display); scroll-margin-top: calc(var(--site-header-height, 75px) + 16px); }
+.nc-chains { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 17px; margin-top: 18px; }
+.nc-chains article { min-width: 0; padding: 14px; border: 1px dashed #a8ac9d; }
+.nc-chains h3 { margin: 0 0 2px; font-size: 18px; }
+.nc-chains strong { color: var(--nc-green); font: 600 13px/1.5 var(--milk-mono); }
+.nc-chains dl { margin: 12px 0; font-size: 13px; }
+.nc-chains dt { margin-top: 7px; color: var(--nc-mute); }
+.nc-chains dd { margin: 1px 0; overflow-wrap: anywhere; }
+.nc-pem-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.nc-pem-actions button { min-height: 36px; padding: 5px 9px; border: 1px solid var(--nc-green); border-radius: 4px; background: #eaf0e3; color: var(--nc-green); font: 650 13px/1.3 var(--font-sans); cursor: pointer; }
+.nc-pem-actions button:last-child { background: transparent; }
+.nc-chains details { margin-top: 14px; font-size: 13px; }
+.nc-chains summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.nc-chains details p { margin: 8px 0; }
+.nc-chains pre { padding: 8px; background: #eeeadd; font: 12px/1.65 var(--milk-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }

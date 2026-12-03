@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { familyMembers } from "../milk/family-members";
+import CredentialDownloads from "./CredentialDownloads";
+import type { LocalIssuers } from "./local-pki";
+import type { Credential, IssueMode, Profile } from "./pki-types";
 import CertificatePaper from "./CertificatePaper";
 import { editions, issueCertificate, type Edition, type Issue } from "./editions";
 import { certificatePng } from "./export-png";
@@ -38,13 +41,50 @@ export default function CertificateDesk() {
   const [name, setName] = useState("");
   const [edition, setEdition] = useState<Edition>(editions[0]);
   const [witness, setWitness] = useState(witnesses[0]);
-  const [signed, setSigned] = useState<{ issue: Issue; paper: SVGSVGElement } | null>(null);
+  const [mode, setMode] = useState<IssueMode>("both");
+  const [signed, setSigned] = useState<{ issue: Issue; paper: SVGSVGElement; credentials: Credential[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const paperRef = useRef<SVGSVGElement>(null);
+  const issuers = useRef<LocalIssuers | null>(null);
+  const inFlight = useRef<AbortController | null>(null);
 
-  function sign(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => () => {
+    inFlight.current?.abort();
+    issuers.current?.close();
+    issuers.current = null;
+  }, []);
+
+  function edit() { setSigned(null); setError(""); }
+
+  async function sign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!name.trim() || !paperRef.current || signed) return;
-    setSigned({ issue: issueCertificate(), paper: paperRef.current });
+    const paper = paperRef.current;
+    if (!name.trim() || !paper || signed || inFlight.current) return;
+    const task = new AbortController();
+    inFlight.current = task;
+    setBusy(true);
+    setError("");
+    try {
+      const issue = issueCertificate();
+      const credentials: Credential[] = [];
+      if (mode !== "picture") {
+        const { LocalIssuers } = await import("./local-pki");
+        task.signal.throwIfAborted();
+        const ca = issuers.current ??= new LocalIssuers();
+        const selected: Profile[] = mode === "both" ? ["classic", "pq"] : [mode];
+        for (const profile of selected) {
+          credentials.push(await ca.issue(profile, name.trim(), issue.serial.slice(3)));
+          task.signal.throwIfAborted();
+        }
+      }
+      setSigned({ issue, paper, credentials });
+    } catch {
+      if (!task.signal.aborted) setError("签发未完成，请重试。也可以切换签发类型。");
+    } finally {
+      inFlight.current = null;
+      if (!task.signal.aborted) setBusy(false);
+    }
   }
 
   return <main className="nc-desk" id="main-content">
@@ -53,7 +93,7 @@ export default function CertificateDesk() {
         <div>
           <p className="nc-postmark"><i aria-hidden="true" /> NAIWA POST</p>
           <h1>奶蛙证书签发处</h1>
-          <p className="nc-intro">写下名字，挑一枚奶蛙邮票，请奶家人见证这一刻。</p>
+          <p className="nc-intro">挑一枚奶蛙邮票，请家人见证，还能领走同名的传统与抗量子证书。</p>
         </div>
         <div aria-hidden="true" className="nc-mail">
           <span className="nc-mail-lines" />
@@ -71,30 +111,44 @@ export default function CertificateDesk() {
           <h2>填写签发单</h2>
           <div className="nc-field">
             <label htmlFor="nc-name">证书颁给谁</label>
-            <input id="nc-name" value={name} placeholder="填写名字或昵称" required maxLength={20} pattern={".*\\S.*"}
+            <input id="nc-name" disabled={busy} value={name} placeholder="填写名字或昵称" required maxLength={20} pattern={".*\\S.*"}
               onInvalid={event => event.currentTarget.setCustomValidity("请填写名字或昵称。")}
-              onChange={event => { event.currentTarget.setCustomValidity(""); setSigned(null); setName(event.target.value); }} />
+              onChange={event => { event.currentTarget.setCustomValidity(""); edit(); setName(event.target.value); }} />
           </div>
-          <fieldset className="nc-editions">
+          <fieldset className="nc-editions" disabled={busy}>
             <legend>选择称号邮票</legend>
             {editions.map(item => <label key={item.pose} className="nc-edition">
-              <input type="radio" name="edition" checked={edition === item} onChange={() => { setSigned(null); setEdition(item); }} />
+              <input type="radio" name="edition" checked={edition === item} onChange={() => { edit(); setEdition(item); }} />
               <span className="nc-mini-stamp" style={{ backgroundColor: item.color }}><img src={`/assets/naiwa/${item.pose}.webp`} alt="" width="760" height="1140" /></span>
               <span>{item.title}</span><i aria-hidden="true" />
             </label>)}
           </fieldset>
           <p className="nc-choice">见证人 <strong>{witness.name}</strong><a href="#nc-witness-title">更换</a></p>
+          <div className="nc-field nc-mode">
+            <label htmlFor="nc-mode">签发类型</label>
+            <select id="nc-mode" disabled={busy} value={mode} onChange={event => { edit(); setMode(event.target.value as IssueMode); }}>
+              <option value="both">传统＋抗量子双证书</option>
+              <option value="classic">传统证书 · ECDSA P-256</option>
+              <option value="pq">抗量子证书 · ML-DSA-65</option>
+              <option value="picture">仅奶蛙纪念图</option>
+            </select>
+            {mode !== "picture" && <p>本页创建本地测试 CA，用于签名联调。系统默认不信任这些根。离开或刷新页面后，根私钥即释放。</p>}
+          </div>
           {signed
             ? <DownloadCertificate key={signed.issue.serial} paper={signed.paper} issue={signed.issue} />
-            : <button type="submit" className="nc-action">请奶蛙盖章签发 <span aria-hidden="true">→</span></button>}
-          <p className="nc-note" role="status">{signed ? "已签发。修改名字、邮票或见证人可重新签发。" : "签发后可下载高清 PNG，在本机生成。"}</p>
+            : <button type="submit" className="nc-action" disabled={busy}>{busy ? "正在生成密钥并签发…" : "请奶蛙盖章签发"} <span aria-hidden="true">→</span></button>}
+          {!!signed?.credentials.length && <a className="nc-jump" href="#nc-credentials-title">查看并下载 X.509 证书 ↓</a>}
+          {error && <p className="nc-error" role="alert">{error}</p>}
+          <p className="nc-note" role="status">{busy ? "正在本机签发，请稍候。" : signed ? "已签发。修改名字、邮票或见证人可重新签发。" : "每种签发类型均附高清纪念图。"}</p>
         </form>
 
-        <fieldset className="nc-witnesses">
+        {!!signed?.credentials.length && <CredentialDownloads credentials={signed.credentials} serial={signed.issue.serial} />}
+
+        <fieldset className="nc-witnesses" disabled={busy}>
           <legend id="nc-witness-title" tabIndex={-1}>邀请一位奶家见证人</legend>
           <div className="nc-gallery">
             {witnesses.map(member => <label key={member.id} className="nc-witness">
-              <input type="radio" name="witness" checked={witness.id === member.id} onChange={() => { setSigned(null); setWitness(member); }} />
+              <input type="radio" name="witness" checked={witness.id === member.id} onChange={() => { edit(); setWitness(member); }} />
               <span className="nc-photo"><img src={member.image} width={member.width} height={member.height} alt="" /><b aria-hidden="true">✓</b></span>
               <span>{member.name}</span>
             </label>)}

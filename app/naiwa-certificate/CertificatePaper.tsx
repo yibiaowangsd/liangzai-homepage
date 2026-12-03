@@ -45,7 +45,7 @@ export default function CertificatePaper({ paperRef, name, edition, witness, iss
         <image href={`/assets/naiwa/${pose}.webp`} x="3" y="2" width="38" height="52" />
       </g>)}
     </g>
-    <text x="1020" y="87" textAnchor="end" fontFamily={mono} fontSize="17" letterSpacing="1.5">{issue?.serial || "NW • SPECIMEN"}</text>
+    <text x="1020" y="87" textAnchor="end" fontFamily={mono} fontSize={issue ? 15 : 17} letterSpacing="1">{issue?.serial || "NW • SPECIMEN"}</text>
     <path d="M57 112h966" stroke={blue} strokeWidth="1.3" />
 
     {/* A perforated character stamp. Its colour, portrait and inscription travel together. */}

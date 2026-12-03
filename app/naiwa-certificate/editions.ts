@@ -7,10 +7,16 @@ export const editions = [
 export type Edition = (typeof editions)[number];
 export type Issue = { serial: string; date: string };
 
+export function randomSerial(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  // A positive, fixed-width DER serial prints identically on the two chains and the postcard.
+  bytes[0] = (bytes[0] & 0x3f) | 0x40;
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
 export function issueCertificate(): Issue {
   const now = new Date();
   const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map(part => String(part).padStart(2, "0")).join(".");
-  const serial = Array.from(crypto.getRandomValues(new Uint8Array(5)), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
-  return { date, serial: `NW-${serial}` };
+  return { date, serial: `NW-${randomSerial()}` };
 }
