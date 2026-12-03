@@ -42,7 +42,11 @@ export function readCsr(text: string) {
   if (!(profile === "classic" ? classic : pq) || req.signatureAlgorithm.algorithmId !== signatureOid[profile] ||
       req.signatureAlgorithm.algorithmParams || bits.unusedBits || req.signatureValue.valueBlock.unusedBits)
     throw new Error("请选择 ECDSA P-256 / SHA-256 或 ML-DSA-65 签名申请。");
-  return { req, name, profile, der };
+  // PKIjs leaves attributes undefined for both an omitted tag and an encoded empty SET.
+  const info = decoded.result instanceof asn1.Sequence ? decoded.result.valueBlock.value[0] : undefined;
+  const hasAttributesTag = info instanceof asn1.Sequence &&
+    info.valueBlock.value.some(item => item.idBlock.tagClass === 3 && item.idBlock.tagNumber === 0);
+  return { req, name, profile, der, hasAttributesTag };
 }
 
 export function validName(name: string) {

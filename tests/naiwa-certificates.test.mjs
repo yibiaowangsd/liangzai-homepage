@@ -5,7 +5,8 @@ import test from "node:test";
 import { readCertificate, verifyHolderSignature } from "../app/naiwa-certificate/read-certificate.ts";
 import { prepareRequest } from "../app/naiwa-certificate/enrollment.ts";
 import { NaiwaAuthority } from "../worker/naiwa-authority.ts";
-import { pem } from "../app/naiwa-certificate/csr.ts";
+import { pem, readCsr } from "../app/naiwa-certificate/csr.ts";
+import { csrFields } from "../app/naiwa-certificate/csr-fields.ts";
 
 // Relay the site's actual browser-worker messages to a Node thread in CI.
 class LabWorker extends EventTarget {
@@ -68,6 +69,14 @@ test("a durable Naiwa CA accepts signed CSRs, issues both profiles, and supports
       assert.equal(f.version,3); assert.equal(f.ca,false);
       assert.equal(f.digitalSignature,true); assert.equal(f.aki,rf.ski); assert.equal(f.tbsOid,f.signatureOid);
       assert.equal(f.signatureHex.length,f.signatureBytes*2); assert.equal(f.publicBytes,c.profile === "classic"?65:1952);
+      const request = prepared.find(p => p.profile === c.profile);
+      const { info, subject, key, attributes, sig } = csrFields(readCsr(request.csr));
+      assert.equal(subject.value, f.subject);
+      assert.equal(key.hex, f.publicHex);
+      assert.equal(attributes.value, "0 项");
+      assert.equal(Number.parseInt(info.value), info.hex.length / 2);
+      assert.equal(Number.parseInt(sig.value), sig.hex.length / 2);
+      assert.notEqual(sig.hex, f.signatureHex);
       assert.equal(f.publicHex.length,f.publicBytes*2); assert.equal(root.ca,true); assert.equal(leaf.ca,false);
       assert.equal(await (await get(fresh,"/roots/"+c.profile)).text(),c.rootPem);
       assert.equal(await verifyHolderSignature(c.certificatePem,c.rootPem),true);

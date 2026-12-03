@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FileLink } from "./CredentialDownloads";
 import CredentialDownloads from "./CredentialDownloads";
+import CsrReader, { CsrFormat, type PublicRequestView } from "./CsrReader";
 import FieldReader, { SignatureCheck } from "./CertificateTour";
 import { profiles, type Credential, type Prepared, type Profile, type Receipt } from "./pki-types";
 import { route, stages, type Stage } from "./stages";
@@ -55,7 +56,7 @@ function Registration({ initial }: { initial: Draft }) {
 }
 
 function Preparation({ draft }: { draft: Draft }) {
-  const [items, setItems] = useState<Prepared[]>([]);
+  const [items, setItems] = useState<(Prepared & PublicRequestView)[]>([]);
   const [inputs, setInputs] = useState({ classic: "", pq: "" });
   const [downloaded, setDownloaded] = useState<Profile[]>([]);
   const [busy, setBusy] = useState(false);
@@ -64,17 +65,16 @@ function Preparation({ draft }: { draft: Draft }) {
     e.preventDefault(); if (busy) return;
     setBusy(true); setError("");
     try {
-      const prepared: Prepared[] = [];
+      const prepared: (Prepared & PublicRequestView)[] = [];
       const { prepareRequest } = await import("./enrollment");
       const { readCsr } = await import("./csr");
+      const { csrFields } = await import("./csr-fields");
       for (const profile of selected(draft.mode)) {
-        if (draft.source === "generate") prepared.push(await prepareRequest(profile, draft.name));
-        else {
-          const csr = inputs[profile].trim();
-          const data = readCsr(csr);
-          if (data.profile !== profile) throw new Error("申请书的算法与所选证书类型不一致。");
-          prepared.push({ profile, name: data.name, csr });
-        }
+        const local = draft.source === "generate" ? await prepareRequest(profile, draft.name) : undefined;
+        const csr = local?.csr ?? inputs[profile].trim();
+        const parsed = readCsr(csr);
+        if (parsed.profile !== profile) throw new Error("申请书的算法与所选证书类型不一致。");
+        prepared.push({ profile, csr, name: parsed.name, privateKeyPem: local?.privateKeyPem, fields: csrFields(parsed) });
       }
       if (prepared.some(r => r.name !== prepared[0].name)) throw new Error("双证申请的昵称须一致。");
       setItems(prepared);
@@ -87,8 +87,9 @@ function Preparation({ draft }: { draft: Draft }) {
       go("submit");
     } catch (e) { setError(message(e)); }
   }
-  if (!draft.name && draft.source === "generate") return <a href={route("apply")}>先去登记昵称和证书类型 →</a>;
+  if (!draft.name && draft.source === "generate") return <div className="nc-service-form"><CsrFormat /><a href={route("apply")}>去登记昵称和证书类型 →</a></div>;
   return <div className="nc-service-form">
+    {items.length === 0 && <CsrFormat />}
     {items.length === 0 ? <form className="nc-service-form" onSubmit={prepare}>
       {draft.source === "import" ? <>{selected(draft.mode).map(p => <label key={p}>{profiles[p].algorithm} · CSR
         <textarea required spellCheck={false} rows={6} maxLength={18000} placeholder="-----BEGIN CERTIFICATE REQUEST-----" value={inputs[p]} onChange={e => setInputs({ ...inputs, [p]: e.target.value })} /></label>)}
@@ -99,7 +100,8 @@ function Preparation({ draft }: { draft: Draft }) {
         <div className="nc-pem-actions"><FileLink name={'naiwa-'+item.profile+'.csr.pem'} contents={item.csr}>下载 CSR</FileLink>
           {item.privateKeyPem && <FileLink name={'naiwa-'+item.profile+'-holder-key.pem'} contents={item.privateKeyPem}
             onDownload={() => setDownloaded(current => [...new Set([...current, item.profile])])}>保存私钥</FileLink>}</div></article>)}
-        <button className="nc-primary" disabled={items.some(r => r.privateKeyPem && !downloaded.includes(r.profile))} onClick={proceed}>下一站 · 核对申请 →</button></>}
+        <button className="nc-primary" disabled={items.some(r => r.privateKeyPem && !downloaded.includes(r.profile))} onClick={proceed}>下一站 · 核对申请 →</button>
+        <CsrReader requests={items.map(({ profile, csr, fields }) => ({ profile, csr, fields }))} /></>}
     {error && <p role="alert">{error}</p>}
   </div>;
 }
