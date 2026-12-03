@@ -177,6 +177,7 @@
 :root[data-theme="midnight"] .v4-proof ul { background-color: #233652; color: #fff2ce; }
 
 @media (width < 900px) {
+  html:has(.v4-stage) { scroll-behavior: auto; }
   .v4-hero {
     grid-template-columns: minmax(0, 1fr); align-items: start; justify-items: start;
     min-height: auto; gap: 20px; padding-block: clamp(24px, 5vw, 44px) 16px;

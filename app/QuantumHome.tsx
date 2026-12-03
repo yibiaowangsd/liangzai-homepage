@@ -40,12 +40,12 @@ export default async function QuantumHome() {
             <p className="v4-sub" data-hero-in>我是 Yibiao。每天 08:10，这里更新一份抗量子密码与安全简报；中午，你能在浏览器里跑真算法；傍晚，认识住在这里的 {familyMembers.length} 位家人。</p>
             <div className="v4-cta" data-hero-in>
               <Link className="milk-button" data-tone="butter" data-magnetic href="/news">读今天的简报</Link>
-              <a className="milk-link v4-day-link" href="#morning">先看看这一天</a>
+              <Link prefetch={false} className="milk-link v4-day-link" href="#morning">先看看这一天</Link>
               <Link className="milk-link v4-certificate-link" href="/naiwa-certificate">{messages.chrome.destinations["/naiwa-certificate"].name}</Link>
             </div>
           </div>
           <div className="v4-hero-naiwa" data-hero-naiwa><NaiwaAsks copy={home.naiwa} /></div>
-          <a className="v4-cue" href="#day-plan" data-hero-in><span className="v4-cue-desktop">往下滑，时钟会走</span><span className="v4-cue-mobile">{home.day.label}</span><i aria-hidden="true" /></a>
+          <Link prefetch={false} className="v4-cue" href="#day-plan" data-hero-in><span className="v4-cue-desktop">往下滑，时钟会走</span><span className="v4-cue-mobile">{home.day.label}</span><i aria-hidden="true" /></Link>
         </section>
 
         {/* SECTION: proof strip (count-up) */}
@@ -67,10 +67,10 @@ export default async function QuantumHome() {
               <span className="v4-clock" data-clock>{dayTimes.morning}</span>
             </div>
             <nav aria-labelledby="v4-day-title"><ol className="v4-agenda">
-              {dayStops.map(stop => <li key={stop}><a href={`#${stop}`} data-clock-stop={stop}>
+              {dayStops.map(stop => <li key={stop}><Link prefetch={false} href={`#${stop}`} data-clock-stop={stop}>
                 <time dateTime={dayTimes[stop]}>{dayTimes[stop]}</time>
                 <span>{stop === "family" ? home.rollcall.title : home.day[stop][1]}</span>
-              </a></li>)}
+              </Link></li>)}
             </ol></nav>
           </aside>
           <div className="v4-scenes">
@@ -85,7 +85,7 @@ export default async function QuantumHome() {
               <p className="v4-dispatch-label">{home.morning.title}</p>
               <Suspense fallback={<div className="mk-dispatch-empty" role="status"><p>{home.morning.loading}</p></div>}><HomeDispatch /></Suspense>
               <p className="v4-more"><Link className="milk-link" href="/news">读完整简报</Link><Link className="milk-link" href="/news/subscribe">订阅日报</Link></p>
-              <a className="v4-next" href="#noon">12:30 实验室开门</a>
+              <Link prefetch={false} className="v4-next" href="#noon">12:30 实验室开门</Link>
             </div></article>
             <article className="v4-scene" id="noon" data-scene="1" data-time={dayTimes.noon}><div className="v4-scene-body">
               <p className="v4-scene-tag">12:30 · 实验室</p>
@@ -106,7 +106,7 @@ export default async function QuantumHome() {
                 <Link className="milk-link" href="/pqc-arsenal">读算法原理</Link>
                 <Link className="milk-link" href="/research">深度研究札记</Link>
               </div>
-              <a className="v4-next" href="#family">18:00 家人到齐</a>
+              <Link prefetch={false} className="v4-next" href="#family">18:00 家人到齐</Link>
             </div></article>
             <article className="v4-scene" id="family" data-scene="2" data-time={dayTimes.family}><div className="v4-scene-body">
               <p className="v4-scene-tag">18:00 · 家人到齐</p>
@@ -128,7 +128,7 @@ export default async function QuantumHome() {
                 <b aria-hidden="true">→</b>
               </Link>
               <p className="v4-more"><Link className="milk-link" href="/models">旋转查看角色模型</Link></p>
-              <a className="v4-next" href="#night">21:30 睡前故事</a>
+              <Link prefetch={false} className="v4-next" href="#night">21:30 睡前故事</Link>
             </div></article>
             <article className="v4-scene" id="night" data-scene="3" data-time={dayTimes.night}><div className="v4-scene-body">
               <p className="v4-scene-tag">21:30 · 睡前故事</p>
@@ -140,7 +140,7 @@ export default async function QuantumHome() {
               </figure>
               <div className="v4-cta">
                 <Link className="milk-button" data-tone="butter" data-magnetic href="/storybook">翻开星际漫游</Link>
-                <a className="milk-link" href="#milk-family">先去点名</a>
+                <Link prefetch={false} className="milk-link" href="#milk-family">先去点名</Link>
               </div>
             </div></article>
           </div>
