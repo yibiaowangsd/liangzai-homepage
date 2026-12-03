@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { homeWorlds, resolveHomeWorld } from '../app/home-worlds/worlds.ts';
 
 test('home layout names have unique, canonical URLs and reject unknown or duplicate query values', () => {
-  assert.deepEqual(homeWorlds.map(({href}) => href), ['/', '/?world=town', '/?world=paper', '/?world=radio']);
+  assert.deepEqual(homeWorlds.map(({href}) => href), ['/', '/?world=town', '/?world=paper', '/?world=radio', '/?world=origami']);
   for (const {id} of homeWorlds) assert.equal(resolveHomeWorld(id), id);
   for (const value of [undefined, '', 'TOWN', 'theater', ['town', 'radio'], Object.create(null)]) {
     assert.equal(resolveHomeWorld(value), 'original');
@@ -36,7 +36,8 @@ test('each home style is server rendered on its public entry point', async () =>
       assert.match(html, new RegExp('data-active-world="' + id + '"'), href);
       assert.equal([...html.matchAll(/<main\b[^>]*\bid="main-content"/g)].length, 1, href);
       assert.equal(html.includes('class="home-world-alt"'), id !== 'original', href);
-      if (id !== 'radio') assert.match(html, /href="\/naiwa-certificate"/, href);
+      if (id !== 'radio' && id !== 'origami') assert.match(html, /href="\/naiwa-certificate"/, href);
+      if (id === 'origami') assert.match(html, /href="\/news"/);
       if (id === 'paper') {
         assert.ok(html.includes(item.title), 'real edition appears in the editorial masthead layout');
         assert.ok(html.includes('/news/' + item.slug), 'paper includes a link to the actual story');
