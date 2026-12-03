@@ -21,6 +21,7 @@
 .v4-hero-naiwa .mk-naiwa-figure { width: min(84%, clamp(260px, 50svh, 520px)); animation: none; }
 .v4-hero-naiwa .mk-naiwa-hint { color: color-mix(in srgb, var(--milk-white) 72%, transparent); }
 .v4-cue { position: absolute; z-index: 3; left: 50%; bottom: 18px; display: grid; justify-items: center; gap: 8px; translate: -50% 0; font-size: 13px; color: color-mix(in srgb, var(--milk-white) 78%, transparent); }
+.v4-cue-mobile { display: none; }
 .v4-cue i { width: 1px; height: 44px; background: linear-gradient(var(--milk-butter), transparent); transform-origin: top; animation: v4-cue 1.8s var(--milk-ease) infinite; }
 @keyframes v4-cue { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .v4-line > span, .v4-cue i { animation: none; } }
@@ -118,11 +119,6 @@
 @media (min-width: 900px) and (max-height: 440px) {
   .v4-day-clock { position: static; }
 }
-@media (width < 900px) {
-  .v4-stage { grid-template-columns: minmax(0, 1fr); }
-  .v4-day-clock { display: none; }
-  .v4-scene { min-height: auto; }
-}
 
 /* Night: the book cover with Naiwa listening in the corner. */
 .v4-book { position: relative; width: min(100%, 640px); margin: 0 0 12px; }
@@ -179,3 +175,82 @@
 
 :root[data-theme="midnight"] .v4-hero { background-color: #15264b; }
 :root[data-theme="midnight"] .v4-proof ul { background-color: #233652; color: #fff2ce; }
+
+@media (width < 900px) {
+  .v4-hero {
+    grid-template-columns: minmax(0, 1fr); align-items: start; justify-items: start;
+    min-height: auto; gap: 20px; padding-block: clamp(24px, 5vw, 44px) 16px;
+    padding-inline: max(var(--milk-gutter), calc((100% - 42rem) / 2));
+  }
+  .v4-hero-copy { width: 100%; min-width: 0; }
+  .v4-title { font-size: clamp(29px, 9.2vw, 60px); line-height: 1.12; }
+  .v4-line { white-space: normal; overflow: visible; padding: 0; }
+  .v4-line + .v4-line { margin-top: .08em; }
+  .v4-line time { color: var(--milk-butter); white-space: nowrap; }
+  .v4-sub { margin-top: 16px; line-height: 1.7; }
+  .v4-hero .v4-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 27rem; margin-top: 18px; }
+  .v4-hero .v4-cta a { min-height: 46px; justify-content: center; text-align: center; padding: 8px; overflow-wrap: anywhere; }
+  .v4-hero .v4-day-link { display: none; }
+  .v4-hero .v4-certificate-link { border-radius: 999px; }
+  .v4-hero-naiwa { width: min(100%, 25rem); padding: 0; }
+  .v4-hero .mk-naiwa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 16px; align-items: center;
+    width: 100%; padding: 0;
+  }
+  .v4-hero .mk-naiwa::after { left: 19%; bottom: 0; width: 27%; }
+  .v4-hero .mk-naiwa-figure { grid-area: 1 / 1; width: min(100%, 112px); }
+  .v4-hero .mk-naiwa-figure img { display: block; }
+  .v4-hero .mk-bubble { grid-area: 1 / 2; position: relative; inset: auto; justify-self: stretch; max-width: none; padding: 10px 14px 4px; }
+  .v4-hero .mk-bubble::after { left: -9px; top: 58%; width: 16px; height: 12px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .v4-hero .mk-bubble a { min-height: 44px; }
+  .v4-hero .mk-naiwa-hint { display: none; }
+  .v4-cue { position: static; translate: none; justify-self: center; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -10px; color: var(--milk-white); font-size: 14px; }
+  .v4-cue-desktop { display: none; }
+  .v4-cue-mobile { display: inline; }
+  .v4-cue i { width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; background: none; transform: rotate(45deg); animation: none; }
+
+  .v4-proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v4-proof li { gap: 4px; align-content: start; padding: 14px var(--milk-gutter); }
+  .v4-proof li:nth-child(even) { border-inline-start: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+  .v4-proof li:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+  .v4-proof strong { font-size: clamp(32px, 9vw, 48px); }
+  .v4-proof li span { font-size: 14px; line-height: 1.45; }
+
+  .v4-stage { grid-template-columns: minmax(0, 1fr); padding-inline: max(var(--milk-gutter), calc((100% - 42rem) / 2)); }
+  .v4-day-clock {
+    position: static; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    gap: 12px; margin: 22px 0 4px; padding: 12px 0; background: none;
+  }
+  .v4-day-clock h2 { grid-area: 1 / 2; justify-self: end; font-size: 15px; }
+  .v4-clock-display { grid-area: 1 / 1; display: flex; align-items: center; gap: 12px; padding: 0 3px; }
+  .v4-clock-face { width: 52px; font-size: 8px; border-width: 1px; }
+  .v4-clock-face::before { inset: 2px; }
+  .v4-hour-hand { width: 3px; }
+  .v4-minute-hand { width: 2px; }
+  .v4-clock-face::after { width: 4px; border-width: 1px; }
+  .v4-clock { font-size: 27px; }
+  .v4-day-clock nav { grid-column: 1 / -1; }
+  .v4-agenda { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; border: 0; }
+  .v4-agenda li + li { border: 0; }
+  .v4-agenda a { min-height: 48px; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #55617f; }
+  .v4-agenda a[aria-current="location"] { border-color: var(--milk-butter); }
+  .v4-agenda a[aria-current="location"]::before { display: none; }
+
+  .v4-scene { min-height: auto; padding-block: 24px; }
+  .v4-scene + .v4-scene { border-top: 1px solid #ffffff32; }
+  .v4-scene-body { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .v4-scene-title { font-size: clamp(28px, 7.5vw, 46px); line-height: 1.16; }
+  .v4-scene-lead { text-wrap: pretty; line-height: 1.75; }
+  .v4-scene .v4-cta { gap: 6px 16px; margin-top: 0; }
+  .v4-next { min-height: 44px; margin-top: 0; }
+  .v4-topics { gap: 8px; }
+  .v4-topics a { height: 100%; padding: 10px 12px; border-radius: 10px; }
+  .v4-pair { align-items: start; gap: 14px; }
+  .v4-pair img { height: clamp(132px, 38vw, 245px); }
+  .v4-pair a { gap: 8px; }
+  .v4-book { width: min(96%, 640px); justify-self: center; }
+  .v4-sizes :is(th, td) { padding: 10px 4px; font-size: 14px; }
+  .v4-sizes tbody th { font-size: 14px; overflow-wrap: anywhere; }
+  .v4-sizes tbody td:nth-child(n+3) { white-space: nowrap; }
+  .v4-certificate-ticket > :nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+}

@@ -35,17 +35,17 @@ export default async function QuantumHome() {
           <div className="v4-hero-copy">
             <h1 id="home-title" className="milk-display v4-title">
               <span className="v4-line"><span>抗量子密码，</span></span>
-              <span className="v4-line"><span>从早上 8:10 开始</span></span>
+              <span className="v4-line"><span>从早上 <time dateTime="08:10">8:10</time> 开始</span></span>
             </h1>
             <p className="v4-sub" data-hero-in>我是 Yibiao。每天 08:10，这里更新一份抗量子密码与安全简报；中午，你能在浏览器里跑真算法；傍晚，认识住在这里的 {familyMembers.length} 位家人。</p>
             <div className="v4-cta" data-hero-in>
               <Link className="milk-button" data-tone="butter" data-magnetic href="/news">读今天的简报</Link>
-              <a className="milk-link" href="#morning">先看看这一天</a>
+              <a className="milk-link v4-day-link" href="#morning">先看看这一天</a>
               <Link className="milk-link v4-certificate-link" href="/naiwa-certificate">{messages.chrome.destinations["/naiwa-certificate"].name}</Link>
             </div>
           </div>
           <div className="v4-hero-naiwa" data-hero-naiwa><NaiwaAsks copy={home.naiwa} /></div>
-          <a className="v4-cue" href="#morning" data-hero-in><span>往下滑，时钟会走</span><i aria-hidden="true" /></a>
+          <a className="v4-cue" href="#day-plan" data-hero-in><span className="v4-cue-desktop">往下滑，时钟会走</span><span className="v4-cue-mobile">{home.day.label}</span><i aria-hidden="true" /></a>
         </section>
 
         {/* SECTION: proof strip (count-up) */}
@@ -55,7 +55,7 @@ export default async function QuantumHome() {
 
         {/* SECTION: stage (pinned day, four scenes) */}
         <section className="v4-stage" data-stage aria-label="一天四幕">
-          <aside className="v4-day-clock" aria-labelledby="v4-day-title">
+          <aside id="day-plan" className="v4-day-clock" aria-labelledby="v4-day-title">
             <h2 id="v4-day-title">{home.day.label}</h2>
             <div className="v4-clock-display" aria-hidden="true">
               <div className="v4-clock-face">

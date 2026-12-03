@@ -15,8 +15,8 @@ export default function DayChoreo() {
     if (!root) return;
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 900px)", () => {
-      const stage = root.querySelector<HTMLElement>("[data-stage]");
+    const stage = root.querySelector<HTMLElement>("[data-stage]");
+    const clockContext = gsap.context(() => {
       const dial = root.querySelector<HTMLElement>(".v4-clock-display");
       const clock = root.querySelector<HTMLElement>("[data-clock]");
       const scenes = Array.from(root.querySelectorAll<HTMLElement>(".v4-scene[data-time]"));
@@ -50,6 +50,9 @@ export default function DayChoreo() {
         ScrollTrigger.create({ trigger: stage, start: "top bottom", end: "bottom top", onUpdate: syncClock, onRefresh: syncClock });
         syncClock();
       }
+    }, root);
+
+    mm.add("(min-width: 900px)", () => {
       if (!enabled) return;
       let removePointer: (() => void) | undefined;
       // SECTION: hero entrance
@@ -73,7 +76,8 @@ export default function DayChoreo() {
       }
 
       // SECTION: proof strip count-up
-      root.querySelectorAll<HTMLElement>("[data-count]").forEach((el, i) => {
+      const counters = root.querySelectorAll<HTMLElement>("[data-count]");
+      counters.forEach((el, i) => {
         const to = Number(el.dataset.count);
         const state = { v: 0 };
         el.textContent = "0";
@@ -88,12 +92,15 @@ export default function DayChoreo() {
         y: 16, duration: .7, ease: "power3.out", stagger: .04,
         scrollTrigger: { trigger: stage, start: "top 65%", once: true },
       });
-      return () => { removePointer?.(); };
+      return () => {
+        removePointer?.();
+        counters.forEach(el => { el.textContent = el.dataset.count!; });
+      };
     });
 
     let mounted = true;
     document.fonts?.ready.then(() => { if (mounted) ScrollTrigger.refresh(); });
-    return () => { mounted = false; mm.revert(); };
+    return () => { mounted = false; clockContext.revert(); mm.revert(); };
   }, [enabled]);
   return null;
 }
