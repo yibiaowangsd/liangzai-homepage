@@ -20,7 +20,7 @@ function NavigationLink({
     <Link href={href} {...props} />
   );
 }
-function SiteSettings({ home }: { home: boolean }) {
+function SiteSettings() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -70,7 +70,7 @@ function SiteSettings({ home }: { home: boolean }) {
     </button>
     {open && <section className="site-settings-panel" id="site-settings-panel" aria-label={settings.title}>
       <h2>{settings.title}</h2>
-      {!home && <div className="settings-row"><span>{settings.theme}</span><ThemePicker /></div>}
+      <div className="settings-row"><span>{settings.theme}</span><ThemePicker /></div>
       <div className="settings-row"><span>{settings.motion}</span><button className="settings-motion" type="button" onClick={toggle} aria-pressed={paused}>{paused ? settings.resume : settings.pause}</button></div>
       <p>{settings.note}</p>
     </section>}
@@ -125,7 +125,7 @@ export function SiteHeader({ initialPixel = false }: { initialPixel?: boolean })
             <span aria-hidden="true" className="home-pixel-mark" /><span>{chrome.settings.pixel}</span>
           </button>}
           <LanguagePicker />
-          <SiteSettings key={path} home={path === "/"} />
+          <SiteSettings key={path} />
         </div>
       </header>
     </>

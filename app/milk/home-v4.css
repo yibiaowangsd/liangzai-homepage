@@ -145,3 +145,6 @@
 .v4-certificate-ticket small { margin-top: 3px; font: 400 13px/1.5 var(--font-sans); }
 .v4-certificate-ticket b { margin-left: auto; font-size: 22px; }
 .v4-certificate-ticket:hover, .v4-certificate-ticket:focus-visible { background: var(--milk-butter); }
+
+:root[data-theme="midnight"] .v4-hero { background-color: #15264b; }
+:root[data-theme="midnight"] .v4-proof ul { background-color: #233652; color: #fff2ce; }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { familyMembers } from "../milk/family-members";
+import CertificateTour, { ModeOptions } from "./CertificateTour";
 import CredentialDownloads from "./CredentialDownloads";
 import type { LocalIssuers } from "./local-pki";
 import type { Credential, IssueMode, Profile } from "./pki-types";
@@ -43,6 +44,8 @@ export default function CertificateDesk() {
   const [witness, setWitness] = useState(witnesses[0]);
   const [mode, setMode] = useState<IssueMode>("both");
   const [signed, setSigned] = useState<{ issue: Issue; paper: SVGSVGElement; credentials: Credential[] } | null>(null);
+  const [step, setStep] = useState(0);
+  const [guideProfile, setGuideProfile] = useState<Profile>("classic");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const paperRef = useRef<SVGSVGElement>(null);
@@ -57,8 +60,22 @@ export default function CertificateDesk() {
 
   function edit() { setSigned(null); setError(""); }
 
+  function changeName(value: string) { edit(); setName(value); }
+  function changeMode(value: IssueMode) { edit(); setMode(value); }
+  function openFields(profile: Profile) {
+    setStep(1);
+    setGuideProfile(profile);
+    const guide = document.querySelector<HTMLDetailsElement>("#nc-tour");
+    if (guide) {
+      guide.open = true;
+      guide.querySelector("summary")?.focus();
+      guide.scrollIntoView({ block: "start" });
+    }
+  }
+
   async function sign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const guided = (event.nativeEvent as SubmitEvent).submitter?.id === "nc-tour-sign";
     const paper = paperRef.current;
     if (!name.trim() || !paper || signed || inFlight.current) return;
     const task = new AbortController();
@@ -79,6 +96,7 @@ export default function CertificateDesk() {
         }
       }
       setSigned({ issue, paper, credentials });
+      if (guided) setStep(3);
     } catch {
       if (!task.signal.aborted) setError("签发未完成，请重试。也可以切换签发类型。");
     } finally {
@@ -101,19 +119,21 @@ export default function CertificateDesk() {
         </div>
       </header>
 
+      <CertificateTour step={step} onStep={setStep} profile={guideProfile} onProfile={setGuideProfile} name={name} onName={changeName}
+        mode={mode} onMode={changeMode} credentials={signed?.credentials} busy={busy} error={error} />
+
       <div className="nc-workspace">
         <section className="nc-board" aria-labelledby="nc-preview-title">
           <div className="nc-board-top"><h2 id="nc-preview-title">证书预览</h2><span data-signed={!!signed}><i />{signed ? "已盖章" : "待签发"}</span></div>
           <div className="nc-sheet"><CertificatePaper paperRef={paperRef} name={name.trim()} edition={edition} witness={witness} issue={signed?.issue || null} /></div>
         </section>
 
-        <form className="nc-form" onSubmit={sign}>
+        <form id="nc-issue-form" className="nc-form" onSubmit={sign}>
           <h2>填写签发单</h2>
           <div className="nc-field">
             <label htmlFor="nc-name">证书颁给谁</label>
             <input id="nc-name" disabled={busy} value={name} placeholder="填写名字或昵称" required maxLength={20} pattern={".*\\S.*"}
-              onInvalid={event => event.currentTarget.setCustomValidity("请填写名字或昵称。")}
-              onChange={event => { event.currentTarget.setCustomValidity(""); edit(); setName(event.target.value); }} />
+              title="请填写名字或昵称" onChange={event => changeName(event.target.value)} />
           </div>
           <fieldset className="nc-editions" disabled={busy}>
             <legend>选择称号邮票</legend>
@@ -126,11 +146,8 @@ export default function CertificateDesk() {
           <p className="nc-choice">见证人 <strong>{witness.name}</strong><a href="#nc-witness-title">更换</a></p>
           <div className="nc-field nc-mode">
             <label htmlFor="nc-mode">签发类型</label>
-            <select id="nc-mode" disabled={busy} value={mode} onChange={event => { edit(); setMode(event.target.value as IssueMode); }}>
-              <option value="both">传统＋抗量子双证书</option>
-              <option value="classic">传统证书 · ECDSA P-256</option>
-              <option value="pq">抗量子证书 · ML-DSA-65</option>
-              <option value="picture">仅奶蛙纪念图</option>
+            <select id="nc-mode" disabled={busy} value={mode} onChange={event => changeMode(event.target.value as IssueMode)}>
+              <ModeOptions />
             </select>
             {mode !== "picture" && <p>本页创建本地测试 CA，用于签名联调。系统默认不信任这些根。离开或刷新页面后，根私钥即释放。</p>}
           </div>
@@ -142,7 +159,7 @@ export default function CertificateDesk() {
           <p className="nc-note" role="status">{busy ? "正在本机签发，请稍候。" : signed ? "已签发。修改名字、邮票或见证人可重新签发。" : "每种签发类型均附高清纪念图。"}</p>
         </form>
 
-        {!!signed?.credentials.length && <CredentialDownloads credentials={signed.credentials} serial={signed.issue.serial} />}
+        {!!signed?.credentials.length && <CredentialDownloads onInspect={openFields} credentials={signed.credentials} serial={signed.issue.serial} />}
 
         <fieldset className="nc-witnesses" disabled={busy}>
           <legend id="nc-witness-title" tabIndex={-1}>邀请一位奶家见证人</legend>

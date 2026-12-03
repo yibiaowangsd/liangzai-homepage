@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createPrivateKey, createPublicKey, X509Certificate } from "node:crypto";
 import { Worker as NodeWorker } from "node:worker_threads";
 import test from "node:test";
+import { verifyHolderSignature } from "../app/naiwa-certificate/read-certificate.ts";
 import { LocalIssuers } from "../app/naiwa-certificate/local-pki.ts";
 import { randomSerial } from "../app/naiwa-certificate/editions.ts";
 
@@ -37,6 +38,20 @@ test("Naiwa issues separate CA chains with a shared holder serial and session-sc
     for (const result of [classic, pq]) {
       const leaf = new X509Certificate(result.certificatePem);
       const root = new X509Certificate(result.rootPem);
+      const facts = result.facts;
+      assert.equal(facts.subject, "奶蛙");
+      assert.equal(facts.issuer, result.issuer);
+      assert.equal(facts.serial, serial);
+      assert.equal(facts.version, 3);
+      assert.equal(facts.digitalSignature, true);
+      assert.equal(facts.publicBytes, result.profile === "classic" ? 65 : 1952);
+      assert.equal(Date.parse(facts.until), Date.parse(leaf.validTo));
+      assert.ok(facts.signatureBytes > 0 && facts.tbsBytes > 0);
+      assert.equal(await verifyHolderSignature(result.certificatePem, result.rootPem), true);
+      const altered = Buffer.from(leaf.raw);
+      altered[altered.length - 1] ^= 1;
+      const invalidPem = `-----BEGIN CERTIFICATE-----\n${altered.toString("base64")}\n-----END CERTIFICATE-----`;
+      assert.equal(await verifyHolderSignature(invalidPem, result.rootPem), false);
       assert.equal(root.ca, true);
       assert.equal(leaf.ca, false);
       assert.equal(leaf.subject, "CN=奶蛙");

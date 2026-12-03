@@ -108,3 +108,68 @@
 .nc-chains summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .nc-chains details p { margin: 8px 0; }
 .nc-chains pre { padding: 8px; background: #eeeadd; font: 12px/1.65 var(--milk-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+
+/* The guide reads like a fold-out page in the existing postal desk. */
+.nc-tour { margin: 0 0 clamp(20px, 2.3vw, 34px); border: 1px solid var(--nc-line); border-radius: 12px; background: var(--nc-paper); overflow: clip; scroll-margin-top: calc(var(--site-header-height, 72px) + 12px); }
+.nc-tour summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px clamp(14px, 2vw, 28px); cursor: pointer; list-style: none; }
+.nc-tour summary::-webkit-details-marker { display: none; }
+.nc-tour summary h2 { margin: 0; color: var(--nc-ink); font: 900 clamp(21px, 2vw, 30px)/1.35 var(--milk-display); }
+.nc-tour summary > span { width: 10px; height: 10px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; }
+.nc-tour[open] summary > span { rotate: 225deg; }
+.nc-tour summary:focus-visible { outline-offset: -4px; }
+.nc-tour-stops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--nc-line); }
+.nc-tour-stops button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 41px; padding: 6px 4px; border: 0; background: transparent; color: var(--nc-mute); cursor: pointer; font-size: 15px; font-weight: 650; }
+.nc-tour-stops button + button { border-left: 1px dashed var(--nc-line); }
+.nc-tour-stops img { width: 32px; height: 32px; object-fit: contain; }
+.nc-tour-stops button[aria-current] { color: var(--nc-on-button, #fff9e7); background: var(--nc-button, #24594f); }
+.nc-tour button:focus-visible { outline-offset: -3px; }
+.nc-tour-spread { display: grid; grid-template-columns: clamp(185px, 23%, 310px) minmax(0, 1fr); }
+.nc-tour-cast { --scene: #d9e7d6; align-self: stretch; display: grid; align-content: center; justify-items: center; margin: 0; padding: 12px; border-right: 1px dashed #9aa79b; background: radial-gradient(#fff6d4 0 40%, transparent 41%) center/210px 210px no-repeat, repeating-linear-gradient(-45deg, transparent 0 8px, #23373509 8px 9px), var(--scene); color: #213e49; }
+.nc-tour-cast[data-pose="book"] { --scene: #d8d6e9; }
+.nc-tour-cast[data-pose="mail"] { --scene: #f2d7b7; }
+.nc-tour-cast[data-pose="peek"] { --scene: #cedfe8; }
+.nc-tour-pair { position: relative; display: flex; justify-content: center; align-items: end; width: min(100%, 230px); height: 132px; }
+.nc-tour-pair img { display: block; width: 49%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 2px #23373521); }
+.nc-tour-pair .nc-tour-host { transform: translateY(6%); }
+.nc-tour-cast figcaption { margin-top: 8px; font-weight: 800; font-size: 14px; }
+.nc-tour-cast figcaption span { font-weight: 400; }
+.nc-tour-speech { min-width: 0; align-content: center; padding: clamp(16px, 1.8vw, 28px); }
+.nc-tour-speech h3 { margin: 0 0 8px; font: 900 clamp(20px, 1.7vw, 27px)/1.35 var(--milk-display); color: var(--nc-ink); }
+.nc-tour-speech p { margin: 0; max-width: 58em; line-height: 1.65; font-size: 15px; }
+.nc-tour-name, .nc-tour-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin: 12px 0; font-size: 14px; font-weight: 650; }
+.nc-tour :is(input, select) { max-width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--nc-line); border-radius: 5px; color: var(--nc-ink); background: var(--nc-input, #fffdf8); font: inherit; }
+.nc-tour-name input { width: 190px; }
+.nc-desk .nc-tour-action { display: inline-flex; align-items: center; gap: 14px; min-height: 39px; margin: 8px 0 0; padding: 7px 15px; border: 0; border-radius: 5px; font-weight: 680; font-size: 14px; color: var(--nc-on-button, #fff9e7); background: var(--nc-button, #24594f); cursor: pointer; }
+.nc-tour-action:disabled { opacity: .65; cursor: wait; }
+.nc-tour-speech .nc-tour-aside { margin: 9px 0 0; color: var(--nc-mute); font-size: 13px; }
+.nc-tour-verdict:not(:empty) { margin-top: 10px; font-weight: 700; color: var(--nc-green); }
+.nc-tour-fields { margin-block: 12px; }
+.nc-tour-fields > p { color: var(--nc-mute); font-size: 13px; }
+.nc-tour-fields dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 4px 0; }
+.nc-tour-fields dl > div { padding: 6px 0; border-top: 1px dotted var(--nc-line); }
+.nc-tour-fields dt { font-size: 12px; color: var(--nc-mute); }
+.nc-tour-fields dd { margin: 2px 0 0; overflow-wrap: anywhere; font-size: 14px; }
+.nc-desk .nc-read-fields { display: inline-block; margin-top: 10px; padding: 4px 0; border: 0; color: var(--nc-green); background: transparent; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 650px) {
+  .nc-tour-spread { grid-template-columns: minmax(0, 1fr); }
+  .nc-tour-cast { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 2px 10px 5px; border: 0; border-bottom: 1px dashed #9aa79b; background-size: 150px 150px, auto, auto; }
+  .nc-tour-pair { width: 108px; height: 69px; }
+  .nc-tour-cast figcaption { margin: 0; }
+  .nc-tour-stops button { gap: 4px; font-size: 13px; }
+  .nc-tour-stops img { width: 24px; height: 26px; }
+}
+:root[data-theme="midnight"] .nc-desk {
+  color-scheme: dark;
+  --nc-ink: #e5edec; --nc-mute: #b5c4c4; --nc-green: #a7e7ce; --nc-paper: #203137;
+  --nc-line: #556969; --nc-input: #17262e; --nc-button: #addeca; --nc-on-button: #173a32;
+  background-color: #162329;
+}
+:root[data-theme="midnight"] .nc-desk :is(.nc-mode select, .nc-field input, .nc-chains pre) { background: var(--nc-input); color: var(--nc-ink); }
+:root[data-theme="midnight"] .nc-edition { border-color: var(--nc-line); }
+:root[data-theme="midnight"] .nc-desk :is(.nc-edition:has(:checked), .nc-pem-actions button) { background: #284b43; color: var(--nc-green); }
+:root[data-theme="midnight"] .nc-desk :is(.nc-action, .nc-photo b) { color: var(--nc-on-button); background-color: var(--nc-button); }
+:root[data-theme="midnight"] .nc-form .nc-error { color: #ffb9a7; }
+
+@media (max-width: 410px) {
+  .nc-tour-stops button { flex-direction: column; gap: 1px; min-height: 52px; padding-block: 3px; white-space: nowrap; }
+}

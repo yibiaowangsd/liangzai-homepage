@@ -37,10 +37,13 @@ export class MlDsaWorker {
     });
   }
   generate() { return this.call<{ publicKey: Uint8Array<ArrayBuffer>; privateKey: Uint8Array<ArrayBuffer> }>("generate"); }
+  async verify(publicKey: Uint8Array, message: Uint8Array, signature: Uint8Array) {
+    const { valid } = await this.call<{ valid: boolean }>("verify", { publicKey, message, signature });
+    return valid;
+  }
   async signVerified(privateKey: Uint8Array, publicKey: Uint8Array, message: Uint8Array) {
     const { signature } = await this.call<{ signature: Uint8Array<ArrayBuffer> }>("sign", { privateKey, message });
-    const { valid } = await this.call<{ valid: boolean }>("verify", { publicKey, message, signature });
-    if (!valid) throw new Error("ML-DSA 签名校验失败");
+    if (!await this.verify(publicKey, message, signature)) throw new Error("ML-DSA 签名校验失败");
     return signature.buffer;
   }
   close() { this.lifetime.abort(); this.worker?.terminate(); }

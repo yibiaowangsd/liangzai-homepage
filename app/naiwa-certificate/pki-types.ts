@@ -5,6 +5,7 @@ export const profiles = {
 export type Profile = keyof typeof profiles;
 export type IssueMode = Profile | "both" | "picture";
 export type Credential = {
+  facts: ReturnType<typeof import("./read-certificate.ts").readCertificate>;
   profile: Profile;
   rootPem: string;
   certificatePem: string;

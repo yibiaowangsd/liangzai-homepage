@@ -146,3 +146,18 @@ html:root body:has(.home-pixel-toggle[aria-pressed="true"]) .site-chrome :is(.de
     .v4-proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 }
+
+:root[data-theme="midnight"] body:has(.home-pixel-toggle[aria-pressed="true"]) {
+  .v4-hero { background-color: #112d35; }
+  .v4-proof ul { background: #253a42; color: var(--pixel-mint); }
+  .site-chrome {
+    background: #192a34;
+    --milk-ink: #ffefca;
+    --milk-card: #213944;
+    --milk-soft: #29444b;
+    --milk-rule: #75948c;
+    --milk-accent: #96edc8;
+    --milk-accent-soft: #304d49;
+    --milk-dim: #c0cdc4;
+  }
+}

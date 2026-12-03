@@ -3,6 +3,7 @@ import {
   AlgorithmIdentifier, AttributeTypeAndValue, AuthorityKeyIdentifier, BasicConstraints,
   Certificate, createCMSECDSASignature, Extension, PrivateKeyInfo, PublicKeyInfo, RelativeDistinguishedNames, Time,
 } from "pkijs";
+import { readCertificate } from "./read-certificate.ts";
 import { MlDsaWorker } from "./ml-dsa-worker.ts";
 import type { Credential, Profile } from "./pki-types.ts";
 import { randomSerial } from "./editions.ts";
@@ -136,7 +137,7 @@ export class LocalIssuers {
       const certificatePem = await certificate({ profile, serial, subject, key, subjectId: await keyIdentifier(key), issuer, isCA: false, expires });
       const secret = await key.privateDer();
       try {
-        return { profile, issuer: issuer.name, expires: new Date(expires).toISOString(), certificatePem, rootPem: issuer.pem, privateKeyPem: pem("PRIVATE KEY", secret) };
+        return { profile, facts: readCertificate(certificatePem), issuer: issuer.name, expires: new Date(expires).toISOString(), certificatePem, rootPem: issuer.pem, privateKeyPem: pem("PRIVATE KEY", secret) };
       } finally { new Uint8Array(secret).fill(0); }
     } finally { key.close(); }
   }

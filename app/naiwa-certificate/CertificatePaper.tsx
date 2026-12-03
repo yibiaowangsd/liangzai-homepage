@@ -40,9 +40,9 @@ export default function CertificatePaper({ paperRef, name, edition, witness, iss
     <rect x="57" y="59" width="104" height="7" fill="url(#nc-post)" />
     <text x="60" y="93" fontFamily={mono} fontWeight="bold" fontSize="17" letterSpacing="2.5">NAIWA POST</text>
     <g aria-hidden="true">
-      {["mail", "read", "key"].map((pose, i) => <g key={pose} transform={`translate(${475 + i * 49} 45)`}>
+      {["scroll", "ca", "seal"].map((pose, i) => <g key={pose} transform={`translate(${475 + i * 49} 45)`}>
         <rect width="44" height="57" rx="12" fill={["#e5ead9", "#f5dfbd", "#dae4e7"][i]} stroke="#817d70" strokeDasharray="1.5 2" />
-        <image href={`/assets/naiwa/${pose}.webp`} x="3" y="2" width="38" height="52" />
+        <image href={`/assets/naiwa-post/${pose}-v1.webp`} x="3" y="2" width="38" height="52" />
       </g>)}
     </g>
     <text x="1020" y="87" textAnchor="end" fontFamily={mono} fontSize={issue ? 15 : 17} letterSpacing="1">{issue?.serial || "NW • SPECIMEN"}</text>
