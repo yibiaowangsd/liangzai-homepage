@@ -14,6 +14,9 @@
 .v4-sub { max-width: 30em; margin-top: clamp(20px, 2.4vw, 36px); font-size: clamp(16px, 1.3vw, 21px); line-height: 1.9; color: color-mix(in srgb, var(--milk-white) 82%, transparent); }
 .v4-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: clamp(24px, 2.6vw, 40px); }
 .v4-hero .milk-link { color: var(--milk-white); }
+.v4-hero .v4-certificate-link { padding: 8px 14px; border: 1px solid currentColor; border-radius: 5px; background: transparent; }
+.v4-hero .v4-certificate-link:is(:hover, :focus-visible) { color: var(--milk-night); background: var(--milk-white); }
+.v4 :is(.v4-certificate-link, .v4-certificate-ticket, .v4-agenda a):focus-visible { outline: 3px solid var(--milk-butter); outline-offset: 3px; }
 .v4-hero-naiwa { position: relative; z-index: 1; align-self: end; justify-self: center; width: min(100%, 540px); }
 .v4-hero-naiwa .mk-naiwa-figure { width: min(84%, clamp(260px, 50svh, 520px)); animation: none; }
 .v4-hero-naiwa .mk-naiwa-hint { color: color-mix(in srgb, var(--milk-white) 72%, transparent); }
@@ -40,14 +43,52 @@
   --stage-gutter: max(var(--milk-gutter), calc((100% - 76rem) / 2));
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  column-gap: clamp(24px, 4vw, 64px);
+  grid-template-columns: clamp(10.75rem, 17vw, 14rem) minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 60px);
   padding-inline: var(--stage-gutter);
   background: var(--milk-night);
   color: var(--milk-white);
 }
-.v4-clock { position: sticky; top: var(--site-header-height, 72px); align-self: start; height: calc(100svh - var(--site-header-height, 72px)); display: grid; place-items: center; font: 900 clamp(68px, 8vw, 128px)/1 var(--milk-display); font-variant-numeric: tabular-nums; }
-.v4-scene { min-height: 100svh; padding-block: clamp(40px, 4.4vw, 68px); }
+.v4-day-clock {
+  position: sticky; top: max(calc(var(--site-header-height, 72px) + 16px), calc(50svh - 184px));
+  align-self: start; min-width: 0; margin-block: clamp(28px, 3.6vw, 54px);
+  padding: 16px clamp(10px, 1.1vw, 16px) 10px; border-block: 1px solid #697391;
+  color: var(--milk-white); background: linear-gradient(165deg, #ffffff09, transparent);
+}
+.v4-day-clock h2 { margin: 0; text-align: center; font: 650 14px/1.4 var(--font-sans); letter-spacing: .06em; }
+.v4-clock-display { --hour-angle: 245deg; --minute-angle: 60deg; display: grid; justify-items: center; gap: 7px; padding-block: 13px; }
+.v4-clock-face {
+  position: relative; width: clamp(100px, min(10vw, 17svh), 148px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 26%, #fffdf2, #f4e5be);
+  border: 3px solid #b7a579; box-shadow: 0 0 0 2px #172448, 0 0 0 3px #8c8d87, 0 6px 14px #03091b55;
+  color: #243451; font: 750 12px/1 var(--milk-mono); font-variant-numeric: tabular-nums;
+}
+.v4-clock-face::before { content: ""; position: absolute; inset: 4px; border-radius: 50%;
+  background: repeating-conic-gradient(from -.8deg, #596574 0deg 1.6deg, transparent 1.6deg 6deg);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }
+.v4-clock-face span { position: absolute; }
+.v4-dial-top { top: 10%; left: 50%; transform: translateX(-50%); }
+.v4-dial-bottom { bottom: 9%; left: 50%; transform: translateX(-50%); }
+.v4-dial-left { left: 10%; top: 50%; transform: translateY(-50%); }
+.v4-dial-right { right: 10%; top: 50%; transform: translateY(-50%); }
+.v4-clock-face img { position: absolute; height: 30%; width: 27%; bottom: 17%; left: 36.5%; object-fit: contain; }
+.v4-clock-face i { position: absolute; bottom: 50%; left: 50%; transform-origin: 50% 100%; border-radius: 3px; }
+.v4-hour-hand { height: 24%; width: 5px; background: #243451; transform: translateX(-50%) rotate(var(--hour-angle)); }
+.v4-minute-hand { height: 34%; width: 3px; background: #99432e; transform: translateX(-50%) rotate(var(--minute-angle)); }
+.v4-clock-face::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; aspect-ratio: 1;
+  border: 2px solid #27354e; border-radius: 50%; background: #fae3a6; transform: translate(-50%, -50%); }
+.v4-clock { color: var(--milk-butter); font: 800 clamp(36px, 3.3vw, 48px)/1.12 var(--milk-mono); font-variant-numeric: tabular-nums; }
+.v4-agenda { margin: 0; padding: 0; list-style: none; border-top: 1px solid #55617f; }
+.v4-agenda a { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px; align-items: baseline; position: relative;
+  min-height: 36px; padding: 8px 6px 8px 13px; font-size: 14px; line-height: 1.4; }
+.v4-agenda time { color: #bfccdf; font: 650 13px/1.4 var(--milk-mono); }
+.v4-agenda span { overflow-wrap: anywhere; }
+.v4-agenda li + li { border-top: 1px solid #ffffff16; }
+.v4-agenda a[aria-current="location"] { background: #ffffff0c; }
+.v4-agenda a[aria-current="location"]::before { content: ""; position: absolute; inset: 9px auto 9px 0; width: 3px; background: var(--milk-butter); }
+.v4-agenda a[aria-current="location"] time { color: var(--milk-butter); }
+.v4-agenda a:hover span, .v4-agenda a:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.v4-scene { min-height: 82svh; padding-block: clamp(28px, 3.6vw, 54px); }
 .v4-scene-body { display: grid; gap: clamp(16px, 2vw, 28px); }
 .v4-scene-tag { font: 600 15px/1 var(--milk-mono); color: var(--milk-butter); }
 .v4-scene-title { font-size: clamp(34px, 4vw, 72px); line-height: 1.1; max-width: 14em; }
@@ -56,42 +97,32 @@
 .v4-more { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .v4-scene .milk-link { color: var(--milk-white); }
 
-/* Pinned day: the clock stays, the active scene is lit. */
+/* Keep editorial text and controls at full contrast while chapters change. */
 .v4-stage { background-color: #0b1436; }
-.v4-clock { color: var(--milk-butter); text-shadow: 0 0 80px color-mix(in srgb, var(--milk-butter) 30%, transparent); }
-.v4-scene { opacity: .38; transition: opacity .6s var(--milk-ease); }
-.v4-scene.is-on { opacity: 1; }
 .v4-scene:last-child { padding-bottom: clamp(24px, 3vw, 48px); }
 .v4-nb { white-space: nowrap; }
 .v4-pre { white-space: pre-line; }
 .v4-dispatch-label { margin-top: clamp(8px, 1.2vw, 20px); font: 600 15px/1 var(--milk-mono); color: var(--milk-butter); }
 .v4-motto { white-space: pre-line; font: 600 clamp(18px, 1.7vw, 28px)/1.5 var(--milk-display); color: var(--milk-butter); }
 
-/* Scroll guide: a tick rail on the right edge, one tick per scene, filled by progress. */
-.v4-rail { position: fixed; z-index: 40; right: clamp(14px, 1.6vw, 28px); top: 50%; display: grid; gap: 22px; translate: 0 -50%; opacity: 0; pointer-events: none; transition: opacity .4s var(--milk-ease); }
-.v4-rail.is-visible { opacity: 1; pointer-events: auto; }
-.v4-rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: var(--milk-white); font: 600 13px/1 var(--milk-mono); font-variant-numeric: tabular-nums; mix-blend-mode: difference; }
-.v4-rail b { font-weight: 600; opacity: .5; transition: opacity .3s var(--milk-ease); }
-.v4-rail i { width: 18px; height: 2px; background: currentColor; opacity: .4; transition: width .4s var(--milk-ease), opacity .3s var(--milk-ease); }
-.v4-rail a.is-on b { opacity: 1; }
-.v4-rail a.is-on i { width: 40px; opacity: 1; }
-.v4-rail a:hover i { width: 32px; opacity: .9; }
-.v4-rail { right: 96px; }
-/* Leave room for the fixed progress rail and bottle beside the reading column. */
+/* Only the fixed milk bottle needs clearance beside the reading column. */
 @media (min-width: 1180px) and (min-height: 620px) {
   .v4-stage { padding-inline-end: max(var(--stage-gutter), 6rem); }
 }
-@media (min-width: 1200px) {
-  .v4-stage { padding-inline-end: max(var(--stage-gutter), 13rem); }
+@media (min-width: 900px) and (max-height: 650px) {
+  .v4-day-clock { top: calc(var(--site-header-height, 72px) + 8px); margin-block: 18px; padding-block: 8px; }
+  .v4-clock-display { padding-block: 8px; }
+  .v4-clock-face { width: 80px; }
+  .v4-agenda a { min-height: 32px; padding-block: 5px; }
 }
-@media (max-width: 1199px) { .v4-rail { display: none; } }
+@media (min-width: 900px) and (max-height: 440px) {
+  .v4-day-clock { position: static; }
+}
 @media (width < 900px) {
   .v4-stage { grid-template-columns: minmax(0, 1fr); }
-  .v4-clock { display: none; }
-  .v4-scene { min-height: auto; opacity: 1; }
+  .v4-day-clock { display: none; }
+  .v4-scene { min-height: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .v4-scene { opacity: 1; transition: none; } .v4-rail { transition: none; } }
-[data-motion="paused"] .v4-scene { opacity: 1; transition: none; }
 
 /* Night: the book cover with Naiwa listening in the corner. */
 .v4-book { position: relative; width: min(100%, 640px); margin: 0 0 12px; }
@@ -137,14 +168,14 @@
 .v4-scene .mk-dispatch-empty { color: var(--milk-white); border: 2px dashed color-mix(in srgb, var(--milk-white) 36%, transparent); border-radius: 20px; padding: clamp(20px, 3vw, 40px); }
 
 /* The evening invitation is a small counterpart to the collectible on the issuing desk. */
-.v4-certificate-ticket { display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); width: min(100%, 35rem); padding: 10px 16px; border: 2px solid var(--milk-butter); background: var(--milk-white); color: var(--milk-night); }
+.milk a.v4-certificate-ticket { display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); width: min(100%, 35rem); padding: 10px 16px; border: 2px solid var(--milk-butter); background: var(--milk-white); color: var(--milk-night); }
 .v4-ticket-stamp { display: grid; place-items: center; flex: none; width: 50px; height: 60px; border: 3px dotted var(--milk-white); background: #b9d9ca; transform: rotate(-5deg); }
 .v4-ticket-stamp img { width: 100%; height: 54px; object-fit: contain; }
 .v4-certificate-ticket strong, .v4-certificate-ticket small { display: block; }
 .v4-certificate-ticket strong { font: 900 clamp(18px, 1.6vw, 24px)/1.35 var(--milk-display); }
 .v4-certificate-ticket small { margin-top: 3px; font: 400 13px/1.5 var(--font-sans); }
 .v4-certificate-ticket b { margin-left: auto; font-size: 22px; }
-.v4-certificate-ticket:hover, .v4-certificate-ticket:focus-visible { background: var(--milk-butter); }
+.milk a.v4-certificate-ticket:is(:hover, :focus-visible) { background: var(--milk-butter); }
 
 :root[data-theme="midnight"] .v4-hero { background-color: #15264b; }
 :root[data-theme="midnight"] .v4-proof ul { background-color: #233652; color: #fff2ce; }

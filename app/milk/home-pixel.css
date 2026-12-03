@@ -55,7 +55,7 @@
 }
 
 /* The pressed button is rendered with the saved preference on the server.
-   It exists only on the home route, which also scopes the footer and scroll rail. */
+   It exists only on the home route, which also scopes the footer and day clock. */
 body:has(.home-pixel-toggle[aria-pressed="true"]) {
   --pixel-ink: #142139;
   --pixel-paper: #fff1ce;
@@ -116,8 +116,10 @@ body:has(.home-pixel-toggle[aria-pressed="true"]) {
   .v4-listener { content: url("/assets/home-pixels/listen.png"); }
   .milk-footer-sleeper { content: url("/assets/home-pixels/sleep.png"); }
   .mk-roster img { content: var(--pixel-portrait); }
-  .v4-rail a { font-family: var(--milk-mono); }
-  .v4-rail a.is-on { color: var(--pixel-mint); }
+  .v4-clock-face img { content: url("/assets/home-pixels/sit.png"); image-rendering: pixelated; }
+  .v4-agenda a[aria-current="location"] time { color: var(--pixel-mint); }
+  .v4-agenda a[aria-current="location"]::before { background: var(--pixel-mint); }
+  .v4-hero .v4-certificate-link { border-radius: 0; }
 }
 
 html:root body:has(.home-pixel-toggle[aria-pressed="true"]) .site-chrome {

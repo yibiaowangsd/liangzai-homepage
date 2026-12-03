@@ -11,13 +11,47 @@ const fromMinutes = (v: number) => { const r = Math.round(v); return `${pad(Math
 export default function DayChoreo() {
   const { enabled } = useExperience();
   useEffect(() => {
-    if (!enabled) return;
     const root = document.querySelector<HTMLElement>(".v4");
     if (!root) return;
     const mm = gsap.matchMedia();
-    const undo: (() => void)[] = [];
 
     mm.add("(min-width: 900px)", () => {
+      const stage = root.querySelector<HTMLElement>("[data-stage]");
+      const dial = root.querySelector<HTMLElement>(".v4-clock-display");
+      const clock = root.querySelector<HTMLElement>("[data-clock]");
+      const scenes = Array.from(root.querySelectorAll<HTMLElement>(".v4-scene[data-time]"));
+      const stops = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-clock-stop]"));
+      if (stage && dial && clock && scenes.length) {
+        const times = scenes.map(scene => toMinutes(scene.dataset.time!));
+        let current = -1, minute = -1;
+        const syncClock = () => {
+          const line = innerHeight * .55;
+          const boxes = scenes.map(scene => scene.getBoundingClientRect());
+          let index = 0;
+          for (let i = 1; i < boxes.length && boxes[i].top <= line; i++) index = i;
+          if (current !== index) {
+            current = index;
+            stops.forEach(link => {
+              if (link.dataset.clockStop === scenes[index].id) link.setAttribute("aria-current", "location");
+              else link.removeAttribute("aria-current");
+            });
+          }
+          const local = (line - boxes[index].top) / boxes[index].height;
+          // Hold each scheduled time while reading, then wind forward near the scene boundary.
+          const t = enabled ? Math.min(1, Math.max(0, (local - .62) / .38)) : 0;
+          const next = times[Math.min(index + 1, times.length - 1)];
+          const value = Math.round(times[index] + (next - times[index]) * t * t * (3 - 2 * t));
+          if (minute === value) return;
+          minute = value;
+          clock.textContent = fromMinutes(value);
+          dial.style.setProperty("--hour-angle", `${value / 2}deg`);
+          dial.style.setProperty("--minute-angle", `${(value % 60) * 6}deg`);
+        };
+        ScrollTrigger.create({ trigger: stage, start: "top bottom", end: "bottom top", onUpdate: syncClock, onRefresh: syncClock });
+        syncClock();
+      }
+      if (!enabled) return;
+      let removePointer: (() => void) | undefined;
       // SECTION: hero entrance
       const heroIn = root.querySelectorAll<HTMLElement>("[data-hero-in]");
       gsap.from(heroIn, { y: 26, autoAlpha: 0, duration: 1, ease: "power3.out", stagger: 0.12, delay: 0.55 });
@@ -35,7 +69,7 @@ export default function DayChoreo() {
           qy(((e.clientY - b.top) / b.height - 0.5) * -10);
         };
         hero.addEventListener("pointermove", move);
-        undo.push(() => hero.removeEventListener("pointermove", move));
+        removePointer = () => hero.removeEventListener("pointermove", move);
       }
 
       // SECTION: proof strip count-up
@@ -50,57 +84,16 @@ export default function DayChoreo() {
         });
       });
 
-      // SECTION: pinned clock and active scene
-      const stage = root.querySelector<HTMLElement>("[data-stage]");
-      const clock = root.querySelector<HTMLElement>("[data-clock]");
-      const scenes = Array.from(root.querySelectorAll<HTMLElement>("[data-scene]"));
-      if (stage && clock && scenes.length) {
-        const times = scenes.map(s => toMinutes(s.dataset.time ?? "08:10"));
-        scenes.forEach((scene, i) => {
-          ScrollTrigger.create({
-            trigger: scene, start: "top 55%", end: i === scenes.length - 1 ? "bottom top" : "bottom 55%",
-            onToggle: self => { if (self.isActive) { scenes.forEach((s, k) => s.classList.toggle("is-on", k === i)); stage.dataset.scene = String(i); } },
-          });
-        });
-
-        // One trigger owns the clock: it holds the scene's time while that scene is read, then runs to the next time at the scene's end.
-        const ease = (a: number, b: number, v: number) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x); };
-        const tickClock = () => {
-          const line = innerHeight * 0.55;
-          let idx = 0;
-          scenes.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) idx = k; });
-          const box = scenes[idx].getBoundingClientRect();
-          const next = Math.min(idx + 1, scenes.length - 1);
-          const local = (line - box.top) / box.height;
-          const v = times[idx] + (next === idx ? 0 : (times[next] - times[idx]) * ease(0.62, 1, local));
-          clock.textContent = fromMinutes(v);
-        };
-        const clockTrigger = ScrollTrigger.create({ trigger: stage, start: "top bottom", end: "bottom top", onUpdate: tickClock, onRefresh: tickClock });
-        tickClock();
-        undo.push(() => clockTrigger.kill());
-        gsap.from(".v4-scene-body > *", { y: 28, autoAlpha: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: stage, start: "top 65%", once: true } });
-
-        // SECTION: scroll guide (tick rail on the right edge)
-        const rail = document.createElement("nav");
-        rail.className = "v4-rail";
-        rail.setAttribute("aria-label", "一天的进度");
-        rail.innerHTML = scenes.map((s, i) => `<a href="#${s.id}" data-rail="${i}"><b>${s.dataset.time}</b><i></i></a>`).join("");
-        document.body.appendChild(rail);
-        const railTrigger = ScrollTrigger.create({
-          trigger: stage, start: "top 60%", end: "bottom 75%",
-          onToggle: self => rail.classList.toggle("is-visible", self.isActive),
-          onUpdate: self => rail.style.setProperty("--p", String(self.progress)),
-        });
-        const syncRail = () => rail.querySelectorAll("a").forEach((a, k) => a.classList.toggle("is-on", scenes[k].classList.contains("is-on")));
-        const observer = new MutationObserver(syncRail);
-        scenes.forEach(s => observer.observe(s, { attributes: true, attributeFilter: ["class"] }));
-        undo.push(() => { observer.disconnect(); railTrigger.kill(); rail.remove(); });
-      }
+      if (stage) gsap.from(".v4-scene-body > *", {
+        y: 16, duration: .7, ease: "power3.out", stagger: .04,
+        scrollTrigger: { trigger: stage, start: "top 65%", once: true },
+      });
+      return () => { removePointer?.(); };
     });
 
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh);
-    return () => { undo.forEach(fn => fn()); mm.revert(); };
+    let mounted = true;
+    document.fonts?.ready.then(() => { if (mounted) ScrollTrigger.refresh(); });
+    return () => { mounted = false; mm.revert(); };
   }, [enabled]);
   return null;
 }

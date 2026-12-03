@@ -21,6 +21,9 @@ const STATS = [
   { n: familyMembers.length, label: "位家人，住在这里" },
 ] as const;
 
+const dayTimes = { morning: "08:10", noon: "12:30", family: "18:00", night: "21:30" } as const;
+const dayStops = ["morning", "noon", "family", "night"] as const;
+
 export default async function QuantumHome() {
   const { messages } = await getSiteLanguage();
   const home = messages.home;
@@ -38,7 +41,7 @@ export default async function QuantumHome() {
             <div className="v4-cta" data-hero-in>
               <Link className="milk-button" data-tone="butter" data-magnetic href="/news">读今天的简报</Link>
               <a className="milk-link" href="#morning">先看看这一天</a>
-              <Link className="milk-link" href="/naiwa-certificate">{messages.chrome.destinations["/naiwa-certificate"].name}</Link>
+              <Link className="milk-link v4-certificate-link" href="/naiwa-certificate">{messages.chrome.destinations["/naiwa-certificate"].name}</Link>
             </div>
           </div>
           <div className="v4-hero-naiwa" data-hero-naiwa><NaiwaAsks copy={home.naiwa} /></div>
@@ -52,9 +55,26 @@ export default async function QuantumHome() {
 
         {/* SECTION: stage (pinned day, four scenes) */}
         <section className="v4-stage" data-stage aria-label="一天四幕">
-          <div className="v4-clock" aria-hidden="true" data-clock>08:10</div>
+          <aside className="v4-day-clock" aria-labelledby="v4-day-title">
+            <h2 id="v4-day-title">{home.day.label}</h2>
+            <div className="v4-clock-display" aria-hidden="true">
+              <div className="v4-clock-face">
+                <span className="v4-dial-top">12</span><span className="v4-dial-right">3</span>
+                <span className="v4-dial-bottom">6</span><span className="v4-dial-left">9</span>
+                <img src="/assets/naiwa/wave.webp" width="760" height="1140" alt="" loading="lazy" />
+                <i className="v4-hour-hand" /><i className="v4-minute-hand" />
+              </div>
+              <span className="v4-clock" data-clock>{dayTimes.morning}</span>
+            </div>
+            <nav aria-labelledby="v4-day-title"><ol className="v4-agenda">
+              {dayStops.map(stop => <li key={stop}><a href={`#${stop}`} data-clock-stop={stop}>
+                <time dateTime={dayTimes[stop]}>{dayTimes[stop]}</time>
+                <span>{stop === "family" ? home.rollcall.title : home.day[stop][1]}</span>
+              </a></li>)}
+            </ol></nav>
+          </aside>
           <div className="v4-scenes">
-            <article className="v4-scene" id="morning" data-scene="0" data-time="08:10"><div className="v4-scene-body">
+            <article className="v4-scene" id="morning" data-scene="0" data-time={dayTimes.morning}><div className="v4-scene-body">
               <p className="v4-scene-tag">08:10 · 每日更新</p>
               <h2 className="milk-display v4-scene-title">每天 08:10，<br />{coreCategories.length} 个栏目各留 {policy.min_per_category} 到 {policy.max_per_category} 条</h2>
               <p className="v4-motto">{home.hero.title}</p>
@@ -67,7 +87,7 @@ export default async function QuantumHome() {
               <p className="v4-more"><Link className="milk-link" href="/news">读完整简报</Link><Link className="milk-link" href="/news/subscribe">订阅日报</Link></p>
               <a className="v4-next" href="#noon">12:30 实验室开门</a>
             </div></article>
-            <article className="v4-scene" id="noon" data-scene="1" data-time="12:30"><div className="v4-scene-body">
+            <article className="v4-scene" id="noon" data-scene="1" data-time={dayTimes.noon}><div className="v4-scene-body">
               <p className="v4-scene-tag">12:30 · 实验室</p>
               <h2 className="milk-display v4-scene-title v4-pre">{home.noon.labTitle}</h2>
               <p className="v4-scene-lead">不装软件，不上传任何东西。打开实验室，生成密钥，完成封装与解封，再比较双方得到的共享秘密是不是同一把。</p>
@@ -88,7 +108,7 @@ export default async function QuantumHome() {
               </div>
               <a className="v4-next" href="#family">18:00 家人到齐</a>
             </div></article>
-            <article className="v4-scene" id="family" data-scene="2" data-time="18:00"><div className="v4-scene-body">
+            <article className="v4-scene" id="family" data-scene="2" data-time={dayTimes.family}><div className="v4-scene-body">
               <p className="v4-scene-tag">18:00 · 家人到齐</p>
               <h2 className="milk-display v4-scene-title">傍晚，{familyMembers.length} 位家人<br />到齐了</h2>
               <p className="v4-scene-lead">先认识两位主角：<span className="v4-nb">一个负责量，</span><span className="v4-nb">一个负责守。</span><span className="v4-nb">其余 {familyMembers.length - 2} 位，</span><span className="v4-nb">下面点名。</span></p>
@@ -110,7 +130,7 @@ export default async function QuantumHome() {
               <p className="v4-more"><Link className="milk-link" href="/models">旋转查看角色模型</Link></p>
               <a className="v4-next" href="#night">21:30 睡前故事</a>
             </div></article>
-            <article className="v4-scene" id="night" data-scene="3" data-time="21:30"><div className="v4-scene-body">
+            <article className="v4-scene" id="night" data-scene="3" data-time={dayTimes.night}><div className="v4-scene-body">
               <p className="v4-scene-tag">21:30 · 睡前故事</p>
               <h2 className="milk-display v4-scene-title">夜里，听一个<br />十一页的睡前故事</h2>
               <p className="v4-scene-lead">《星际漫游》：量仔与奶蛙并肩迎战 <span className="v4-nb">Shor 大魔王</span>。十一页插画，逐页旁白，读完刚好入睡。</p>
