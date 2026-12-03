@@ -43,6 +43,7 @@
       "/play": { "name": "Spielplatz", "description": "Mit dem Maskottchen spielen, das Tagesrätsel lösen oder eine Pixelpostkarte zeichnen." },
       "/pet": { "name": "Puffs Zuhause", "description": "Ein kleines Tier im Browser aufnehmen, ihm Leckerli geben und mit ihm spielen." },
       "/daily-play": { "name": "Sternenlichter", "description": "Jeden Tag ein Logikrätsel lösen und das ganze Sternenfeld zum Leuchten bringen." },
+      "/naiwa-certificate": { "name": "Naiwa-Urkunde ausstellen", "description": "Wähle eine Naiwa-Briefmarke und ein Familienmitglied als Zeugen für deine persönliche Urkunde." },
       "/pixel-postcard": { "name": "Pixelpostkarte", "description": "Pixelbilder zeichnen, herunterladen oder als Link teilen." },
       "/sidequests": { "name": "Werkzeuge", "description": "Werkzeuge für Klänge, Timer und Zeitzonen öffnen." },
       "/sound-room": { "name": "Klangecke", "description": "Regen, Wind, Wellen und Kaminfeuer auf dem Gerät mischen oder einen Fokustimer starten." },

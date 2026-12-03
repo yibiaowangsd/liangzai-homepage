@@ -53,6 +53,7 @@ test("renders the homepage: Naiwa, the latest dispatch and the practice destinat
   assert.match(html, /量仔小传/);
   assert.match(html, /星际漫游/);
   for (const route of [
+    "/naiwa-certificate",
     "/storybook",
     "/archive",
     "/pqc-arsenal",
@@ -82,6 +83,18 @@ test("renders the homepage: Naiwa, the latest dispatch and the practice destinat
   assert.doesNotMatch(html, /宇宙序章|film-launch|film-dialog/);
   assert.doesNotMatch(html, /<video\b/);
   assert.doesNotMatch(html, /<audio\b/);
+});
+
+test("the certificate preview delivers its accessible SVG title before hydration", async () => {
+  const { default: worker } = await import("../dist/server/index.js?certificate-test");
+  const response = await worker.fetch(
+    new Request("http://localhost/naiwa-certificate"),
+    { ASSETS: { fetch: async () => new Response(null, { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<title id="nc-paper-description">预览的奶蛙证书，授予你的名字「奶瓶守护员」，见证人奶瀛<\/title>/);
 });
 
 test("renders the interactive storybook route", async () => {

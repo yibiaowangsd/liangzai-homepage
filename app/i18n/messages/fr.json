@@ -43,6 +43,7 @@
       "/play": { "name": "Terrain de jeu", "description": "Jouer avec la mascotte, résoudre l’énigme du jour ou dessiner une carte en pixels." },
       "/pet": { "name": "La maison de Puff", "description": "Adopter un petit compagnon dans le navigateur, lui donner une friandise et jouer avec lui." },
       "/daily-play": { "name": "Allumez les étoiles", "description": "Une énigme logique par jour pour allumer toute la grille." },
+      "/naiwa-certificate": { "name": "Créer un certificat Naiwa", "description": "Choisissez un timbre Naiwa et un témoin de la famille pour créer et télécharger votre certificat souvenir." },
       "/pixel-postcard": { "name": "Carte en pixels", "description": "Dessiner en pixels, télécharger l’image ou partager un lien." },
       "/sidequests": { "name": "Outils", "description": "Ouvrir des outils de son, de minuterie et de fuseaux horaires." },
       "/sound-room": { "name": "Coin sonore", "description": "Mélanger pluie, vent, vagues et feu de cheminée sur son appareil, ou lancer une minuterie de concentration." },

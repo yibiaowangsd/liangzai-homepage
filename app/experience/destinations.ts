@@ -59,6 +59,10 @@ const routes = [
     keywords: "daily game 每日谜题 休闲 逻辑 解谜 游戏",
   },
   {
+    href: "/naiwa-certificate",
+    keywords: "naiwa certificate 奶蛙 奶娃 奶家 纪念 证书 签发 邮票 盖章",
+  },
+  {
     href: "/pixel-postcard",
     keywords: "pixel 明信片 像素 画板 画画 绘画 PNG 创作",
   },

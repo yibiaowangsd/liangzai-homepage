@@ -38,6 +38,7 @@ export default async function QuantumHome() {
             <div className="v4-cta" data-hero-in>
               <Link className="milk-button" data-tone="butter" data-magnetic href="/news">读今天的简报</Link>
               <a className="milk-link" href="#morning">先看看这一天</a>
+              <Link className="milk-link" href="/naiwa-certificate">{messages.chrome.destinations["/naiwa-certificate"].name}</Link>
             </div>
           </div>
           <div className="v4-hero-naiwa" data-hero-naiwa><NaiwaAsks copy={home.naiwa} /></div>
@@ -101,6 +102,11 @@ export default async function QuantumHome() {
                   <span className="v4-pair-name milk-display">奶蛙<small>话不多，却一步不退。答案出现以前，他抱着奶瓶替大家多撑一会儿。</small><em>看奶蛙的档案</em></span>
                 </Link></li>
               </ul>
+              <Link className="v4-certificate-ticket" href="/naiwa-certificate">
+                <span className="v4-ticket-stamp" aria-hidden="true"><img src="/assets/naiwa/mail.webp" width="760" height="1140" alt="" loading="lazy" /></span>
+                <span><strong>{messages.chrome.destinations["/naiwa-certificate"].name}</strong><small>{messages.chrome.destinations["/naiwa-certificate"].description}</small></span>
+                <b aria-hidden="true">→</b>
+              </Link>
               <p className="v4-more"><Link className="milk-link" href="/models">旋转查看角色模型</Link></p>
               <a className="v4-next" href="#night">21:30 睡前故事</a>
             </div></article>

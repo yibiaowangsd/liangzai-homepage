@@ -43,6 +43,7 @@
       "/play": { "name": "好奇游乐场", "description": "和网站宠物玩，挑战每日谜题，画一张像素明信片。" },
       "/pet": { "name": "星团小屋", "description": "摸摸、喂点心、一起玩，在浏览器里养一只小动物。" },
       "/daily-play": { "name": "星阵点灯", "description": "每天一局逻辑谜题，让整片星阵亮起来。" },
+      "/naiwa-certificate": { "name": "签发奶蛙证书", "description": "选择奶蛙称号与奶家见证人，签发并下载专属纪念证书。" },
       "/pixel-postcard": { "name": "像素明信片", "description": "画一张像素小画，下载图片或分享链接。" },
       "/sidequests": { "name": "小工具", "description": "打开就能用的声音、计时与跨时区工具。" },
       "/sound-room": { "name": "声音角落", "description": "在本机混搭细雨、风声、海浪与炉火，或开启专注计时。" },

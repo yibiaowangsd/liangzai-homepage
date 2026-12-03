@@ -43,6 +43,7 @@
       "/play": { "name": "Zona de juegos", "description": "Juega con la mascota, resuelve el acertijo diario o dibuja una postal de píxeles." },
       "/pet": { "name": "La casa de Puff", "description": "Adopta una mascota en el navegador, dale un premio y juega con ella." },
       "/daily-play": { "name": "Enciende las estrellas", "description": "Resuelve un acertijo lógico al día para iluminar toda la cuadrícula." },
+      "/naiwa-certificate": { "name": "Crear un certificado Naiwa", "description": "Elige un sello de Naiwa y un testigo de la familia para crear y descargar tu certificado de recuerdo." },
       "/pixel-postcard": { "name": "Postal de píxeles", "description": "Dibuja con píxeles, descarga la imagen o comparte un enlace." },
       "/sidequests": { "name": "Herramientas", "description": "Abre herramientas de sonido, temporizadores y zonas horarias." },
       "/sound-room": { "name": "Rincón sonoro", "description": "Mezcla lluvia, viento, olas y fuego en tu dispositivo o inicia un temporizador de concentración." },
