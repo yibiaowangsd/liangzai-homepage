@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { useExperience } from "./Motion";
 import { defaultLocale } from "../i18n/locales";
 import { useSiteLanguage } from "../i18n/LocaleProvider";
@@ -76,15 +76,15 @@ function SiteSettings() {
     </section>}
   </div>;
 }
+function subscribePixel(notify: () => void) {
+  window.addEventListener("liangzai:theme-change", notify);
+  return () => window.removeEventListener("liangzai:theme-change", notify);
+}
+
 export function SiteHeader({ initialPixel = false }: { initialPixel?: boolean }) {
-  const [pixel, setPixel] = useState(initialPixel);
+  const pixel = useSyncExternalStore(subscribePixel, () => document.documentElement.dataset.pixel === "on", () => initialPixel);
   const path = usePathname();
   const { locale, chrome } = useSiteLanguage();
-  function togglePixel() {
-    const next = !pixel;
-    setPixel(next);
-    document.cookie = `liangzai-home-pixel=${next ? "1" : "0"}; Path=/; Max-Age=31536000; SameSite=Lax`;
-  }
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -121,9 +121,9 @@ export function SiteHeader({ initialPixel = false }: { initialPixel?: boolean })
         </nav>
         <div className="chrome-actions">
           <JumpNavigation onOpen={() => document.dispatchEvent(new Event("liangzai:close-settings"))} />
-          {path === "/" && <button className="home-pixel-toggle" type="button" aria-label={chrome.settings.pixel} title={chrome.settings.pixel} aria-pressed={pixel} onClick={togglePixel}>
-            <span aria-hidden="true" className="home-pixel-mark" /><span>{chrome.settings.pixel}</span>
-          </button>}
+          <button className="site-pixel-toggle" data-pixel-toggle="react" type="button" aria-label={chrome.settings.pixel} title={chrome.settings.pixel} aria-pressed={pixel}>
+            <span aria-hidden="true" className="site-pixel-mark" /><span>{chrome.settings.pixel}</span>
+          </button>
           <LanguagePicker />
           <SiteSettings key={path} />
         </div>

@@ -9,6 +9,7 @@ import "./studio/system.css";
 import "../public/theme/site-theme.css";
 import "../public/theme/milk.css";
 import "../public/theatre/site.css";
+import "../public/theme/site-pixel.css";
 import { ExperienceProvider } from "./experience/Motion";
 import { HomeEffectsProvider } from "./experience/HomeEffects";
 import AboutPushTransition from "./experience/AboutPushTransition";
@@ -40,7 +41,7 @@ export default async function RootLayout({
         <meta name="theme-color" content="#F6F5EF" suppressHydrationWarning />
         {/* Synchronous by design: a saved theme must apply before the first paint. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/theme/site-theme.js?v=20261203-theatre" />
+        <script src="/theme/site-theme.js?v=20261203-pixels" />
         <script defer type="module" src="/theatre/playhouse.js" />
       </head>
       <body className="studio-theme">

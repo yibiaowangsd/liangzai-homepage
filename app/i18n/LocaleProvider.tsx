@@ -22,5 +22,6 @@ export function PageLanguage({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { locale } = useSiteLanguage();
   const contentLanguage = path === "/" || path === "/about" ? locale : defaultLocale;
-  return createElement("milk-playhouse", { lang: contentLanguage, "data-route": path }, children);
+  return createElement("milk-playhouse", { lang: contentLanguage, "data-route": path },
+    <div className="pixel-panorama" aria-hidden="true" />, children);
 }

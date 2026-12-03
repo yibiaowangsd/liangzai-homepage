@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkSitePixels } from './check-site-pixels.mjs';
 import { checkTheatre } from './check-theatre.mjs';
 import { createServer } from 'node:http';
 import { mkdir, readFile, stat } from 'node:fs/promises';
@@ -186,7 +187,7 @@ try {
   // Fail early on the changed journeys before the full responsive matrix.
   for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const browser = await engine.launch();
-    try { await checkTheatre(browser, base); await checkRestoredAbout(browser, name); } finally { await browser.close(); }
+    try { await checkSitePixels(browser, base); await checkTheatre(browser, base); await checkRestoredAbout(browser, name); } finally { await browser.close(); }
   }
   for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const browser = await engine.launch();

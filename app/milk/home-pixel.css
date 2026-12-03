@@ -1,68 +1,4 @@
-@font-face {
-  font-family: "Home Bitcount";
-  src: url("./bitcount-latin-700.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-.home-pixel-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 11px;
-  white-space: nowrap;
-  border: 1px solid var(--milk-rule);
-  border-radius: 7px;
-  color: var(--milk-ink);
-  background: var(--milk-card);
-  font: 650 13px/1 var(--font-sans);
-  cursor: pointer;
-}
-.home-pixel-toggle:hover { border-color: currentColor; }
-.home-pixel-toggle[aria-pressed="true"] { color: #142139; background: #96edc8; border-color: currentColor; box-shadow: 2px 2px 0 currentColor; }
-.home-pixel-mark {
-  display: grid;
-  width: 15px;
-  height: 15px;
-  place-items: center;
-}
-.home-pixel-mark::before {
-  content: "";
-  width: 3px;
-  height: 3px;
-  background: currentColor;
-  box-shadow: -6px -6px, 6px -6px, -3px -3px, 0 -3px, 3px -3px, -6px 0, 6px 0, -6px 3px, -3px 3px, 0 3px, 3px 3px, 6px 3px, -3px 6px, 3px 6px;
-}
-@media (max-width: 480px), (min-width: 1201px) and (max-width: 1380px) {
-  .home-pixel-toggle > span:last-child { display: none; }
-}
-@media (max-width: 359px) {
-  html:root body .site-chrome[data-scene="home"][data-localized] .brand strong { display: none; }
-}
-@media (min-width: 375px) and (max-width: 480px) {
-  .home-pixel-toggle:where(:lang(zh-CN)) > span:last-child { display: inline; }
-}
-@media (min-width: 1201px) {
-  html:root body .site-chrome[data-scene="home"] { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 16px; }
-}
-@media (min-width: 1201px) and (max-width: 1480px) {
-  html:root body .site-chrome[data-scene="home"] .desktop-nav > a { padding-inline: 8px; }
-  .site-chrome[data-scene="home"] .brand strong span { display: none; }
-}
-
-/* The pressed button is rendered with the saved preference on the server.
-   It exists only on the home route, which also scopes the footer and day clock. */
-body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
-  --pixel-ink: #142139;
-  --pixel-paper: #fff1ce;
-  --pixel-mint: #96edc8;
-  --pixel-gold: #ffcc70;
-  --pixel-display: "Home Bitcount", var(--milk-mono), var(--font-sans);
-
+:root[data-pixel="on"] body:has(.v4) {
   .v4 {
     --milk-display: var(--pixel-display);
     --milk-white: var(--pixel-paper);
@@ -71,9 +7,6 @@ body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
     --milk-night: var(--pixel-ink);
   }
   .v4-hero {
-    background-color: #214958;
-    background-image: radial-gradient(circle at 2px 2px, #81b8ac42 1.5px, transparent 1.6px);
-    background-size: 20px 20px;
     border-bottom: 5px solid var(--pixel-ink);
   }
   .v4-hero::before {
@@ -88,7 +21,7 @@ body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
   .v4-title, .v4-scene-title, .mk-rollcall-head h2 { text-shadow: 3px 3px 0 #101b32; }
   .v4-proof ul { background: var(--pixel-mint); border-block-end: 4px solid var(--pixel-ink); }
   .v4-proof li + li { border-inline-start: 2px solid #14213955; }
-  .v4-proof strong, .v4-clock { font-family: "Home Bitcount", monospace; font-weight: 700; }
+  .v4-proof strong, .v4-clock { font-family: "Site Bitcount", monospace; font-weight: 700; }
   .v4-clock { color: var(--pixel-mint); text-shadow: 3px 3px 0 #315263; }
   .v4-stage, .mk-rollcall, .milk-footer { background: var(--pixel-ink); }
   .v4-scene-tag { color: var(--pixel-mint); }
@@ -109,54 +42,21 @@ body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
     image-rendering: pixelated;
     filter: none;
   }
-  .mk-naiwa-figure img { content: url("/assets/home-pixels/sit.png"); }
-  .v4-pair [data-member="liangzai"] img { content: url("/assets/home-pixels/liangzai.png"); }
-  .v4-pair [data-member="naiwa"] img { content: url("/assets/home-pixels/naiwa.png"); }
-  .v4-cover { content: url("/assets/home-pixels/cover.png"); }
-  .v4-listener { content: url("/assets/home-pixels/listen.png"); }
-  .milk-footer-sleeper { content: url("/assets/home-pixels/sleep.png"); }
-  .mk-roster img { content: var(--pixel-portrait); }
-  .v4-clock-face img { content: url("/assets/home-pixels/sit.png"); image-rendering: pixelated; }
+  .v4-clock-face img { image-rendering: pixelated; }
   .v4-agenda a[aria-current="location"] time { color: var(--pixel-mint); }
   .v4-agenda a[aria-current="location"]::before { background: var(--pixel-mint); }
   .v4-hero .v4-certificate-link { border-radius: 0; }
 }
 
-html:root body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) .site-chrome {
-  background: #fff1ce;
-  border-bottom: 3px solid #142139;
-  --milk-ink: #142139;
-  --milk-card: #fff9e8;
-  --milk-soft: #d5eee0;
-  --milk-rule: #73776d;
-  --milk-accent: #1d524d;
-  --milk-accent-soft: #c4ead5;
-  --milk-dim: #465052;
-  --milk-cobalt: #214958;
-  --milk-cobalt-deep: #183943;
-  --milk-white: #fff1ce;
-}
-html:root body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) .site-chrome :is(.desktop-nav a, .home-pixel-toggle, .jump-trigger, .menu-toggle, .language-picker, .site-settings-panel) { border-radius: 0; }
-
 @media (width < 900px) {
-  body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
+  :root[data-pixel="on"] body:has(.v4) {
     .v4-hero::before { height: 18px; }
     .v4-hero .mk-bubble::after { background: var(--pixel-paper); box-shadow: -2px 2px 0 var(--pixel-ink); }
     .v4-proof li:nth-child(odd) { border-inline-start: 0; }
   }
 }
 
-:root[data-theme="midnight"] body:has(.home-pixel-toggle[aria-pressed="true"]):not(:has(.home-world-alt)) {
+:root[data-theme="midnight"][data-pixel="on"] body {
   .v4-hero { background-color: #112d35; }
   .v4-proof ul { background: #253a42; color: var(--pixel-mint); }
-  .site-chrome {
-    background: #192a34;
-    --milk-ink: #ffefca;
-    --milk-card: #213944;
-    --milk-soft: #29444b;
-    --milk-rule: #75948c;
-    --milk-accent: #96edc8;
-    --milk-accent-soft: #304d49;
-    --milk-dim: #c0cdc4;
-  }
 }
