@@ -1,0 +1,119 @@
+.milk-fm {
+  --fm-ink: #172c26;
+  --fm-paper: #f6edd9;
+  --fm-key: #ffd56d;
+  --fm-dim: #4c5c49;
+  color: var(--fm-ink);
+  background: #e9edcf;
+  background-image: radial-gradient(ellipse at 85% 18%, #f9eab4 0, transparent 43%), repeating-linear-gradient(0deg, transparent 0 5px, #33433009 5px 6px);
+  font-family: system-ui, sans-serif;
+  padding: clamp(28px, 5.2vw, 76px) 0 42px;
+  min-height: 75vh;
+}
+.milk-fm[data-tone="mint"] { --fm-key: #b8e0ba; }
+.milk-fm[data-tone="rose"] { --fm-key: #fbc0a7; }
+.milk-fm[data-tone="moon"] { --fm-key: #d9ccf9; }
+.milk-fm *, .milk-fm *::before, .milk-fm *::after { box-sizing: border-box; }
+.milk-fm-frame { width: min(1160px, calc(100% - clamp(24px, 8vw, 110px))); margin: 0 auto; }
+.milk-fm-header { position: relative; margin-bottom: clamp(22px, 4vw, 42px); }
+.milk-fm-kicker, .milk-fm-label, .milk-fm-display, .milk-fm-device, .milk-fm-stamp { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 750; letter-spacing: .075em; }
+.milk-fm-kicker { display: flex; align-items: center; gap: 12px; font-size: .75rem; margin: 0 0 .55rem; color: #42523e; }
+.milk-fm-kicker span { width: 12px; height: 12px; border: 3px solid #94342b; border-radius: 50%; background: #ed8958; }
+.milk-fm-stamp { position: absolute; right: 0; top: 38px; display: grid; place-items: center; width: 100px; height: 86px; border: 2px solid #567350; border-radius: 50%; transform: rotate(8deg); text-align: center; color: #3b6949; font-size: .78rem; line-height: 1.35; }
+.milk-fm-header h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 5.8rem); letter-spacing: -.085em; line-height: 1.13; font-weight: 950; padding-right: 115px; }
+.milk-fm-header h1 span { display: inline-block; margin-inline-end: .28em; font-family: Georgia, ui-serif, serif; white-space: nowrap; letter-spacing: -.105em; }
+.milk-fm-header h1 i { font-style: italic; color: #a8362d; }
+.milk-fm-intro { margin: .8rem 0 0; color: #394d40; font-size: clamp(.9rem, 2vw, 1.15rem); }
+.milk-fm-console {
+  display: grid; grid-template-columns: minmax(280px, 4fr) minmax(0, 7fr); gap: clamp(13px, 2vw, 28px); align-items: stretch;
+  padding: clamp(12px, 2.5vw, 28px); background: #263b32; border: 1px solid #0e251e; border-radius: 28px 28px 20px 20px;
+  box-shadow: inset 0 2px 0 #71816a, 0 9px 0 #17261f, 0 16px 36px #283a2b45;
+}
+.milk-fm-tuner { min-width: 0; padding: clamp(16px, 2.1vw, 25px); border-radius: 17px; border: 1px solid #74856c; background: linear-gradient(151deg, #f5efd6, #e0d7b4 87%); }
+.milk-fm-label { margin: 0; font-size: .79rem; color: #354c40; }
+.milk-fm-display {
+  display: grid; grid-template-columns: max-content 1fr max-content; align-items: center; gap: 10px; margin-top: 12px;
+  padding: 10px 12px; border-radius: 9px; background: #172d27; box-shadow: inset 0 0 0 1px #345c4d;
+  color: #cdf5c9; font-size: .68rem;
+}
+.milk-fm-display strong { color: var(--fm-key); font-size: clamp(1.55rem, 3.7vw, 3.35rem); justify-self: center; letter-spacing: -.07em; line-height: 1.05; }
+.milk-fm-signal { display: flex; align-items: end; gap: 2px; height: 16px; }
+.milk-fm-signal i { width: 3px; background: #acdcab; height: 5px; }
+.milk-fm-signal i:nth-child(2) { height: 8px; }
+.milk-fm-signal i:nth-child(3) { height: 12px; }
+.milk-fm-signal i:nth-child(4) { height: 16px; }
+.milk-fm-knob {
+  aspect-ratio: 1; width: min(56%, 158px); display: grid; place-items: center; margin: 22px auto 12px;
+  border-radius: 50%; background: repeating-conic-gradient(#5d6650 0deg 1deg, transparent 1deg 11deg), #cac3a0;
+  border: 1px solid #817d61; box-shadow: 0 4px 9px #20312924; cursor: pointer; padding: 0;
+}
+.milk-fm-knob:hover .milk-fm-knob-body { box-shadow: 0 4px 11px #16291e9c, inset 0 0 0 2px #fff7df50; }
+.milk-fm-knob-body { width: 81%; height: 81%; position: relative; border-radius: 50%; background: radial-gradient(circle, #4a6052 0 38%, #879a76 39%, #365345 43%, #263d34 71%, #b2b394 72%); border: 1px solid #43594c; box-shadow: 0 4px 8px #16291e70; transition: transform .35s cubic-bezier(.1,.78,.3,1); }
+.milk-fm-knob-body i { position: absolute; width: 5px; height: 17%; top: 7%; left: calc(50% - 2.5px); border-radius: 4px; background: var(--fm-key); }
+.milk-fm-range { display: block; width: 100%; accent-color: #283d2c; margin: 0 auto 12px; min-height: 34px; cursor: ew-resize; }
+.milk-fm-bands { min-inline-size: 0; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.milk-fm-band { position: relative; display: block; min-width: 0; cursor: pointer; }
+.milk-fm-band span { display: flex; flex-direction: column; justify-content: center; min-height: 53px; padding: .4rem .58rem; border: 1px solid #8e936d; border-radius: 5px; color: #20372a; background: #fdf3d5; font-size: .82rem; line-height: 1.3; font-weight: 800; }
+.milk-fm-band span time { display: block; font: .7rem ui-monospace,monospace; color: #455c4a; margin-bottom: 2px; }
+.milk-fm-band input:checked + span { background: #254333; color: #fff9e6; border-color: #254333; }
+.milk-fm-band input:checked + span time { color: var(--fm-key); }
+.milk-fm-speaker { margin: 18px 0 8px; height: 40px; background-image: radial-gradient(circle, #435743 1.5px, transparent 2px); background-size: 9px 9px; border-radius: 3px; }
+.milk-fm-device { margin: 0; color: #495842; font-size: .56rem; }
+.milk-fm-programme {
+  display: flex; flex-direction: column; min-width: 0; padding: clamp(12px, 2vw, 20px);
+  border-radius: 17px; border: 1px solid #a8a278; background: var(--fm-paper);
+}
+.milk-fm-programme-top { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding: 2px 0 12px; }
+.milk-fm-programme-top > span { font-size: .76rem; color: #4e6050; text-align: right; }
+.milk-fm-stage {
+  overflow: hidden; min-height: clamp(230px, 25vw, 310px); position: relative; display: flex; align-items: end;
+  isolation: isolate; border-radius: 9px; color: #fcf0d3; background: #19352d; border: 1px solid #1f3b31;
+  padding: clamp(15px, 2.7vw, 30px);
+}
+.milk-fm-stage::before {
+  content: ""; z-index: -1; position: absolute; inset: 0;
+  background: repeating-radial-gradient(ellipse at 79% 53%, transparent 0 22px, #e2f4ab38 23px 24px, transparent 25px 39px), linear-gradient(115deg,#192f28 0%,#346b51 65%,#28513b);
+  mask-image: linear-gradient(90deg,transparent,black 33%);
+}
+.milk-fm-stage-copy { width: 63%; z-index: 2; }
+.milk-fm-stage-copy p { font: 750 .8rem ui-monospace, monospace; color: var(--fm-key); margin: 0 0 .55rem; }
+.milk-fm-stage-copy h2 { font-size: clamp(1.45rem, 3.1vw, 2.75rem); letter-spacing: -.055em; line-height: 1.06; margin: 0 0 .85rem; font-weight: 900; overflow-wrap: anywhere; }
+.milk-fm-stage-copy span { color: #e0f0d6; font-size: .8rem; }
+.milk-fm-portrait { position: absolute; inset: 0 0 0 auto; width: 48%; display: flex; justify-content: end; align-items: end; }
+.milk-fm-portrait img { width: 100%; height: 102%; max-width: none; object-fit: contain; object-position: 89% bottom; filter: drop-shadow(0 7px 8px #10251d9c); }
+.milk-fm-transport { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 15px; padding: 14px 0; border-bottom: 1px dashed #a2a27e; }
+.milk-fm-play { display: flex; align-items: center; justify-content: center; gap: 10px; color: #fffbeb; background: #963627; border: 1px solid #782619; border-radius: 999px; padding: .62rem .97rem; font-weight: 850; font-size: .88rem; cursor: pointer; min-height: 44px; white-space: nowrap; }
+.milk-fm-play span { font-size: .68rem; }
+.milk-fm-transport p { color: #485c45; font-size: .79rem; margin: 0; }
+.milk-fm-transcript { padding: 12px 0 8px; }
+.milk-fm-transcript h3 { margin: 0 0 .4rem; font-size: .85rem; color: #294938; }
+.milk-fm-transcript p { margin: 0; color: #26382e; font-size: .95rem; line-height: 1.7; }
+.milk-fm-route { align-self: start; display: flex; min-height: 44px; gap: 10px; align-items: center; color: #1c503b; font-size: .86rem; font-weight: 850; text-decoration: underline; text-underline-offset: .15em; margin-top: auto; }
+.milk-fm-footer { display: flex; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; color: #3c513e; margin-top: 26px; font-size: .81rem; line-height: 1.7; }
+.milk-fm-footer p { margin: 0; }
+.milk-fm-footer a { color: #274e32; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
+.milk-fm :is(button,a,input):focus-visible, .milk-fm-band input:focus-visible + span { outline: 3px solid #006293; outline-offset: 3px; }
+.milk-fm .milk-fm-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.milk-fm[data-playing="yes"] .milk-fm-signal i { animation: milk-fm-level .85s alternate infinite ease-in-out; transform-origin: bottom; }
+.milk-fm[data-playing="yes"] .milk-fm-signal i:nth-child(odd) { animation-delay: -.34s; }
+@keyframes milk-fm-level { to { transform: scaleY(.35); } }
+@media (max-width: 740px) {
+  .milk-fm-stamp { display: none; }
+  .milk-fm-header h1 { padding-right: 0; }
+  .milk-fm-console { grid-template-columns: minmax(0, 1fr); }
+  .milk-fm-knob { display: none; }
+  .milk-fm-speaker { display: none; }
+  .milk-fm-device { margin-top: 12px; }
+  .milk-fm-display strong { font-size: clamp(1.7rem, 7vw, 2.7rem); }
+  .milk-fm-range { margin-top: 3px; }
+}
+@media (max-width: 395px) {
+  .milk-fm-frame { width: calc(100% - 22px); }
+  .milk-fm-stage { min-height: 196px; }
+  .milk-fm-stage-copy { width: 67%; }
+  .milk-fm-stage-copy p { font-size: .68rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .milk-fm .milk-fm-knob-body { transition: none; }
+  .milk-fm[data-playing="yes"] .milk-fm-signal i { animation: none; }
+}
