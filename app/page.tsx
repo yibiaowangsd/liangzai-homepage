@@ -5,6 +5,7 @@ import { resolveHomeWorld } from "./home-worlds/worlds";
 import Town from "./home-worlds/Town";
 import Paper from "./home-worlds/Paper";
 import Radio from "./home-worlds/Radio";
+import Origami from "./home-worlds/Origami";
 import { locales } from "./i18n/locales";
 import { getSiteLanguage } from "./i18n/site-language";
 
@@ -29,7 +30,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       <WorldSwitch active={active} chinese={locale === "zh-CN"} />
       {active === "original" ? <QuantumHome /> :
         <div className="home-world-alt" lang="zh-CN">
-          {active === "town" ? <Town /> : active === "paper" ? <Paper /> : <Radio />}
+          {active === "town" ? <Town /> : active === "paper" ? <Paper /> : active === "radio" ? <Radio /> : <Origami />}
         </div>}
     </>
   );
