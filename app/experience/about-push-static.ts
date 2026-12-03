@@ -7,6 +7,7 @@ runPageArrival();
 // An iframe preview followed by a top-level visit loads and reveals About twice.
 let busy = false;
 document.addEventListener("click", event => {
+  if (document.documentElement.dataset.theme === "shakespeare") return;
   if (!(event.target instanceof Element) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
   const link = event.target.closest<HTMLAnchorElement>('a[href]');
   if (!link || link.target || link.hasAttribute('download')) return;

@@ -3,6 +3,7 @@
     "brand": { "name": "リャンザイ", "tagline": "技術ニュースと実践", "home": "リャンザイのホーム", "skip": "メインコンテンツへ移動" },
     "nav": { "label": "メインナビゲーション", "home": "ホーム" },
     "settings": {
+      "shakespeare": "シェイクスピア劇場",
       "pixel": "ドット絵",
       "language": "言語を選択", "button": "設定", "open": "表示設定を開く", "title": "表示設定",
       "theme": "テーマ", "paper": "ペーパー", "midnight": "ミッドナイト",

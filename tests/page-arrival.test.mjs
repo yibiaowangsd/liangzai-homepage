@@ -4,7 +4,7 @@ import { runPageArrival } from '../app/experience/page-arrival.ts';
 
 function environment(pathname = '/archive') {
   const previous = new Map();
-  const document = Object.assign(new EventTarget(), { hidden: false });
+  const document = Object.assign(new EventTarget(), { hidden: false, documentElement: { dataset: {} } });
   const window = new EventTarget();
   const reduced = Object.assign(new EventTarget(), { matches: false });
   let paused = false;

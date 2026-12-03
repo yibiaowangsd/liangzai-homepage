@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useContext, type ReactNode } from "react";
+import { createElement, createContext, useContext, type ReactNode } from "react";
 import { defaultLocale, type Locale } from "./locales";
 import type { Messages } from "./site-language";
 
@@ -22,5 +22,5 @@ export function PageLanguage({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { locale } = useSiteLanguage();
   const contentLanguage = path === "/" || path === "/about" ? locale : defaultLocale;
-  return <div lang={contentLanguage} style={{ display: "contents" }}>{children}</div>;
+  return createElement("milk-playhouse", { lang: contentLanguage, "data-route": path }, children);
 }

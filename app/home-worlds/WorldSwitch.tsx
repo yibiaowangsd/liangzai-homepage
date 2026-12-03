@@ -12,6 +12,9 @@ export default function WorldSwitch({ active, chinese }: { active: HomeWorld; ch
             <span aria-hidden="true">{world.mark}</span> {chinese ? world.name : world.english}
           </Link>
         ))}
+        <Link prefetch={false} href="/?style=shakespeare" data-open-theatre>
+          {chinese ? "莎士比亚剧场" : "Shakespeare Theatre"}
+        </Link>
       </div>
     </nav>
   );

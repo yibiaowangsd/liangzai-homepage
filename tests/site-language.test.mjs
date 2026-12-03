@@ -68,7 +68,7 @@ test("the homepage and about page render the language selected by the visitor", 
   }
   const articles = await render("/archive", "fr");
   assert.match(articles, /<html lang="fr"/);
-  assert.match(articles, /<div lang="zh-CN" style="display:contents">/);
+  assert.match(articles, /<milk-playhouse lang="zh-CN" data-route="[^"]+">/);
   assert.match(await render("/", "__proto__"), /<html lang="zh-CN"/);
   assert.match(await render("/"), /<html lang="zh-CN"/);
   assert.equal(fetchNews.mock.callCount(), codes.length + 2);

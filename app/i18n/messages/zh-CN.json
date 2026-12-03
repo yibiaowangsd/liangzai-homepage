@@ -3,6 +3,7 @@
     "brand": { "name": "量仔", "tagline": "前沿新闻与技术实践", "home": "量仔首页", "skip": "跳到主要内容" },
     "nav": { "label": "主导航", "home": "首页" },
     "settings": {
+      "shakespeare": "莎士比亚剧场",
       "pixel": "像素风",
       "language": "选择语言", "button": "设置", "open": "打开显示设置", "title": "显示设置",
       "theme": "页面主题", "paper": "纸白", "midnight": "午夜",

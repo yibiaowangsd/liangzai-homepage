@@ -3,6 +3,7 @@
     "brand": { "name": "량짜이", "tagline": "기술 뉴스와 실습", "home": "량짜이 홈페이지", "skip": "본문으로 건너뛰기" },
     "nav": { "label": "주 메뉴", "home": "홈" },
     "settings": {
+      "shakespeare": "셰익스피어 극장",
       "pixel": "픽셀 아트",
       "language": "언어 선택", "button": "설정", "open": "표시 설정 열기", "title": "표시 설정",
       "theme": "테마", "paper": "종이", "midnight": "한밤중",

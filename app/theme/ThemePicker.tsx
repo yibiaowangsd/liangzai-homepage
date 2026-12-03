@@ -31,6 +31,7 @@ export default function ThemePicker() {
       >
         <option value="paper">{settings.paper}</option>
         <option value="midnight">{settings.midnight}</option>
+        <option value="shakespeare">{settings.shakespeare}</option>
       </select>
     </label>
   );

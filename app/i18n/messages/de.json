@@ -3,6 +3,7 @@
     "brand": { "name": "Liangzai", "tagline": "Techniknachrichten und praktische Experimente", "home": "Liangzais Startseite", "skip": "Zum Hauptinhalt springen" },
     "nav": { "label": "Hauptnavigation", "home": "Start" },
     "settings": {
+      "shakespeare": "Shakespeare-Theater",
       "pixel": "Pixelstil",
       "language": "Sprache auswählen", "button": "Optionen", "open": "Anzeigeoptionen öffnen", "title": "Anzeigeoptionen",
       "theme": "Farbschema", "paper": "Papier", "midnight": "Mitternacht",

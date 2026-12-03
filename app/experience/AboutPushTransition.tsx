@@ -27,7 +27,7 @@ export default function AboutPushTransition() {
     let warmed = false;
     const warmController = new AbortController();
     const aboutLink = (target: EventTarget | null) => {
-      if (!(target instanceof Element)) return null;
+      if (document.documentElement.dataset.theme === "shakespeare" || !(target instanceof Element)) return null;
       const link = target.closest<HTMLAnchorElement>("a[href]");
       if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return null;
       const url = new URL(link.href, location.href);

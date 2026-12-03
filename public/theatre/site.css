@@ -1,0 +1,39 @@
+milk-playhouse { display: contents; }
+html[data-theme="shakespeare"] {
+  --theme-bg: #f5eddb; --theme-surface: #fff8e9; --theme-ink: #30221e;
+  --theme-muted: #665346; --theme-border: #c8b698; --theme-accent: #78243b;
+  --theme-on-accent: #fff8e9; --milk-night: #301117; --milk-night-soft: #491b24;
+  --milk-cobalt: #78243b; --milk-cobalt-deep: #59182a; --milk-butter: #edd498;
+}
+html[data-theme="shakespeare"] milk-playhouse:defined { display: block; min-width: 0; }
+html[data-theme="shakespeare"] body .site-chrome.site-chrome {
+  background: #301117; color: #f7e9c9; border-bottom: 1px solid #9b7650;
+  --milk-ink: #f7e9c9; --milk-dim: #d8c7aa; --milk-card: #401e25;
+  --milk-soft: #522932; --milk-rule: #876451; --milk-accent: #eed6a0;
+  --milk-accent-soft: #5a3037; --milk-cobalt: #f0dbb1; --milk-white: #351a20;
+}
+html[data-theme="shakespeare"] body .site-chrome .menu-toggle:hover { background: #ffecca; color: #301117; }
+html[data-theme="shakespeare"] body .site-settings-panel {
+  --milk-ink: #30221e; --milk-dim: #665346; --milk-card: #fff8e9;
+  --milk-soft: #eee3cb; --milk-accent: #78243b; --milk-rule: #c8b698;
+  color: #30221e; background: #fff8e9;
+}
+html[data-theme="shakespeare"] :is(.home-pixel-toggle,.milk-gauge) { display: none !important; }
+html[data-theme="shakespeare"]:has(milk-playhouse[data-onstage]) .milk-footer { display: none; }
+html[data-theme="shakespeare"] body { background: #28151a; }
+html[data-theme="shakespeare"] .site-chrome .brand strong,
+html[data-theme="shakespeare"] .site-chrome .desktop-nav > a { font-family: Georgia, "Songti SC", SimSun, serif; }
+
+html[data-theme="shakespeare"] [data-play-leaves] {
+  display: grid !important; grid-template-columns: none; grid-auto-flow: column;
+  grid-auto-columns: 100%; gap: 0; align-items: start; padding: 0;
+  width: 100%; height: var(--leaf-height, auto); overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin;
+}
+html[data-theme="shakespeare"] [data-play-leaves] > :not(script,style,template) {
+  box-sizing: border-box; width: 100%; min-width: 0; max-width: none;
+  scroll-snap-align: start; margin: 0;
+}
+html[data-theme="shakespeare"] [data-play-leaves] :is([data-reveal],[data-parallax]) {
+  opacity: 1 !important; visibility: visible !important; transform: none !important;
+}

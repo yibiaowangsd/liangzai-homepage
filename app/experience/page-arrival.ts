@@ -10,7 +10,7 @@ export function runPageArrival(pathname = location.pathname) {
   const paused = () => {
     try { return localStorage.getItem("liangzai-motion") === "paused"; } catch { return false; }
   };
-  if (!shouldEnterPage(pathname) || document.hidden || reduced.matches || paused()) return () => {};
+  if (document.documentElement.dataset.theme === "shakespeare" || !shouldEnterPage(pathname) || document.hidden || reduced.matches || paused()) return () => {};
   const content = document.querySelector<HTMLElement>("#main-content, body > .page");
   if (!content) return () => {};
 

@@ -8,6 +8,7 @@
   var palettes = {
     paper: "#F6F5EF",
     midnight: "#101820",
+    shakespeare: "#301117",
   };
   var root = document.documentElement;
 
@@ -25,6 +26,12 @@
   }
 
   var preference = readPreference("paper");
+
+  // A programme link can open the theatre directly, including on a first visit.
+  if (window.location && new URLSearchParams(window.location.search).get("style") === "shakespeare") {
+    preference = "shakespeare";
+    try { window.localStorage.setItem(storageKey, preference); } catch {}
+  }
 
   function syncControls() {
     document.querySelectorAll('[data-theme-select="static"]').forEach(function (select) {
@@ -46,6 +53,13 @@
   function setPreference(value) {
     if (!isTheme(value)) return;
     preference = value;
+    if (value !== "shakespeare" && window.location) {
+      var url = new URL(window.location.href);
+      if (url.searchParams.get("style") === "shakespeare") {
+        url.searchParams.delete("style");
+        window.history.replaceState(window.history.state, "", url);
+      }
+    }
     try {
       window.localStorage.setItem(storageKey, preference);
     } catch {

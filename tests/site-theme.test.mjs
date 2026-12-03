@@ -72,7 +72,7 @@ test('paper is the default and legacy themes safely migrate without touching app
 });
 
 test('both explicit palettes persist, ignore OS changes, and restore across documents', () => {
-  for (const theme of ['paper', 'midnight']) {
+  for (const theme of ['paper', 'midnight', 'shakespeare']) {
     const page = browser();
     const state = page.state;
     page.choose(theme);
@@ -110,7 +110,7 @@ test('React, native controls, blocked storage, BFCache and cross-tab changes syn
 test('both rendering paths load the same synchronous bootstrap and accessible native controls', async () => {
   const layout = await read('app/layout.tsx');
   assert.match(layout, /<html[^>]+suppressHydrationWarning/);
-  assert.match(layout, /<head>[\s\S]*<script src="\/theme\/site-theme\.js\?v=20261004-editorial"\s*\/>[\s\S]*<\/head>/);
+  assert.match(layout, /<head>[\s\S]*<script src="\/theme\/site-theme\.js\?v=20261203-theatre"\s*\/>[\s\S]*<\/head>/);
   assert.match(layout, /public\/theme\/site-theme\.css/);
   const picker = await read('app/theme/ThemePicker.tsx');
   assert.match(picker, /useSyncExternalStore/);
@@ -118,7 +118,7 @@ test('both rendering paths load the same synchronous bootstrap and accessible na
   for (const theme of ['paper', 'midnight']) assert.match(picker, new RegExp(`value="${theme}"`));
   for (const path of ['index.html', 'audit.html']) {
     const html = await read('public/pqc-practice/' + path);
-    const script = html.match(/<script[^>]+src="\/theme\/site-theme\.js\?v=20261004-editorial"[^>]*>/)?.[0];
+    const script = html.match(/<script[^>]+src="\/theme\/site-theme\.js\?v=20261203-theatre"[^>]*>/)?.[0];
     assert.ok(script);
     assert.doesNotMatch(script, /async|defer|type="module"/);
     assert.ok(html.indexOf(script) < html.indexOf('<body'));

@@ -3,6 +3,7 @@
     "brand": { "name": "Liangzai", "tagline": "Tech news and hands-on experiments", "home": "Liangzai home", "skip": "Skip to main content" },
     "nav": { "label": "Main navigation", "home": "Home" },
     "settings": {
+      "shakespeare": "Shakespeare Theatre",
       "pixel": "Pixel art",
       "language": "Choose a language", "button": "Settings", "open": "Open display settings", "title": "Display settings",
       "theme": "Theme", "paper": "Paper", "midnight": "Midnight",

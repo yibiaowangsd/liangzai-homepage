@@ -3,6 +3,7 @@
     "brand": { "name": "Liangzai", "tagline": "Actualité tech et expériences pratiques", "home": "Accueil de Liangzai", "skip": "Aller au contenu principal" },
     "nav": { "label": "Navigation principale", "home": "Accueil" },
     "settings": {
+      "shakespeare": "Théâtre Shakespeare",
       "pixel": "Pixel art",
       "language": "Choisir la langue", "button": "Réglages", "open": "Ouvrir les réglages d’affichage", "title": "Réglages d’affichage",
       "theme": "Thème", "paper": "Papier", "midnight": "Minuit",
