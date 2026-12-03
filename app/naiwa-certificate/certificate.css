@@ -93,6 +93,7 @@
 .nc-jump { display: inline-block; margin-top: 12px; color: var(--nc-green); text-decoration: underline; text-underline-offset: 3px; }
 .nc-form :disabled { opacity: .7; }
 .nc-credentials { grid-column: 1; min-width: 0; padding: clamp(16px, 2vw, 28px); border: 1px solid var(--nc-line); background: var(--nc-paper); }
+.nc-format { display: grid; gap: 5px; max-width: 20rem; margin: 14px 0; font-size: 14px; font-weight: 650; }
 .nc-credentials h2 { margin-bottom: 6px; font: 900 24px/1.4 var(--milk-display); scroll-margin-top: calc(var(--site-header-height, 75px) + 16px); }
 .nc-chains { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 17px; margin-top: 18px; }
 .nc-chains article { min-width: 0; padding: 14px; border: 1px dashed #a8ac9d; }

@@ -1,5 +1,6 @@
 import { BitString, ObjectIdentifier, OctetString, Utf8String } from "asn1js";
 import { AuthorityKeyIdentifier, BasicConstraints, Certificate, type RelativeDistinguishedNames } from "pkijs";
+import { certificateDer } from "./certificate-encoding.ts";
 import { MlDsaWorker } from "./ml-dsa-worker.ts";
 
 const ecdsaSha256 = "1.2.840.10045.4.3.2";
@@ -9,8 +10,7 @@ const algorithms: Record<string, string> = {
 };
 
 function parse(pem: string) {
-  const base64 = pem.replace("-----BEGIN CERTIFICATE-----", "").replace("-----END CERTIFICATE-----", "").replace(/\s/g, "");
-  return Certificate.fromBER(Uint8Array.from(atob(base64), c => c.charCodeAt(0)));
+  return Certificate.fromBER(certificateDer(pem));
 }
 
 function nameOf(dn: RelativeDistinguishedNames) {

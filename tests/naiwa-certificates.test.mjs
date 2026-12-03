@@ -6,6 +6,7 @@ import { readCertificate, verifyHolderSignature } from "../app/naiwa-certificate
 import { prepareRequest } from "../app/naiwa-certificate/enrollment.ts";
 import { NaiwaAuthority } from "../worker/naiwa-authority.ts";
 import { pem, readCsr } from "../app/naiwa-certificate/csr.ts";
+import { certificateDer } from "../app/naiwa-certificate/certificate-encoding.ts";
 import { csrFields } from "../app/naiwa-certificate/csr-fields.ts";
 
 // Relay the site's actual browser-worker messages to a Node thread in CI.
@@ -64,6 +65,8 @@ test("a durable Naiwa CA accepts signed CSRs, issues both profiles, and supports
     assert.deepEqual(await (await get(fresh,"/requests/"+id)).json(),receipt);
     for (const c of receipt.certificates) {
       const leaf = new X509Certificate(c.certificatePem), root = new X509Certificate(c.rootPem);
+      assert.deepEqual(Buffer.from(certificateDer(c.certificatePem)), leaf.raw);
+      assert.deepEqual(Buffer.from(certificateDer(c.rootPem)), root.raw);
       const f = readCertificate(c.certificatePem), rf = readCertificate(c.rootPem);
       assert.equal(f.subject,"奶蛙"); assert.equal(leaf.issuer,root.subject);
       assert.equal(f.version,3); assert.equal(f.ca,false);
