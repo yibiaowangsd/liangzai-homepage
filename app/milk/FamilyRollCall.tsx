@@ -21,7 +21,7 @@ export default function FamilyRollCall({ copy }: { copy: Messages["home"]["rollc
         <li key={id} data-member={id}>
           <Link className="mk-roster-card" href={familyMemberPath(id)} prefetch={false} draggable={false} tabIndex={repeat ? -1 : undefined}>
             <img src={image} width={width} height={height} alt="" loading="lazy" decoding="async" draggable={false} />
-            <span className="mk-roster-name" lang="zh-CN">{name}<i aria-hidden="true">→</i></span>
+            <span className="mk-roster-name" lang="zh-CN">{name}</span>
           </Link>
         </li>
       ))}

@@ -23,7 +23,7 @@ export default function NaiwaAsks({ copy }: { copy: Messages["home"]["naiwa"] })
     <div className="mk-naiwa">
       <div className="mk-bubble" key={index}>
         <p aria-live="polite">{ask}</p>
-        <Answer href={current.href}>{answer}<span aria-hidden="true"> →</span></Answer>
+        <Answer href={current.href}>{answer}</Answer>
       </div>
       <button type="button" className="mk-naiwa-figure" data-bounce={bounce % 2 ? "a" : "b"}
         aria-label={copy.action}

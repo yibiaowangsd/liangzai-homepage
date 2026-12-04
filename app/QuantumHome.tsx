@@ -40,12 +40,12 @@ export default async function QuantumHome() {
             <p className="v4-sub">我是 Yibiao。每天 08:10，这里更新一份抗量子密码与安全简报；中午，你能在浏览器里跑真算法；傍晚，认识住在这里的 {familyMembers.length} 位家人。</p>
             <div className="v4-cta">
               <Link className="milk-button" data-tone="butter" data-magnetic href="/news">读今天的简报</Link>
-              <Link prefetch={false} className="milk-link v4-day-link" href="#morning">先看看这一天</Link>
               <Link className="milk-link v4-certificate-link" href="/naiwa-certificate">{messages.chrome.destinations["/naiwa-certificate"].name}</Link>
+              <a className="milk-link v4-day-link" href="#morning">先看看这一天</a>
             </div>
           </div>
           <div className="v4-hero-naiwa" data-hero-naiwa><NaiwaAsks copy={home.naiwa} /></div>
-          <Link prefetch={false} className="v4-cue" href="#day-plan"><span className="v4-cue-desktop">往下滑，时钟会走</span><span className="v4-cue-mobile">{home.day.label}</span><i aria-hidden="true" /></Link>
+          <a className="v4-cue" href="#day-plan"><span className="v4-cue-desktop">往下滑，时钟会走</span><span className="v4-cue-mobile">{home.day.label}</span><i aria-hidden="true" /></a>
         </section>
 
         {/* SECTION: proof strip (count-up) */}
@@ -150,7 +150,6 @@ export default async function QuantumHome() {
                 <Link className="v4-certificate-ticket" href="/naiwa-certificate">
                   <span className="v4-ticket-stamp" aria-hidden="true"><img src="/assets/naiwa/mail.webp" width="760" height="1140" alt="" loading="lazy" /></span>
                   <span><strong>{messages.chrome.destinations["/naiwa-certificate"].name}</strong><small>{messages.chrome.destinations["/naiwa-certificate"].description}</small></span>
-                  <b aria-hidden="true">→</b>
                 </Link>
                 <p className="v4-more"><Link className="milk-link" href="/models">旋转查看角色模型</Link></p>
               </div>

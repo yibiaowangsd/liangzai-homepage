@@ -241,8 +241,7 @@ html:has([data-motion="paused"] .mk-opening) { scroll-behavior: auto; }
 .mk-roster img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; }
 .mk-roster [data-member="naiwa"] img { padding: 7%; background: radial-gradient(ellipse at 50% 48%, #eadfff, #a0b6f2 80%); }
 .mk-roster [data-member="nai-feng"] img { background: #8f909e; }
-.mk-roster-name { position: relative; display: block; padding: 10px 26px; font-size: clamp(15px, 1.2vw, 19px); font-weight: 700; text-align: center; }
-.mk-roster-name i { position: absolute; right: 12px; color: var(--milk-butter); font-style: normal; }
+.mk-roster-name { display: block; padding: 10px 12px; font-size: clamp(15px, 1.2vw, 19px); font-weight: 700; text-align: center; }
 
 .mk-rollcall[data-loop="true"] .mk-roster-viewport {
   overflow-x: auto;

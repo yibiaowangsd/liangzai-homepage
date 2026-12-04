@@ -245,6 +245,9 @@ try {
                   actions: rect(document.querySelector('.v4-hero .v4-cta')),
                   foot: rect(document.querySelector('.v4-cue')),
                   hero: rect(document.querySelector('.v4-hero')),
+                  overviewTop: document.querySelector('.v4-proof').getBoundingClientRect().top + window.scrollY,
+                  primaryDecoration: getComputedStyle(document.querySelector('.v4-hero .milk-button'), '::after').content,
+                  bubbleLabel: document.querySelector('.mk-bubble a').textContent,
                 } : null,
               };
             }, contentSelectors[path] || 'main');
@@ -273,6 +276,9 @@ try {
             }
             if (layout.home) {
               assert.ok(layout.home.size >= 30 && layout.home.size <= 128, `home title size ${layout.home.size}`);
+              assert.ok(layout.home.overviewTop >= viewport.height - 1, 'overview appears in the opening viewport');
+              assert.equal(layout.home.primaryDecoration, 'none', 'primary action has a generated decoration');
+              assert.doesNotMatch(layout.home.bubbleLabel, /[→↗]/);
               const { copy, art, figure } = layout.home;
               if (viewport.width >= 900) {
                 assert.ok(copy.right < art.left, 'home copy overlaps the character');
