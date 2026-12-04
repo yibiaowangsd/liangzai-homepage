@@ -1,0 +1,7 @@
+OpenSSL 3.5.9 29 Sep 2026
+X25519 slots=1 A=WANT_ASYNC B=WANT_ASYNC_JOB->WANT_ASYNC fd_reused=yes stale_A_rejected=yes duplicate_rejected=yes A_and_B_tls_verified=yes app_bytes=1+1
+X25519MLKEM768 slots=1 A=WANT_ASYNC B=WANT_ASYNC_JOB->WANT_ASYNC fd_reused=yes stale_A_rejected=yes duplicate_rejected=yes A_and_B_tls_verified=yes app_bytes=1+1
+X25519 slots=2 A=WANT_ASYNC B=WANT_ASYNC fd_reused=no stale_A_rejected=yes duplicate_rejected=yes A_and_B_tls_verified=yes app_bytes=1+1
+X25519MLKEM768 slots=2 A=WANT_ASYNC B=WANT_ASYNC fd_reused=no stale_A_rejected=yes duplicate_rejected=yes A_and_B_tls_verified=yes app_bytes=1+1
+
+Nine fresh reruns matched the output above (ten runs total).
