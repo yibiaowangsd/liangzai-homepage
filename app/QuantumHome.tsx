@@ -29,7 +29,7 @@ export default async function QuantumHome() {
   const home = messages.home;
   return (
     <MotionSurface className="mk-film">
-      <main id="main-content" className="milk mk-home v4">
+      <main id="main-content" className="milk mk-home v4" data-active-world="original">
         {/* SECTION: hero */}
         <section className="v4-hero" aria-labelledby="home-title" data-hero>
           <div className="v4-hero-copy">
@@ -56,6 +56,7 @@ export default async function QuantumHome() {
         {/* SECTION: stage (pinned day, four scenes) */}
         <section className="v4-stage" data-stage aria-label="一天四幕">
           <aside id="day-plan" className="v4-day-clock" aria-labelledby="v4-day-title">
+            <div className="v4-clock-track" aria-hidden="true"><i className="v4-clock-disc" /></div>
             <h2 id="v4-day-title">{home.day.label}</h2>
             <div className="v4-clock-display" aria-hidden="true">
               <div className="v4-clock-face">
@@ -72,6 +73,7 @@ export default async function QuantumHome() {
                 <span>{stop === "family" ? home.rollcall.title : home.day[stop][1]}</span>
               </Link></li>)}
             </ol></nav>
+            <div className="v4-clock-track" aria-hidden="true"><i className="v4-clock-disc" /></div>
           </aside>
           <div className="v4-scenes">
             <article className="v4-scene" id="morning" data-scene="0" data-time={dayTimes.morning}><div className="v4-scene-body">

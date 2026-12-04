@@ -18,6 +18,8 @@ export default function DayChoreo() {
     const stage = root.querySelector<HTMLElement>("[data-stage]");
     const clockContext = gsap.context(() => {
       const dial = root.querySelector<HTMLElement>(".v4-clock-display");
+      const housing = root.querySelector<HTMLElement>(".v4-day-clock");
+      const showTracks = matchMedia("(min-width: 900px) and (min-height: 651px)");
       const clock = root.querySelector<HTMLElement>("[data-clock]");
       const scenes = Array.from(root.querySelectorAll<HTMLElement>(".v4-scene[data-time]"));
       const stops = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-clock-stop]"));
@@ -37,6 +39,10 @@ export default function DayChoreo() {
             });
           }
           const local = (line - boxes[index].top) / boxes[index].height;
+          if (enabled && showTracks.matches && housing) {
+            const progress = (index + Math.min(1, Math.max(0, local))) / scenes.length;
+            housing.style.setProperty("--disc-progress", (.12 + .76 * progress).toFixed(4));
+          }
           // Hold each scheduled time while reading, then wind forward near the scene boundary.
           const t = enabled ? Math.min(1, Math.max(0, (local - .62) / .38)) : 0;
           const next = times[Math.min(index + 1, times.length - 1)];

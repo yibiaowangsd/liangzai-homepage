@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "량짜이", "tagline": "기술 뉴스와 실습", "home": "량짜이 홈페이지", "skip": "본문으로 건너뛰기" },
     "nav": { "label": "주 메뉴", "home": "홈" },
+    "homeStyles": {"button": "스타일", "label": "홈 화면 스타일", "original": "기본", "town": "밀크 마을", "paper": "아침 신문", "radio": "밀크 FM", "origami": "팝업북"},
     "settings": {
       "shakespeare": "셰익스피어 극장",
       "pixel": "픽셀 아트",

@@ -110,7 +110,7 @@ test('React, native controls, blocked storage, BFCache and cross-tab changes syn
 test('both rendering paths load the same synchronous bootstrap and accessible native controls', async () => {
   const layout = await read('app/layout.tsx');
   assert.match(layout, /<html[^>]+suppressHydrationWarning/);
-  assert.match(layout, /<head>[\s\S]*<script src="\/theme\/site-theme\.js\?v=20261203-pixels"\s*\/>[\s\S]*<\/head>/);
+  assert.match(layout, /<head>[\s\S]*<script src="\/theme\/site-theme\.js\?v=20261204-styles"\s*\/>[\s\S]*<\/head>/);
   assert.match(layout, /public\/theme\/site-theme\.css/);
   const picker = await read('app/theme/ThemePicker.tsx');
   assert.match(picker, /useSyncExternalStore/);

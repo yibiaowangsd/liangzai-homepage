@@ -113,6 +113,19 @@
     apply();
   });
 
+  window.addEventListener("liangzai:home-style", function (event) {
+    var style = event.detail;
+    if (style !== "original" && style !== "pixel" && style !== "shakespeare") return;
+    if (style !== "pixel") clearStyleLink("pixel");
+    if (style !== "shakespeare") clearStyleLink("shakespeare");
+    if (style === "shakespeare") {
+      setPreference(style);
+      return;
+    }
+    savePixel(style === "pixel");
+    setPreference(preference === "shakespeare" ? "paper" : preference);
+  });
+
   window.LiangzaiTheme = { setPreference: setPreference };
   window.addEventListener("liangzai:theme-request", function (event) {
     setPreference(event.detail);

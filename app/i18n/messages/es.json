@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "Liangzai", "tagline": "Noticias tecnológicas y experimentos prácticos", "home": "Inicio de Liangzai", "skip": "Ir al contenido principal" },
     "nav": { "label": "Navegación principal", "home": "Inicio" },
+    "homeStyles": {"button": "Estilo", "label": "Estilo de la página de inicio", "original": "Original", "town": "Pueblo de la Leche", "paper": "Gaceta matutina", "radio": "Radio Leche", "origami": "Libro desplegable"},
     "settings": {
       "shakespeare": "Teatro Shakespeare",
       "pixel": "Arte píxel",

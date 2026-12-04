@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "Liangzai", "tagline": "Techniknachrichten und praktische Experimente", "home": "Liangzais Startseite", "skip": "Zum Hauptinhalt springen" },
     "nav": { "label": "Hauptnavigation", "home": "Start" },
+    "homeStyles": {"button": "Stil", "label": "Startseitenstil", "original": "Original", "town": "Milchstädtchen", "paper": "Morgenzeitung", "radio": "Milchradio", "origami": "Pop-up-Buch"},
     "settings": {
       "shakespeare": "Shakespeare-Theater",
       "pixel": "Pixelstil",

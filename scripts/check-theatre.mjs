@@ -6,7 +6,7 @@ export async function checkTheatre(browser, base) {
     const page = await context.newPage();
     const house = page.locator('milk-playhouse');
     await page.goto(base);
-    await page.locator('[data-open-theatre]').click();
+    await page.getByRole('combobox', { name: '首页风格' }).selectOption('shakespeare');
     await house.locator('.scene h1').waitFor();
     await house.locator('[data-replay]').click();
     await house.locator('.curtain:not([hidden])').waitFor();

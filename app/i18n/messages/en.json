@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "Liangzai", "tagline": "Tech news and hands-on experiments", "home": "Liangzai home", "skip": "Skip to main content" },
     "nav": { "label": "Main navigation", "home": "Home" },
+    "homeStyles": {"button": "Style", "label": "Homepage styles", "original": "Original", "town": "Milk Town", "paper": "Morning Gazette", "radio": "Milk FM", "origami": "Pop-up Book"},
     "settings": {
       "shakespeare": "Shakespeare Theatre",
       "pixel": "Pixel art",

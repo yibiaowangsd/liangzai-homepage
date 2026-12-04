@@ -8,6 +8,7 @@ import { useSiteLanguage } from "../i18n/LocaleProvider";
 import LanguagePicker from "../i18n/LanguagePicker";
 import { destinations } from "./destinations";
 import JumpNavigation from "./JumpNavigation";
+import WorldSwitch from "../home-worlds/WorldSwitch";
 import ThemePicker from "../theme/ThemePicker";
 
 function NavigationLink({
@@ -76,13 +77,16 @@ function SiteSettings() {
     </section>}
   </div>;
 }
-function subscribePixel(notify: () => void) {
+function subscribeStyle(notify: () => void) {
   window.addEventListener("liangzai:theme-change", notify);
   return () => window.removeEventListener("liangzai:theme-change", notify);
 }
 
 export function SiteHeader({ initialPixel = false }: { initialPixel?: boolean }) {
-  const pixel = useSyncExternalStore(subscribePixel, () => document.documentElement.dataset.pixel === "on", () => initialPixel);
+  const mode = useSyncExternalStore(subscribeStyle, () => {
+    const { theme, pixel } = document.documentElement.dataset;
+    return theme === "shakespeare" ? theme : pixel === "on" ? "pixel" : "original";
+  }, () => initialPixel ? "pixel" : "original");
   const path = usePathname();
   const { locale, chrome } = useSiteLanguage();
   return (
@@ -121,9 +125,9 @@ export function SiteHeader({ initialPixel = false }: { initialPixel?: boolean })
         </nav>
         <div className="chrome-actions">
           <JumpNavigation onOpen={() => document.dispatchEvent(new Event("liangzai:close-settings"))} />
-          <button className="site-pixel-toggle" data-pixel-toggle="react" type="button" aria-label={chrome.settings.pixel} title={chrome.settings.pixel} aria-pressed={pixel}>
+          {path === "/" ? <WorldSwitch mode={mode} /> : <button className="site-pixel-toggle" data-pixel-toggle="react" type="button" aria-label={chrome.settings.pixel} title={chrome.settings.pixel} aria-pressed={mode === "pixel"}>
             <span aria-hidden="true" className="site-pixel-mark" /><span>{chrome.settings.pixel}</span>
-          </button>
+          </button>}
           <LanguagePicker />
           <SiteSettings key={path} />
         </div>

@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "リャンザイ", "tagline": "技術ニュースと実践", "home": "リャンザイのホーム", "skip": "メインコンテンツへ移動" },
     "nav": { "label": "メインナビゲーション", "home": "ホーム" },
+    "homeStyles": {"button": "スタイル", "label": "ホームのスタイル", "original": "オリジナル", "town": "ミルクタウン", "paper": "朝刊", "radio": "ミルク FM", "origami": "飛び出す絵本"},
     "settings": {
       "shakespeare": "シェイクスピア劇場",
       "pixel": "ドット絵",

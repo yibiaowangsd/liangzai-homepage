@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "量仔", "tagline": "前沿新闻与技术实践", "home": "量仔首页", "skip": "跳到主要内容" },
     "nav": { "label": "主导航", "home": "首页" },
+    "homeStyles": {"button": "风格", "label": "首页风格", "original": "原版", "town": "奶家小镇", "paper": "晨间小报", "radio": "奶家电台", "origami": "立体折纸"},
     "settings": {
       "shakespeare": "莎士比亚剧场",
       "pixel": "像素风",

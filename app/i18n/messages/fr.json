@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "Liangzai", "tagline": "Actualité tech et expériences pratiques", "home": "Accueil de Liangzai", "skip": "Aller au contenu principal" },
     "nav": { "label": "Navigation principale", "home": "Accueil" },
+    "homeStyles": {"button": "Style", "label": "Style de la page d’accueil", "original": "Original", "town": "Village du lait", "paper": "Gazette du matin", "radio": "Radio Lait", "origami": "Livre animé"},
     "settings": {
       "shakespeare": "Théâtre Shakespeare",
       "pixel": "Pixel art",

@@ -41,7 +41,7 @@ export default async function RootLayout({
         <meta name="theme-color" content="#F6F5EF" suppressHydrationWarning />
         {/* Synchronous by design: a saved theme must apply before the first paint. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/theme/site-theme.js?v=20261203-pixels" />
+        <script src="/theme/site-theme.js?v=20261204-styles" />
         <script defer type="module" src="/theatre/playhouse.js" />
       </head>
       <body className="studio-theme">

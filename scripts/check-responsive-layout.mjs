@@ -326,12 +326,14 @@ try {
         await settings.waitFor({ state: 'hidden' });
       }
       await page.goto(base, { waitUntil: 'networkidle' });
-      const pixel = page.getByRole('button', { name: '像素风', exact: true });
-      await pixel.click();
+      const styles = page.getByRole('combobox', { name: '首页风格' });
+      await styles.selectOption('pixel');
       await page.reload({ waitUntil: 'networkidle' });
-      assert.equal(await pixel.getAttribute('aria-pressed'), 'true', 'the homepage remembers pixel art');
-      await pixel.press('Space');
-      assert.equal(await pixel.getAttribute('aria-pressed'), 'false', 'the keyboard restores the original style');
+      assert.equal(await styles.inputValue(), 'pixel', 'the homepage remembers pixel art');
+      await styles.focus();
+      await styles.press('Home');
+      await styles.press('Enter');
+      assert.equal(await styles.inputValue(), 'original', 'the keyboard restores the original style');
       // Other pages and the standalone lab retain their shared palette.
       await page.goto(base + '/news', { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: '打开显示设置', exact: true }).click();

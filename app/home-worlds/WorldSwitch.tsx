@@ -1,21 +1,45 @@
-import Link from "next/link";
-import { homeWorlds, type HomeWorld } from "./worlds";
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useSiteLanguage } from "../i18n/LocaleProvider";
+import { homeWorlds, resolveHomeWorld } from "./worlds";
 import "./world-switch.css";
 
-export default function WorldSwitch({ active, chinese }: { active: HomeWorld; chinese: boolean }) {
+export default function WorldSwitch({ mode }: { mode: string }) {
+  const { chrome: { settings, homeStyles } } = useSiteLanguage();
+  const params = useSearchParams();
+  const worlds = params.getAll("world");
+  const world = resolveHomeWorld(worlds.length === 1 ? worlds[0] : undefined);
+  const active = mode === "shakespeare" || world === "original" ? mode : world;
+
+  function choose(value: string) {
+    const layout = homeWorlds.find(item => item.id === value);
+    if (layout && layout.id !== world) {
+      window.dispatchEvent(new CustomEvent("liangzai:home-style", { detail: "original" }));
+      window.location.assign(layout.href);
+    } else if (!layout && world !== "original") {
+      window.location.assign("/?style=" + value);
+    } else {
+      window.dispatchEvent(new CustomEvent("liangzai:home-style", { detail: layout ? "original" : value }));
+      if (value === "shakespeare") {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        document.querySelector("milk-playhouse")?.shadowRoot?.querySelector<HTMLElement>(".rail")?.focus({ preventScroll: true });
+      }
+    }
+  }
+
   return (
-    <nav className="home-world-switch" data-active-world={active} aria-label={chinese ? "首页风格" : "Homepage styles"}>
-      <div className="home-world-switch-inner">
-        <span className="home-world-switch-label">{chinese ? "换个逛法" : "Explore differently"}</span>
-        {homeWorlds.map((world) => (
-          <Link key={world.id} href={world.href} prefetch={false} aria-current={active === world.id ? "page" : undefined}>
-            <span aria-hidden="true">{world.mark}</span> {chinese ? world.name : world.english}
-          </Link>
-        ))}
-        <Link prefetch={false} href="/?style=shakespeare" data-open-theatre>
-          {chinese ? "莎士比亚剧场" : "Shakespeare Theatre"}
-        </Link>
-      </div>
-    </nav>
+    <label className="site-pixel-toggle home-style-picker">
+      <span aria-hidden="true" className="site-pixel-mark" />
+      <span aria-hidden="true" className="home-style-caption">{homeStyles.button}</span>
+      <select aria-label={homeStyles.label} value={active} onChange={event => choose(event.currentTarget.value)}>
+        <option value="original">{homeStyles.original}</option>
+        <option value="pixel">{settings.pixel}</option>
+        {homeWorlds.slice(1).map(item =>
+          <option key={item.id} value={item.id}>{homeStyles[item.id]}</option>
+        )}
+        <option value="shakespeare">{settings.shakespeare}</option>
+      </select>
+    </label>
   );
 }

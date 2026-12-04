@@ -5,16 +5,22 @@ export async function checkSitePixels(browser, base) {
   try {
     await context.addCookies([{ name: 'liangzai-home-pixel', value: '1', url: base }]);
     const page = await context.newPage();
+    const styles = page.getByRole('combobox', { name: '首页风格' });
     const toggle = page.getByRole('button', { name: '像素风', exact: true });
     async function pressed(expected) {
-      await page.locator('[data-pixel-toggle][aria-pressed="' + expected + '"]').waitFor();
+      if (new URL(page.url()).pathname === '/') {
+        await styles.waitFor();
+        assert.equal(await styles.inputValue() === 'pixel', expected);
+      } else {
+        await page.locator('[data-pixel-toggle][aria-pressed="' + expected + '"]').waitFor();
+      }
       assert.equal(await page.locator('html').getAttribute('data-pixel'), expected ? 'on' : 'off');
     }
     await page.goto(base + '/');
     await pressed(true);
     await page.getByRole('link', { name: /读今天的简报/ }).click();
-    await pressed(true);
     await page.waitForURL(base + '/news');
+    await pressed(true);
     await page.locator('.pixel-panorama').waitFor();
     assert.match(await page.locator('.pixel-panorama').evaluate(el => getComputedStyle(el).backgroundImage), /wire\.webp/);
     await page.goto(base + '/naiwa-certificate');
@@ -49,11 +55,11 @@ export async function checkSitePixels(browser, base) {
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'midnight');
     await page.goto(base + '/?style=shakespeare');
     await pressed(false);
-    await toggle.click();
+    await styles.selectOption('pixel');
     await pressed(true);
     assert.equal(await page.locator('.curtain').count(), 0);
     await page.goto(base + '/?style=pixel');
-    await toggle.click();
+    await styles.selectOption('original');
     await pressed(false);
     await page.reload();
     await pressed(false);

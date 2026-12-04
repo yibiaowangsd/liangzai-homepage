@@ -126,7 +126,7 @@ class MilkPlayhouse extends HTMLElement {
       if (!button) return;
       if (button.hasAttribute("data-exit")) {
         window.LiangzaiTheme.setPreference("paper");
-        document.querySelector("[data-open-theatre], .site-settings .menu-toggle")?.focus({ preventScroll: true });
+        document.querySelector(".home-style-picker select, .site-settings .menu-toggle")?.focus({ preventScroll: true });
       }
       if (button.hasAttribute("data-replay")) this.curtain();
       if (button.hasAttribute("data-step")) this.go(this.index + Number(button.dataset.step));
@@ -222,15 +222,7 @@ customElements.define("milk-playhouse", MilkPlayhouse);
 
 document.addEventListener("click", event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const target = event.target.closest?.("[data-open-theatre], .skip-link");
-  if (!target) return;
-  if (target.hasAttribute("data-open-theatre")) {
-    event.preventDefault();
-    window.LiangzaiTheme.setPreference("shakespeare");
-    document.dispatchEvent(new Event("liangzai:close-settings"));
-    window.scrollTo(0, 0);
-    document.querySelector("milk-playhouse")?.shadowRoot?.querySelector(".rail")?.focus({ preventScroll: true });
-  } else if (document.querySelector('milk-playhouse[data-onstage="home"]')) {
+  if (event.target.closest?.(".skip-link") && document.querySelector('milk-playhouse[data-onstage="home"]')) {
     event.preventDefault();
     document.querySelector("milk-playhouse").shadowRoot.querySelector(".rail").focus();
   }

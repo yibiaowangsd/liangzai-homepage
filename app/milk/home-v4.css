@@ -46,7 +46,7 @@
   display: grid;
   grid-template-columns: clamp(10.75rem, 17vw, 14rem) minmax(0, 1fr);
   column-gap: clamp(28px, 4vw, 60px);
-  padding-inline: var(--stage-gutter);
+  padding-inline: clamp(12px, 1.65vw, 28px) var(--stage-gutter);
   background: var(--milk-night);
   color: var(--milk-white);
 }
@@ -55,6 +55,48 @@
   align-self: start; min-width: 0; margin-block: clamp(28px, 3.6vw, 54px);
   padding: 16px clamp(10px, 1.1vw, 16px) 10px; border-block: 1px solid #697391;
   color: var(--milk-white); background: linear-gradient(165deg, #ffffff09, transparent);
+}
+.v4-clock-track { display: none; }
+@media (min-width: 900px) and (min-height: 651px) {
+  .v4-day-clock {
+    --clock-top: calc(var(--site-header-height, 72px) + 12px);
+    position: sticky; top: var(--clock-top);
+    display: flex; flex-direction: column; gap: 8px;
+    min-height: calc(100svh - var(--clock-top) - 12px);
+    margin-block: 12px; padding-block: 10px;
+    border: 0; background: none;
+  }
+  .v4-clock-track {
+    --disc-size: clamp(38px, 4.4vw, 56px);
+    --disc-position: calc(var(--disc-progress, .15) * 100%);
+    position: relative; display: block; flex: 1; align-self: center;
+    min-height: var(--disc-size); width: var(--disc-size); pointer-events: none;
+  }
+  .v4-clock-track:last-child { --disc-position: calc(100% - var(--disc-progress, .15) * 100%); }
+  .v4-clock-track::before {
+    content: ""; position: absolute; inset: 0; border-radius: 6px;
+    background:
+      linear-gradient(90deg, #8293a4, #445268 20%, #111a2c 39% 62%, #82909b 77%, #314054) center / 8px 100% no-repeat,
+      repeating-linear-gradient(0deg, #73849783 0 1px, transparent 1px 12px) center / 21px 100% no-repeat,
+      repeating-linear-gradient(0deg, #9aa8b17a 0 1px, transparent 1px 60px) center / 31px 100% no-repeat;
+    mask-image: linear-gradient(transparent, black 14px, black calc(100% - 14px), transparent);
+  }
+  .v4-clock-disc {
+    position: absolute; top: var(--disc-position); left: 50%;
+    width: var(--disc-size); aspect-ratio: 1; translate: -50% calc(0% - var(--disc-position));
+    border: 1px solid #aeb9c2; border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 54%, #1a2737 55% 57%, #a9b7c3 59%, transparent 62%),
+      repeating-radial-gradient(circle, transparent 0 1.5px, #1d2f431d 1.8px 2.4px),
+      conic-gradient(from -42deg, #9ca9b6, #f5f1dd 12%, #647181 29%, #354354 46%, #dbe4e9 64%, #8393a3 80%, #465161 90%, #9ca9b6);
+    box-shadow: inset 0 1px 1px #fff9, inset 0 -2px 2px #253449, 0 3px 0 #364351, 0 5px 8px #020818bf;
+  }
+  .v4-clock-disc::after {
+    content: ""; position: absolute; inset: 36%; border: 1px solid #594b39; border-radius: 50%;
+    background: linear-gradient(145deg, #ead3a1, #ad9461 43%, #463e31 46% 54%, #d4bb86 57%, #a48e65);
+    box-shadow: 0 0 0 2px #233243, 0 0 0 3px #d8dfdc85;
+    transform: rotate(calc(var(--disc-progress, .15) * 120deg));
+  }
 }
 .v4-day-clock h2 { margin: 0; text-align: center; font: 650 14px/1.4 var(--font-sans); letter-spacing: .06em; }
 .v4-clock-display { --hour-angle: 245deg; --minute-angle: 60deg; display: grid; justify-items: center; gap: 7px; padding-block: 13px; }

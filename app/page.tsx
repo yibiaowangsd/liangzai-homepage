@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import QuantumHome from "./QuantumHome";
-import WorldSwitch from "./home-worlds/WorldSwitch";
 import { resolveHomeWorld } from "./home-worlds/worlds";
 import Town from "./home-worlds/Town";
 import Paper from "./home-worlds/Paper";
@@ -23,15 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ world?: string | string[] }> }) {
-  const [{ world }, { locale }] = await Promise.all([searchParams, getSiteLanguage()]);
+  const { world } = await searchParams;
   const active = resolveHomeWorld(world);
+  if (active === "original") return <QuantumHome />;
   return (
-    <>
-      <WorldSwitch active={active} chinese={locale === "zh-CN"} />
-      {active === "original" ? <QuantumHome /> :
-        <div className="home-world-alt" lang="zh-CN">
-          {active === "town" ? <Town /> : active === "paper" ? <Paper /> : active === "radio" ? <Radio /> : <Origami />}
-        </div>}
-    </>
+    <div className="home-world-alt" data-active-world={active} lang="zh-CN">
+      {active === "town" ? <Town /> : active === "paper" ? <Paper /> : active === "radio" ? <Radio /> : <Origami />}
+    </div>
   );
 }
