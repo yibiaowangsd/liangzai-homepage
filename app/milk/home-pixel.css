@@ -9,6 +9,7 @@
   .v4-hero {
     border-bottom: 5px solid var(--pixel-ink);
   }
+  .v4-hero-naiwa::before, .v4-hero-naiwa::after { display: none; }
   .v4-hero::before {
     content: "";
     position: absolute;
@@ -51,7 +52,6 @@
 @media (width < 900px) {
   :root[data-pixel="on"] body:has(.v4) {
     .v4-hero::before { height: 18px; }
-    .v4-hero .mk-bubble::after { background: var(--pixel-paper); box-shadow: -2px 2px 0 var(--pixel-ink); }
     .v4-proof li:nth-child(odd) { border-inline-start: 0; }
   }
 }

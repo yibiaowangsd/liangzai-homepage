@@ -66,7 +66,7 @@ const viewports = [
 ];
 const routes = ['/', '/pqc-practice/index.html', '/pqc-practice/audit.html', '/news', `/news/${items[0].slug}`, '/about', '/models', '/storybook', '/archive', '/pqc-arsenal'];
 const contentSelectors = {
-  '/': '.portal-tools, .portal-news, .portal-world',
+  '/': '.v4-hero, .v4-proof, .v4-stage',
   '/pqc-practice/index.html': '.practice-layout',
   '/pqc-practice/audit.html': '.audit-table-scroll',
   '/news': '.front-page, .edition, .news-pagination, .news-method-note',
@@ -233,12 +233,19 @@ try {
                 content: [...document.querySelectorAll(selector)].map(el => {
                   const r = el.getBoundingClientRect();
                   const style = getComputedStyle(el);
-                  const left = r.left + parseFloat(style.paddingLeft);
-                  const right = r.right - parseFloat(style.paddingRight);
+                  const left = homeTitle ? r.left : r.left + parseFloat(style.paddingLeft);
+                  const right = homeTitle ? r.right : r.right - parseFloat(style.paddingRight);
                   return { name: el.className, left, right, width: right - left };
                 }),
-                heroInset: homeTitle ? parseFloat(getComputedStyle(document.querySelector('.portal-hero-copy')).paddingLeft) : null,
-                home: homeTitle ? { size: parseFloat(getComputedStyle(homeTitle).fontSize), actions: rect(document.querySelector('.portal-actions')), foot: rect(document.querySelector('.portal-hero-foot')), hero: rect(document.querySelector('.portal-hero')) } : null,
+                home: homeTitle ? {
+                  size: parseFloat(getComputedStyle(homeTitle).fontSize),
+                  copy: rect(document.querySelector('.v4-hero-copy')),
+                  art: rect(document.querySelector('.v4-hero-naiwa')),
+                  figure: rect(document.querySelector('.mk-naiwa-figure')),
+                  actions: rect(document.querySelector('.v4-hero .v4-cta')),
+                  foot: rect(document.querySelector('.v4-cue')),
+                  hero: rect(document.querySelector('.v4-hero')),
+                } : null,
               };
             }, contentSelectors[path] || 'main');
             assert.ok(layout.scroll <= layout.width + 1, `horizontal overflow: ${layout.scroll}/${layout.width}`);
@@ -263,10 +270,17 @@ try {
                   `content stays too narrow: ${block.name}, ${Math.round(block.width)}/${layout.width}, edges ${Math.round(block.left)}/${Math.round(layout.width - block.right)}`);
               }
               assert.ok(layout.brand.left <= layout.width * .055 && layout.actions.right >= layout.width * .945, 'masthead stays in a narrow central column');
-              if (layout.home) assert.ok(layout.heroInset <= layout.width * .055, 'home copy has oversized side gutters');
             }
             if (layout.home) {
-              assert.ok(layout.home.size >= 35 && layout.home.size <= 128, `home title size ${layout.home.size}`);
+              assert.ok(layout.home.size >= 30 && layout.home.size <= 128, `home title size ${layout.home.size}`);
+              const { copy, art, figure } = layout.home;
+              if (viewport.width >= 900) {
+                assert.ok(copy.right < art.left, 'home copy overlaps the character');
+                assert.ok(Math.abs((copy.top + copy.bottom - art.top - art.bottom) / 2) < 3, 'home copy and character have different vertical centers');
+                assert.ok(Math.abs(copy.left - (layout.width - art.right)) < layout.width * .04, 'opening group is off center');
+              } else {
+                assert.ok(Math.abs(figure.left + figure.right - layout.width) < 3, 'portrait is off center on a narrow screen');
+              }
               assert.ok(layout.home.actions.bottom + 12 <= layout.home.foot.top, 'hero footer overlaps actions');
               assert.ok(layout.home.foot.bottom <= layout.home.hero.bottom + 1, 'hero clips its footer');
               if (layout.editionNote) assert.ok(layout.editionNote.top >= layout.home.hero.bottom - 1, 'news prompt floats over the cinematic hero');

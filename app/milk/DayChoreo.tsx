@@ -7,7 +7,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toMinutes = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const fromMinutes = (v: number) => { const r = Math.round(v); return `${pad(Math.floor(r / 60) % 24)}:${pad(r % 60)}`; };
 
-/* Client-side choreography for the homepage: hero entrance, count-up, pinned day clock, heading reveal, scroll guide. */
+/* Client-side choreography for the homepage: hero pointer movement, count-up, pinned day clock, heading reveal, scroll guide. */
 export default function DayChoreo() {
   const { enabled } = useExperience();
   useEffect(() => {
@@ -61,14 +61,13 @@ export default function DayChoreo() {
     mm.add("(min-width: 900px)", () => {
       if (!enabled) return;
       let removePointer: (() => void) | undefined;
-      // SECTION: hero entrance
-      const heroIn = root.querySelectorAll<HTMLElement>("[data-hero-in]");
-      gsap.from(heroIn, { y: 26, autoAlpha: 0, duration: 1, ease: "power3.out", stagger: 0.12, delay: 0.55 });
+      // Keep the opening visible through hydration; add pointer movement after it loads.
       const naiwa = root.querySelector<HTMLElement>("[data-hero-naiwa]");
-      if (naiwa) gsap.from(naiwa, { y: 60, autoAlpha: 0, duration: 1.2, ease: "power3.out", delay: 0.35 });
-
-      // Pointer depth: Naiwa drifts a little with the cursor, a lerped quickTo.
       const hero = root.querySelector<HTMLElement>("[data-hero]");
+      if (hero && naiwa) gsap.to(naiwa, {
+        yPercent: -8, ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+      });
       if (hero && naiwa && matchMedia("(hover: hover) and (pointer: fine)").matches) {
         const qx = gsap.quickTo(naiwa, "x", { duration: 0.8, ease: "power3.out" });
         const qy = gsap.quickTo(naiwa, "y", { duration: 0.8, ease: "power3.out" });
