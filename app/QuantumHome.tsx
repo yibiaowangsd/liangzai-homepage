@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { MotionSurface } from "./experience/Motion";
 import HomeDispatch from "./studio/HomeDispatch";
+import FamilyVisitors from "./milk/FamilyVisitors";
 import FamilyRollCall from "./milk/FamilyRollCall";
 import NaiwaAsks from "./milk/NaiwaAsks";
 import DayChoreo from "./milk/DayChoreo";
@@ -11,6 +12,7 @@ import { coreCategories, categoryLabels } from "./news/news-api";
 import policy from "../news/edition-policy.json";
 import "./milk/home.css";
 import "./milk/home-v4.css";
+import "./milk/home-visitors.css";
 import "./milk/home-pixel.css";
 
 /* Every number on this page is derived from data the site already ships. */
@@ -32,13 +34,6 @@ export default async function QuantumHome() {
       <main id="main-content" className="milk mk-home v4" data-active-world="original">
         {/* SECTION: hero */}
         <section className="v4-hero" aria-labelledby="home-title" data-hero>
-          <div className="v4-visitors" aria-hidden="true">
-            <span className="v4-visitor-lookout" />
-            <span className="v4-visitor-wave" />
-            <span className="v4-visitor-reader" />
-            <span className="v4-visitor-friend" />
-            <span className="v4-visitor-sleeper" />
-          </div>
           <div className="v4-hero-copy">
             <h1 id="home-title" className="milk-display v4-title">
               <span className="v4-line">抗量子密码，</span>
@@ -52,6 +47,7 @@ export default async function QuantumHome() {
             </div>
           </div>
           <div className="v4-hero-naiwa" data-hero-naiwa><NaiwaAsks copy={home.naiwa} /></div>
+          <FamilyVisitors />
           <a className="v4-cue" href="#day-plan"><span className="v4-cue-desktop">往下滑，时钟会走</span><span className="v4-cue-mobile">{home.day.label}</span><i aria-hidden="true" /></a>
         </section>
 

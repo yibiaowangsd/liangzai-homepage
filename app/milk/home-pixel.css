@@ -39,10 +39,14 @@
   .v4-topics a:hover, .v4-topics a:focus-visible { color: var(--pixel-ink); background: var(--pixel-mint); }
   .v4-cover { rotate: 0deg; }
   .milk-footer { color: var(--pixel-paper); }
-  .milk-footer-sleeper, .mk-naiwa-figure img, .v4-visitors > span, .v4-pair img, .v4-book img, .mk-roster img {
+  .milk-footer-sleeper, .mk-naiwa-figure img, .v4-roamers img, .v4-pair img, .v4-book img, .mk-roster img {
     image-rendering: pixelated;
     filter: none;
   }
+  .v4-roamers :is(.v4-thought, .v4-visitor-name) {
+    border-radius: 0; box-shadow: 2px 2px 0 var(--pixel-ink);
+  }
+  .v4-thought::before, .v4-thought::after { border-radius: 0; }
   .v4-clock-face img { image-rendering: pixelated; }
   .v4-agenda a[aria-current="location"] time { color: var(--pixel-mint); }
   .v4-agenda a[aria-current="location"]::before { background: var(--pixel-mint); }

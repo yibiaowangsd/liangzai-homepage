@@ -1,0 +1,141 @@
+/* Each member occupies a named cell around the introduction. Only the link moves. */
+.v4-roamers { display: contents; list-style: none; }
+.v4-roamers li {
+  --stride: clamp(10px, 2vw, 36px);
+  --pace: 13s;
+  --portrait-size: clamp(68px, min(8vw, 11svh), 140px);
+  justify-self: stretch; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+}
+.v4-roamers a {
+  color: var(--milk-night); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: max-content;
+  max-width: 100%; border-radius: 12px; text-decoration: none;
+}
+.v4-roamers img {
+  display: block; width: var(--portrait-size); max-width: none; height: auto;
+  margin-block: -1px calc(-.16 * var(--portrait-size)); pointer-events: none;
+}
+.v4-thought {
+  position: relative; z-index: 1; max-width: 100%; padding: 4px 9px; margin-bottom: 6px;
+  border-radius: 14px 14px 14px 7px; background: var(--milk-white); color: var(--milk-night);
+  text-align: center; font: 700 clamp(12px, .9vw, 15px)/1.25 var(--font-sans);
+}
+.v4-thought::before, .v4-thought::after {
+  content: ""; position: absolute; top: calc(100% + 2px); left: 38%; width: 5px; height: 5px;
+  border-radius: 50%; background: inherit;
+}
+.v4-thought::after { top: calc(100% + 8px); left: calc(38% + 3px); width: 3px; height: 3px; }
+.v4-visitor-name {
+  padding: 1px 9px; border-radius: 10px; background: var(--milk-butter); color: var(--milk-night);
+  font: 700 12px/1.5 var(--font-sans);
+}
+.v4-roamers a:focus-visible { outline: 3px solid var(--milk-butter); outline-offset: 3px; }
+.v4-roamers a:is(:hover, :focus-visible) .v4-thought { background: var(--milk-butter); }
+.v4-roamers li:nth-child(2n) { --stride: clamp(-32px, -1.8vw, -9px); --pace: 17s; }
+.v4-roamers li:nth-child(3n) { --pace: 19s; }
+.v4-roamers [data-member="nai-bo"] { align-self: start; margin-top: 12px; }
+.v4-roamers [data-member="nai-biao"] { align-self: end; margin-bottom: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .v4-roamers a { animation: v4-wander var(--pace) ease-in-out -5s infinite alternate paused; }
+  .v4-roamers li:nth-child(3n + 1) a { animation-delay: -11s; }
+  [data-motion="active"] .v4-roamers li:not(:hover, :focus-within, :active) a { animation-play-state: running; }
+  @keyframes v4-wander {
+    0% { transform: translate(calc(-.5 * var(--stride)), 3px) rotate(-1deg); }
+    35% { transform: translate(0, -5px) rotate(1deg); }
+    70% { transform: translate(calc(.7 * var(--stride)), 2px) rotate(-1deg); }
+    100% { transform: translate(var(--stride), -3px) rotate(1deg); }
+  }
+}
+@media (min-width: 900px) {
+  .v4-roamers li:not([data-member="nai-bo"], [data-member="nai-biao"]) .v4-thought {
+    position: absolute; top: 4%; left: var(--bubble-left, 80%); right: var(--bubble-right, auto); max-width: none; white-space: nowrap;
+  }
+  .v4-roamers :is([data-member="nai-lin"], [data-member="nai-jing"]) {
+    --bubble-left: auto; --bubble-right: 80%;
+  }
+}
+@media (width < 900px) {
+  .v4-roamers li { --portrait-size: clamp(49px, min(15vw, 7.8svh), 88px); }
+  .v4-roamers li:nth-child(n) { --stride: 7px; }
+  .v4-roamers li:nth-child(2n) { --stride: -7px; }
+  .v4-roamers :is([data-member="nai-bo"], [data-member="nai-biao"]) { align-self: end; margin-block: 0 10px; }
+  .v4-thought { padding-inline: 6px; }
+}
+
+/* Clip the existing reference portraits to their silhouettes, above the display plinths. */
+.v4-roamers [data-member="nai-ying"] img {
+  clip-path: polygon(
+    44% 3%, 42% 5%, 38% 5%, 39% 7%, 34% 9%, 32% 7%, 32% 10%, 28% 12%,
+    30% 14%, 28% 18%, 31% 19%, 32% 18%, 38% 32%, 36% 37%, 31% 41%, 27% 46%,
+    25% 52%, 29% 63%, 35% 68%, 40% 78%, 31% 81%, 30% 83%, 37% 84%, 47% 83%,
+    46% 79%, 48% 72%, 50% 71%, 55% 81%, 51% 83%, 49% 85%, 59% 86%, 62% 84%,
+    60% 80%, 65% 69%, 72% 64%, 74% 59%, 75% 45%, 68% 31%, 61% 24%, 65% 20%,
+    65% 17%, 66% 18%, 68% 15%, 65% 15%, 66% 13%, 60% 9%, 60% 7%, 58% 8%,
+    53% 5%, 49% 6%, 47% 4%, 44% 5%, 45% 3%
+  );
+}
+.v4-roamers [data-member="nai-ke"] img {
+  clip-path: polygon(
+    37% 3%, 28% 10%, 30% 11%, 28% 15%, 37% 25%, 38% 29%, 25% 44%, 24% 51%,
+    27% 59%, 32% 66%, 39% 80%, 31% 82%, 29% 85%, 46% 84%, 47% 72%, 51% 71%,
+    56% 80%, 52% 86%, 62% 87%, 65% 85%, 64% 80%, 67% 69%, 75% 59%, 75% 48%,
+    67% 30%, 60% 20%, 62% 14%, 61% 10%, 62% 10%, 58% 5%, 50% 2%
+  );
+}
+.v4-roamers [data-member="nai-shi"] img {
+  clip-path: polygon(
+    52% 5%, 39% 6%, 32% 14%, 30% 20%, 30% 32%, 28% 34%, 29% 35%, 24% 49%,
+    23% 56%, 26% 61%, 32% 66%, 35% 78%, 32% 80%, 32% 84%, 45% 84%, 42% 78%,
+    47% 69%, 50% 75%, 50% 83%, 66% 83%, 58% 77%, 72% 57%, 72% 50%, 68% 42%,
+    73% 35%, 74% 26%, 72% 21%, 68% 20%, 67% 16%, 64% 16%, 66% 15%, 63% 10%,
+    58% 7%
+  );
+}
+.v4-roamers [data-member="nai-lin"] img {
+  clip-path: polygon(
+    48% 5%, 38% 8%, 32% 15%, 32% 19%, 37% 24%, 35% 31%, 30% 33%, 29% 30%,
+    30% 25%, 27% 25%, 25% 23%, 21% 25%, 21% 32%, 25% 41%, 30% 43%, 27% 49%,
+    27% 57%, 31% 63%, 32% 68%, 36% 74%, 28% 80%, 32% 81%, 43% 80%, 44% 71%,
+    48% 68%, 55% 77%, 51% 83%, 60% 84%, 63% 82%, 62% 77%, 66% 66%, 72% 60%,
+    74% 56%, 75% 41%, 66% 27%, 63% 14%, 56% 7%
+  );
+}
+.v4-roamers [data-member="nai-bo"] img {
+  clip-path: polygon(
+    61% 3%, 55% 5%, 55% 3%, 54% 5%, 50% 3%, 54% 5%, 46% 6%, 49% 5%,
+    47% 7%, 41% 7%, 44% 8%, 40% 9%, 42% 9%, 38% 12%, 41% 11%, 38% 16%,
+    41% 21%, 40% 24%, 35% 27%, 34% 31%, 18% 42%, 14% 48%, 13% 55%, 18% 60%,
+    17% 67%, 22% 76%, 18% 80%, 19% 82%, 32% 82%, 32% 71%, 43% 72%, 43% 74%,
+    36% 74%, 34% 76%, 35% 80%, 37% 80%, 38% 77%, 43% 77%, 44% 81%, 47% 81%,
+    48% 77%, 52% 77%, 51% 83%, 59% 83%, 63% 83%, 64% 79%, 65% 80%, 68% 79%,
+    67% 76%, 63% 74%, 66% 71%, 73% 67%, 76% 55%, 80% 53%, 78% 50%, 82% 44%,
+    76% 35%, 76% 30%, 70% 27%, 74% 20%, 75% 20%, 75% 13%, 70% 9%, 71% 9%,
+    64% 6%, 66% 6%, 58% 5%
+  );
+}
+.v4-roamers [data-member="nai-jing"] img {
+  clip-path: polygon(
+    54% 7%, 44% 7%, 36% 12%, 34% 16%, 37% 16%, 34% 17%, 36% 26%, 33% 34%,
+    36% 31%, 33% 36%, 33% 35%, 29% 35%, 21% 30%, 19% 30%, 21% 32%, 15% 32%,
+    25% 42%, 30% 44%, 28% 49%, 29% 57%, 36% 65%, 41% 77%, 30% 81%, 31% 82%,
+    47% 82%, 47% 77%, 51% 69%, 56% 77%, 54% 83%, 65% 83%, 64% 76%, 68% 66%,
+    76% 57%, 75% 48%, 77% 45%, 76% 37%, 66% 17%, 62% 12%
+  );
+}
+.v4-roamers [data-member="nai-biao"] img {
+  clip-path: polygon(
+    50% 5%, 40% 8%, 32% 17%, 35% 19%, 33% 21%, 39% 30%, 30% 35%, 33% 38%,
+    22% 45%, 20% 48%, 19% 53%, 20% 56%, 24% 58%, 25% 62%, 36% 78%, 33% 81%,
+    30% 81%, 30% 84%, 44% 83%, 43% 78%, 45% 74%, 50% 73%, 55% 79%, 53% 85%,
+    62% 85%, 64% 82%, 61% 79%, 65% 69%, 69% 64%, 73% 64%, 77% 52%, 72% 43%,
+    66% 37%, 67% 30%, 63% 28%, 66% 21%, 63% 10%, 60% 7%
+  );
+}
+.v4-roamers [data-member="nai-feng"] img {
+  clip-path: polygon(
+    35% 3%, 27% 9%, 25% 13%, 24% 18%, 29% 25%, 31% 25%, 31% 32%, 23% 37%,
+    20% 46%, 22% 49%, 19% 55%, 18% 65%, 25% 78%, 20% 81%, 20% 84%, 32% 85%,
+    35% 83%, 42% 83%, 43% 74%, 52% 74%, 53% 82%, 58% 82%, 59% 73%, 62% 84%,
+    76% 85%, 77% 83%, 71% 77%, 78% 67%, 78% 56%, 83% 46%, 77% 38%, 66% 31%,
+    63% 23%, 66% 14%, 65% 10%, 60% 5%, 51% 2%
+  );
+}

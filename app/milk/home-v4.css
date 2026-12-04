@@ -6,50 +6,21 @@ html:has(.v4-stage) { scroll-behavior: auto; }
 /* SECTION: hero */
 .v4-hero {
   position: relative; display: grid; align-items: center; isolation: isolate; overflow: clip;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); column-gap: clamp(24px, 2.5vw, 48px);
-  padding: clamp(28px, 4svh, 48px) max(9vw, calc((100% - 86rem) / 2)) clamp(56px, 6svh, 72px);
+  grid-template-columns: minmax(0, .8fr) repeat(6, minmax(0, 1fr)) minmax(0, .8fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    ". nai-ying nai-ying nai-ke . nai-lin nai-lin ."
+    "nai-bo copy copy copy art art art nai-biao"
+    ". nai-feng nai-shi nai-shi . . nai-jing .";
+  gap: 6px clamp(6px, 1vw, 20px);
+  padding: clamp(12px, 2svh, 30px) max(3.5vw, calc((100% - 108rem) / 2)) clamp(12px, 2svh, 24px);
   min-height: calc(100vh - var(--site-header-height, 72px));
   min-height: calc(100dvh - var(--site-header-height, 72px));
   background: radial-gradient(ellipse at 68% 48%, #ffffff0f, transparent 61%), var(--milk-cobalt);
   color: var(--milk-white);
 }
-.v4-visitors {
-  --reader-width: clamp(76px, min(9vw, 15svh), 168px);
-  --reader-left: 14%;
-  --floor: clamp(6px, 2svh, 26px);
-  position: absolute; inset: 0; pointer-events: none;
-}
-.v4-visitors > span {
-  position: absolute; display: block; aspect-ratio: 2 / 3;
-  background-position: center bottom; background-size: contain; background-repeat: no-repeat;
-}
-/* Two visitors lean in from the frame. Below, a friend reads over the reader's shoulder. */
-.v4-visitor-lookout {
-  left: 0; top: 9%; width: clamp(82px, min(10vw, 16svh), 180px);
-  transform: translateX(-42%) rotate(56deg); background-image: url("/assets/naiwa/peek.webp");
-}
-.v4-visitor-wave {
-  left: 45%; top: 0; width: clamp(76px, min(8vw, 13svh), 158px);
-  transform: translateY(-50%) rotate(165deg); background-image: url("/assets/naiwa/wave.webp");
-}
-.v4-visitor-reader {
-  left: var(--reader-left); bottom: var(--floor); width: var(--reader-width);
-  z-index: 1; background-image: url("/assets/naiwa/read.webp");
-}
-.v4-visitor-friend {
-  left: calc(var(--reader-left) + var(--reader-width) * .81); bottom: calc(var(--floor) + 6px);
-  width: calc(var(--reader-width) * .72); rotate: -7deg; background-image: url("/assets/naiwa/ask.webp");
-}
-.v4-visitors .v4-visitor-sleeper {
-  right: 4%; bottom: var(--floor); width: clamp(112px, min(15vw, 24svh), 248px);
-  aspect-ratio: 3 / 2; background-image: url("/assets/naiwa/sleep.webp");
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-motion="active"] .v4-visitor-lookout { animation: v4-peek 8s ease-in-out infinite; }
-  @keyframes v4-peek { 0%, 30%, 100% { translate: 0; } 55%, 75% { translate: 7px -2px; } }
-}
-.v4-hero-copy { position: relative; z-index: 2; min-width: 0; }
-.v4-title { font-size: clamp(45px, min(5.1vw, 9.5svh), 96px); line-height: 1.1; letter-spacing: -.025em; }
+.v4-hero-copy { grid-area: copy; position: relative; z-index: 2; min-width: 0; }
+.v4-title { font-size: clamp(38px, min(4.5vw, 9svh), 90px); line-height: 1.1; letter-spacing: -.025em; }
 .v4-line { display: block; }
 .v4-line time { color: var(--milk-butter); white-space: nowrap; }
 .v4-sub { max-width: 31em; margin-top: clamp(16px, 1.8vw, 28px); font-size: clamp(16px, 1.3vw, 20px); line-height: 1.8; text-wrap: pretty; color: color-mix(in srgb, var(--milk-white) 88%, transparent); }
@@ -61,7 +32,8 @@ html:has(.v4-stage) { scroll-behavior: auto; }
 .v4-hero .v4-certificate-link:is(:hover, :focus-visible) { color: var(--milk-night); background: var(--milk-white); }
 .v4 :is(.v4-certificate-link, .v4-certificate-ticket, .v4-agenda a):focus-visible { outline: 3px solid var(--milk-butter); outline-offset: 3px; }
 .v4-hero-naiwa {
-  --dial-width: min(100%, 50svh, 35rem);
+  grid-area: art;
+  --dial-width: min(100%, 40svh, 30rem);
   position: relative; isolation: isolate; justify-self: center; width: min(100%, 32rem);
 }
 .v4-hero-naiwa::before, .v4-hero-naiwa::after {
@@ -82,7 +54,7 @@ html:has(.v4-stage) { scroll-behavior: auto; }
 }
 .v4-hero .mk-bubble p { text-wrap: balance; }
 .v4-hero .mk-bubble::after { left: 40%; }
-.v4-hero .mk-naiwa-figure { width: min(86%, clamp(166px, min(24vw, 37svh), 420px)); animation: none; }
+.v4-hero .mk-naiwa-figure { width: min(86%, clamp(122px, min(20vw, 26svh), 330px)); animation: none; }
 .v4-hero .mk-naiwa-figure img { display: block; }
 .v4-hero .mk-naiwa-hint { color: color-mix(in srgb, var(--milk-white) 82%, transparent); }
 .v4-cue { position: absolute; z-index: 3; left: 50%; bottom: 12px; display: grid; justify-items: center; gap: 6px; translate: -50% 0; font-size: 13px; color: color-mix(in srgb, var(--milk-white) 78%, transparent); }
@@ -337,36 +309,29 @@ html:has(.v4-stage) { scroll-behavior: auto; }
 
 @media (width < 900px) {
   .v4-hero {
-    grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
-    gap: clamp(16px, 2.5vw, 24px);
-    padding-block: clamp(66px, 8svh, 84px) calc(clamp(78px, 12svh, 128px) + env(safe-area-inset-bottom, 0px));
-    padding-inline: max(var(--milk-gutter), calc((100% - 38rem) / 2));
+    grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto auto;
+    grid-template-areas: "copy copy copy" "nai-ying nai-ke nai-lin" "nai-bo art nai-biao" "nai-feng nai-shi nai-jing";
+    align-content: center; justify-items: center; gap: clamp(8px, 1.2svh, 14px) 4px;
+    padding: 16px max(var(--milk-gutter), calc((100% - 38rem) / 2)) calc(50px + env(safe-area-inset-bottom, 0px));
   }
-  .v4-visitors {
-    --reader-left: 5%;
-    --reader-width: clamp(50px, min(16vw, 11svh), 96px);
-    --floor: max(5px, env(safe-area-inset-bottom, 0px));
-  }
-  .v4-visitor-lookout { top: -6px; width: clamp(63px, 10vw, 84px); }
-  .v4-visitor-wave { left: auto; right: 12%; width: 76px; }
-  .v4-visitors .v4-visitor-sleeper { right: 3%; width: clamp(72px, 21vw, 146px); }
   .v4-hero-copy { width: 100%; text-align: center; }
   .v4-title { font-size: clamp(30px, 8.6vw, 54px); line-height: 1.14; }
   .v4-sub { margin: 12px auto 0; max-width: 32em; line-height: 1.7; text-wrap: pretty; }
   .v4-hero .v4-cta { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
   .v4-hero .v4-cta a { min-height: 44px; padding: 8px 14px; justify-content: center; }
   .v4-hero .v4-day-link { display: none; }
-  .v4-hero-naiwa { width: min(100%, 24rem); --dial-width: clamp(144px, 42vw, 205px); }
+  .v4-hero-naiwa { width: min(51vw, 15rem); --dial-width: clamp(120px, 36vw, 180px); }
   .v4-hero-naiwa::before, .v4-hero-naiwa::after { bottom: 1%; }
+  .v4-hero .mk-naiwa { grid-template-columns: minmax(0, 1fr); }
   .v4-hero .mk-naiwa::after { bottom: 0; width: 36%; }
   .v4-hero .mk-bubble {
-    justify-self: center; max-width: 100%; margin: 0 0 -12px;
-    padding: 8px 16px 4px; text-align: center;
+    justify-self: center; width: max-content; max-width: min(76vw, 18rem); margin: 0 0 -12px;
+    padding: 6px 10px 4px; text-align: center;
   }
-  .v4-hero .mk-bubble p { font-size: 16px; }
+  .v4-hero .mk-bubble p { font-size: 15px; }
   .v4-hero .mk-bubble::after { left: 50%; translate: -50% 0; }
   .v4-hero .mk-bubble a { min-height: 44px; }
-  .v4-hero .mk-naiwa-figure { width: clamp(114px, 33vw, 154px); }
+  .v4-hero .mk-naiwa-figure { width: clamp(100px, 29vw, 148px); }
   .v4-hero .mk-naiwa-hint { display: none; }
   .v4-cue { bottom: env(safe-area-inset-bottom, 0px); min-height: 44px; align-items: center; color: var(--milk-white); font-size: 14px; }
   .v4-cue-desktop { display: none; }
@@ -416,7 +381,4 @@ html:has(.v4-stage) { scroll-behavior: auto; }
   .v4-sizes tbody th { font-size: 14px; overflow-wrap: anywhere; }
   .v4-sizes tbody td:nth-child(n+3) { white-space: nowrap; }
   .v4-certificate-ticket > :nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
-}
-@media (width < 600px) {
-  .v4-visitors :is(.v4-visitor-wave, .v4-visitor-friend) { display: none; }
 }
