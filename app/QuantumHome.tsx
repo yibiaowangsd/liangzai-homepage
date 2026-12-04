@@ -32,6 +32,13 @@ export default async function QuantumHome() {
       <main id="main-content" className="milk mk-home v4" data-active-world="original">
         {/* SECTION: hero */}
         <section className="v4-hero" aria-labelledby="home-title" data-hero>
+          <div className="v4-visitors" aria-hidden="true">
+            <span className="v4-visitor-lookout" />
+            <span className="v4-visitor-wave" />
+            <span className="v4-visitor-reader" />
+            <span className="v4-visitor-friend" />
+            <span className="v4-visitor-sleeper" />
+          </div>
           <div className="v4-hero-copy">
             <h1 id="home-title" className="milk-display v4-title">
               <span className="v4-line">抗量子密码，</span>
