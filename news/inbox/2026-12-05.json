@@ -1,0 +1,503 @@
+{
+  "schema_version": 3,
+  "date": "2026-12-05",
+  "coverage": {
+    "pqc": {
+      "count": 2,
+      "note": "首查北京时间2026-12-04 08:10至12-05 08:10，缺稿扩至72小时/7天；核对IACR ePrint、arXiv、NIST、KpqC/HAETAE及Meta、Anthropic、OpenAI、DeepMind等公开研究和AI辅助密码分析线索。入选HAETAE 1.2.1与Meta AEGIS-128L早期主张；ePrint 2026/3150、2025/1895因PDF正文未能读取仅列待跟进，2026/472仅作者名更新。FT付费墙未读；X原帖不稳定，仅作线索。待HAETAE独立KAT与Meta论文、证明和复现材料。"
+    },
+    "migration": {
+      "count": 2,
+      "note": "首查主窗口并扩至72小时，覆盖政府/评估机构、供应方实现、采用方与独立研究，核对NIST、ONCD/NSA、Tailscale、Google Cloud、PQCMigrate-Bench及中文金融/运营商线索。入选NIST迁移政策信号与PQCMigrate-Bench；Tailscale因核心是混合握手机制归protocol。Google Cloud文章主要汇总既有能力，国内研讨会重复旧部署且缺直接材料。待NIST公布新弃用时间表及基准更多模型复现。"
+    },
+    "protocol": {
+      "count": 2,
+      "note": "检查主窗口并扩至7天，覆盖IETF TLS/QUIC/SSHM/IPSECME、RFC Editor、IANA TLS/IKE/SSH注册表、Tailscale协议资料与Mozilla CA事故记录。入选Tailscale v1.106混合WireGuard握手和iTrus OCSP整改声明；近期TLS个人草案无WG采纳，已报EAP-AKA与IKE事件无新状态，IANA无本窗口更新。待iTrus第三方复测和Bug关闭；DVV新附件与完成状态存在公开质疑，暂不成稿。"
+    },
+    "standards": {
+      "count": 1,
+      "note": "检查NIST、IETF/IESG/RFC Editor/IANA、ETSI CYBER QSC、ISO、ITU-T、3GPP、TC260、国家密码管理局及SAMR。入选IESG批准dns-account-01进入RFC编辑队列；NIST声明归migration，TC260征集归flash。ETSI TR 104 239-4仅状态页可读，DOCX不可访问；ISO/ITU/3GPP及IANA未见窗口内实质状态跃迁。二次转载要求公众号回复取件，来源含指令式内容，未执行。待ACME草案RFC号与IANA登记。"
+    },
+    "security": {
+      "count": 5,
+      "note": "首轮覆盖主窗口，并对KEV扩至72小时；检查CISA KEV、加拿大Cyber Centre、Microsoft/Acronis PSIRT、CERT-EU、JPCERT/JVN、澳大利亚ASX与受影响方、CNCERT/CNVD/CNNVD及中日厂商公告。入选Azure APIM、Woolworths、Monash IVF、PayCloud最终报告及CJDoor分析。Acronis PSIRT正文需JS，暂不采用；CNCERT“灰鹦G04”与工信部附件无法完整读取，仅得二手线索。待各事故人数、取证与监管更新。"
+    },
+    "ai": {
+      "count": 5,
+      "note": "检查主窗口并扩至72小时；模型/产品查Qwen、Google、Ai2、Salesforce及模型卡、许可证、API，研究/评测查Google Research、Ai2报告、HELM、METR、MLCommons，应用/产业查医疗AI与边缘机器人。入选Qwen4、Molmo 3、Ash、commitment tuning、MedGemma 2。SOV-Omni官方页面τ-Voice数字口径冲突，TALES原研究始于2025年，MLPerf Endpoints已报。HELM首页动态内容不可抽取；模型卡含运行指令式内容，未执行。"
+    },
+    "ngcc": {
+      "count": 2,
+      "note": "核查NICCS公钥征集公告、Round 1与算法评议入口，并读ngcc.dev首页、Security索引、分类说明、Performance及Side-Channel。入选sign-26-5与kex-03-14；NIIKE-128仍为Lead，缺候选专属完整成本与密钥恢复，待跟进；其余7项为低级别崩溃、越界或互通问题。未见ICCS新评审决定。NICCS候选/评议页动态正文未渲染，官方ZIP不可读；ngcc.dev为独立站，其Confirmed/Severity不等于ICCS结论或本站复现。ngcc.dev报告页含复现与提交指令式内容，均未执行。"
+    },
+    "flash": {
+      "count": 3,
+      "note": "检查Google Gemini API、Cloudflare、AWS、CISA、Mozilla、TC260、欧委会/CAC、NGCC/ICCS及近期待跟进项。入选Cloudflare AI Gateway策略、Gemini 4缓存行为和TC260国际标准提案征集；CISA Azure事件已在security长文，iTrus已在protocol，避免重复。Solar Mini 4.5仍待12-08材料，CellGemma第三方审核仅单方且无回应。Cloudflare与Gemini页面含配置/部署指令式内容，未执行。"
+    }
+  },
+  "items": [
+    {
+      "slug": "20261205-haetae-121-hyperball-sampler",
+      "title": "HAETAE发布1.2.1实现，更精确超球采样改变签名输出",
+      "summary": "HAETAE团队于12月4日发布规范261204和参考实现1.2.1，更新超球采样精度；密钥保持不变，但签名输出会改变。版本同时补充32位平台常数时间处理和秘密值清除，评测者需要更新测试向量与互操作基线。",
+      "content": "2026-12-04，HAETAE团队在官方资源页发布规范版本261204与参考实现1.2.1。页面要求后续评测采用该版本，并列出代码包SHA-256校验值；本次不是算法名称变化，而是对超球均匀采样器和实现加固的实质更新。\n\nHAETAE是基于模格的后量子数字签名方案，采用Fiat–Shamir with Aborts范式，并用超球上的均匀分布控制签名尺寸。官方说明称，1.2.1采用“更精确”的超球采样器；因此公私钥保持不变，但同一密钥与消息生成的签名可能与旧实现不同。\n\n规范261204还修正图表与描述，使其与参考实现一致，并增加与早期版本差异的附录。实现侧新增32位目标上的常数时间代码和秘密值清除。两项措施分别关系到窄字长平台上的时间侧信道控制，以及中间秘密在内存中的残留时间。\n\n当前可核实证据来自[HAETAE官方发布页](https://www.kpqc.cryptolab.co.kr/haetae)及其版本说明；规范与代码包位于Google Drive，本轮未能直接读取，也没有运行实现或重做统计检验。因此，报道能够确认版本、兼容影响和官方加固声明，不能宣称采样分布已获独立复核。\n\n对候选评测、密码库集成和硬件实现团队而言，最直接的动作是把1.2.1与1.2.0分别建立测试基线，重新生成KAT，核对签名序列化和跨实现验签，并在32位目标上补充定时与内存清理检查。密钥不变不等于签名向量可以沿用。\n\n## 量仔观察\n\n受影响最大的是跟踪韩国PQC候选、维护HAETAE实现或做侧信道评估的团队。证据强度为官方版本发布，独立统计与代码审计仍缺位；当前不需要把旧密钥作废，但应停止把旧签名向量当作1.2.1兼容证明。下一观察点是代码包可读性、独立KAT、采样器偏差测试及其他评估站是否同步版本。",
+      "category": "pqc",
+      "tags": [
+        "HAETAE",
+        "后量子签名",
+        "版本发布",
+        "采样器",
+        "侧信道"
+      ],
+      "source_name": "HAETAE Team",
+      "source_url": "https://www.kpqc.cryptolab.co.kr/haetae",
+      "priority": "P2",
+      "priority_reason": "E3：官方页面明确发布1.2.1并说明签名兼容与实现加固，直接影响评测和互操作；代码包未独立审计，故不提升为重大结论。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-meta-aegis-ai-cryptanalysis",
+      "title": "【待验证】Meta公开AI辅助AEGIS-128L降轮区分器结果",
+      "summary": "Meta于12月2日公开AI辅助密码分析结果，称对AEGIS-128L降轮版本把可观测输出区分器从2轮推进到4轮，并大幅降低查询量；完整10轮没有发现攻击结果。完整论文、证明与复现包尚未公开，不能据此认定标准算法被破解。",
+      "content": "2026-12-02，Meta工程团队公开一项AI辅助AEGIS-128L密码分析声明。团队称，多模型分工提出、反驳和重建假设后，得到两个针对降轮版本的区分器；这是一项可核实的公开研究声明，但完整论文、证明和复现材料尚未发布，技术结论仍待独立验证。\n\nAEGIS-128L使用10轮内部置换。Meta称，在攻击者可观察的输出上，新结果覆盖4轮，使用约2^16次查询；此前文献结果覆盖2轮并需要约2^128数据。对内部状态的分析则达到6轮，并把数据量减少约2^96倍。其核心观察是输入变化字节的位置会影响区分器，而不仅是变化字节的数量。\n\n威胁模型边界很重要：这些结果针对人为削弱的降轮变体，并允许分析者选择nonce。Meta明确称，17类策略针对完整10轮的首轮活动没有发现密码分析结果，现实部署通常也不会把任意nonce选择能力完整交给攻击者。因此，结果衡量的是安全裕量，不是对标准参数的密钥恢复或伪造。\n\n团队还称活动发现libaegis使用后未主动清除内部状态，但维护者认为清理由调用方负责。公开issue与补丁讨论早于本次发布，且未显示攻击者可凭此绕过访问控制；只有在已能读取进程内存的前提下，残留状态才可能扩大影响。\n\n当前证据来自[Meta技术说明](https://engineering.fb.com/2026/12/02/security/using-ai-to-expand-the-cryptanalytic-frontiers-of-aegis-128l/)，属于实验室单方材料。页面给出模型角色、查询量、反驳流程和多轮结果，却没有让外部研究者完整重跑所有实验所需的公开包。稿中数字均按作者主张归因。\n\n## 量仔观察\n\n密码设计者与实现审计人员可以把“输入位置”加入AES轮函数家族的分析维度，但AEGIS用户不应因此停用完整10轮算法。证据成熟度低于正式论文与独立复现，且Meta的交叉审查不是外部同行评议。可采取的动作是等待证明与复现材料，并检查库的秘密清理责任；下一节点是论文、Shay Gueron等复核说明和维护者的最终处置。",
+      "category": "pqc",
+      "tags": [
+        "AI辅助密码分析",
+        "AEGIS-128L",
+        "降轮分析",
+        "待验证",
+        "对称密码"
+      ],
+      "source_name": "Meta Engineering",
+      "source_url": "https://engineering.fb.com/2026/12/02/security/using-ai-to-expand-the-cryptanalytic-frontiers-of-aegis-128l/",
+      "priority": "P2",
+      "priority_reason": "E2：Meta原始技术声明给出具体轮数、数据量与反驳流程，研究价值明确；完整论文和外部复现尚缺，且完整10轮未受影响。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-nist-accelerates-pqc-deprecation",
+      "title": "NIST维持对PQC标准信心，并预告更激进的量子脆弱算法弃用时间表",
+      "summary": "NIST于12月3日回应近期密码研究，称评估后仍对现行PQC标准的安全性有信心，同时要求高风险和关键系统加速迁移。机构还预告将发布修订且更激进的量子脆弱算法弃用时间表，但目前尚未给出具体期限与适用范围。",
+      "content": "2026-12-03，美国国家标准与技术研究院（NIST）发布声明，回应Anthropic等近期密码研究及美国政府的迁移信号。NIST称已评估公开研究结果，仍对现行后量子密码标准的安全性保持信心，没有撤回、降级或替换ML-KEM、ML-DSA等标准。\n\n声明同时把迁移紧迫性提高到更明确的行动层面：公共与私营部门应积极加速PQC计划，优先处理高风险和关键应用、系统。这个要求针对长期保密数据、生命周期较长的设备和难以替换的密码依赖，并不意味着RSA或ECC已经出现公开、普遍可用的即时破解。\n\nNIST还表示，超级智能与量子计算进展要求重新评估量子脆弱加密算法还能维持多久，并将“很快”发布修订且更激进的弃用时间表。原文没有给出日期、行业边界或强制性，因此不能把预告写成已有新截止期，更不能替代正式标准或监管文件。\n\n相对12月2日NSA等机构的联合信号，本次新增点是NIST对标准安全性的直接表态，以及对弃用时间表的明确预告。两者共同给迁移项目一个重要边界：继续使用已标准化PQC方案推进部署，同时为量子脆弱算法退出节点提前留出资产盘点、预算和互操作验证空间。\n\n证据来自[NIST官方声明](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security)，可确证机构立场与后续计划；它不证明NIST已经验证所有未公开研究，也没有公开新的攻击算法、参数或资源估计。迁移决策仍应以可读标准、采购要求和风险期限为基础。\n\n## 量仔观察\n\n密码架构、采购与合规负责人应把这次声明视为计划加速信号，而非恐慌性换算法通知。证据是NIST一手政策表态，时间表细节仍未知；团队现在可完成密码资产清单、数据保密期与设备换代期对齐，并为合同加入算法敏捷和回退条款。下一观察点是NIST公布的具体弃用年份、适用算法和过渡例外。",
+      "category": "migration",
+      "tags": [
+        "NIST",
+        "PQC迁移",
+        "弃用时间表",
+        "密码敏捷",
+        "政策"
+      ],
+      "source_name": "NIST",
+      "source_url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security",
+      "priority": "P1",
+      "priority_reason": "E3：NIST直接确认现行PQC标准立场并预告更激进弃用时间表，影响广泛的迁移、采购与合规计划；具体期限尚未发布。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-pqcmigrate-bench-llm-agents",
+      "title": "PQCMigrate-Bench用22项真实任务评估LLM代理迁移能力",
+      "summary": "研究团队于12月3日提交PQCMigrate-Bench，基于17个开源仓库、9种语言构造22项PQC迁移任务。两种LLM代理总体完成率分别为50%和55%，显示绑定与局部改造可自动化，但协议重设计和隐藏互操作测试仍是明显瓶颈。",
+      "content": "2026-12-03（UTC；北京时间2026-12-04），研究团队提交PQCMigrate-Bench，尝试用真实开源项目改动衡量LLM代理完成后量子迁移的能力。基准包含22项任务，来自17个仓库和9种编程语言，覆盖密码库绑定、密钥与编码扩展、协议集成及协议重设计。\n\n论文在ReAct式代理环境中评估GLM 5.3 Flash和GPT-6.2 Sol，并用隐藏测试判分。作者报告总体完成率分别为50%和55%；按组件拆分时，后者有67%的组件通过全部测试，前者为57%，差异主要出现在封装与解封装部分。\n\n最有价值的不是模型名次，而是失败结构。PQC迁移往往同时触及密钥生成、序列化、算法协商、共享秘密组合、签名和旧端兼容。代理可能让公开单元测试通过，却在隐藏的跨版本、异常输入或互操作条件下失败，因此“能提交补丁”不能等同于“迁移已正确”。\n\n基准也有明确局限：只有22项任务、两种模型和一种主要代理设置；仓库选择与隐藏测试仍由作者定义，尚未见独立重复运行。完成率不能外推为所有代码库或所有PQC项目的成功概率，也不能直接比较不同企业的工程成熟度。\n\n原始证据来自[arXiv:2612.06106](https://arxiv.org/abs/2612.06106)及HTML全文。页面记录提交时间、任务范围、模型设置和报告结果，论文称将发布基准与代理框架；本次没有运行代码，也没有把作者结果当作独立产品认证。\n\n## 量仔观察\n\n安全工程、代码迁移平台和采购验收团队可直接利用这一结果改进流程：要求独立互操作测试、旧端回退测试和密码学专家复核，而不是只看代理生成补丁。证据为完整预印本与公开方法，但样本仍小；下一观察点是仓库发布、第三方复现、更多模型运行，以及最难的协议重设计任务是否出现稳定提升。",
+      "category": "migration",
+      "tags": [
+        "PQC迁移",
+        "LLM Agent",
+        "基准评测",
+        "软件工程",
+        "互操作"
+      ],
+      "source_name": "arXiv",
+      "source_url": "https://arxiv.org/abs/2612.06106",
+      "priority": "P2",
+      "priority_reason": "E3：完整预印本给出真实仓库、隐藏测试和量化结果，对AI辅助迁移验收有直接价值；规模有限且尚无独立复现。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-tailscale-1106-hybrid-wireguard",
+      "title": "Tailscale 1.106为WireGuard隧道加入ML-KEM-768混合握手",
+      "summary": "Tailscale于12月3日说明，两个1.106或更新客户端之间会在既有WireGuard握手上自动加入临时ML-KEM-768，降低“先收集后解密”风险；任一端较旧时会回退。控制面Noise、Tailnet Lock签名和ECDSA证书仍未实现PQC。",
+      "content": "2026-12-03，Tailscale发布1.106的后量子密钥交换说明。两个端点都运行1.106或更新版本时，建立隧道会在标准WireGuard密码操作之外增加一次临时ML-KEM-768密钥协商；用户无需额外配置，任一端较旧时则回退到普通WireGuard握手。\n\n混合设计把WireGuard现有共享秘密与ML-KEM-768贡献共同纳入会话密钥。按官方威胁模型，记录握手和流量的攻击者需要同时破坏传统WireGuard路径与ML-KEM-768，才能恢复更新客户端之间的历史会话密钥。它主要针对“先收集、以后解密”，不是给当前端点入侵或流量分析提供万能防护。\n\n回退行为是部署中的关键边界。只要一台设备仍停留在旧版本，该连接就不会获得后量子贡献；这意味着企业不能仅升级出口或控制节点，而要盘点整个tailnet的终端版本，并用客户端状态确认哪些对等连接实际启用混合模式。\n\nTailscale文档同时列出未覆盖范围：设备与协调服务器之间的Noise控制面仍使用经典X25519；Tailnet Lock等签名功能仍依赖Ed25519；由设备申请的HTTPS证书仍使用ECDSA P-256。因此，本次是数据平面密钥交换的第一步，不是全栈PQC完成。\n\n证据来自[Tailscale发布说明](https://tailscale.com/blog/pqc-key-exchange)和配套概念文档。官方称协议变化经过密码学家审阅，但没有公开独立互操作报告或大规模故障数据。稿中只描述已发布机制和边界，不把厂商审阅写成第三方认证。\n\n## 量仔观察\n\n使用Tailscale承载长期保密流量的运维团队最先受益。可立即升级全部端点、核对版本覆盖并记录回退路径；证据为产品发布与文档，实际跨平台互操作和性能仍需现场验证。下一观察点是控制面Noise、签名与证书的PQC路线，以及旧端回退是否能被集中可视化和策略阻断。",
+      "category": "protocol",
+      "tags": [
+        "Tailscale",
+        "WireGuard",
+        "ML-KEM-768",
+        "混合握手",
+        "PQC协议"
+      ],
+      "source_name": "Tailscale",
+      "source_url": "https://tailscale.com/blog/pqc-key-exchange",
+      "priority": "P2",
+      "priority_reason": "E3：官方发布可用的混合握手机制与清晰回退边界，直接影响端点升级和长期保密流量；全栈PQC仍未完成。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-itrus-ocsp-sha1-remediation",
+      "title": "iTrusChina称已完成OCSP SHA-1 CertID整改并恢复服务",
+      "summary": "iTrusChina于12月4日在Mozilla事故记录中称，vTrus OCSP响应器已重新支持SHA-1 CertID请求，培训和健康监控三项行动均完成，服务恢复正常。Bug仍为ASSIGNED，页面未给出Mozilla或第三方复测结果，不能写成独立验证通过。",
+      "content": "2026-12-04，iTrusChina在Mozilla Bugzilla 2093234更新称，针对vTrus OCSP响应器错误处理SHA-1 CertID请求的问题，三项整改行动均已完成，OCSP服务恢复正常。这是相对11月事故报告从“整改中”转为“维护方称完成”的实质状态变化。\n\n原事故表现为：使用SHA-1计算CertID的OCSP请求收到HTTP 200，但响应体状态为internalError且没有签名响应；使用SHA-256 CertID的请求可得到签名结果。由于RFC 5019客户端兼容和CA/Browser Forum基线要求，这不是简单的“旧哈希可不支持”，而会影响部分依赖证书状态查询的客户端。\n\n最新行动表称，响应程序已重新支持SHA-1 CertID，相关团队完成内部培训，并提高OCSP健康监控频率。维护方没有声称更换证书算法或恢复SHA-1签名；这里的SHA-1用于请求中定位证书的CertID字段，不能与证书签名算法混为一谈。\n\n证据来自公开的[Mozilla Bug 2093234](https://bugzilla.mozilla.org/show_bug.cgi?id=2093234)，可确证iTrusChina的事故报告与完成声明。页面状态仍为ASSIGNED，尚未看到Mozilla CA项目、浏览器厂商或独立研究者给出跨端点、跨请求算法的复测结果。\n\n因此，依赖vTrus证书链的系统可以恢复常规监控和兼容性测试，但不应把单方完成声明视为事件闭环。建议保留失败告警、分别发送SHA-1与SHA-256 CertID测试，并确认生产端点和缓存节点都返回可验证签名响应。\n\n## 量仔观察\n\nWebPKI运维、浏览器根计划参与者和证书自动化团队受影响最直接。证据强度足以证明整改声明发生，却不足以证明所有端点已独立复测；可采取的动作是恢复监控而非静默信任。下一观察点是第三方复测、行动项证据审阅、Bug状态变化以及Mozilla是否要求补充根因或长期控制。",
+      "category": "protocol",
+      "tags": [
+        "WebPKI",
+        "OCSP",
+        "iTrusChina",
+        "事故整改",
+        "证书状态"
+      ],
+      "source_name": "Mozilla Bugzilla",
+      "source_url": "https://bugzilla.mozilla.org/show_bug.cgi?id=2093234",
+      "priority": "P2",
+      "priority_reason": "E3：公开事故记录显示维护方把三项行动标记完成并称服务恢复，属于可行动的状态变化；尚无第三方复测或Bug关闭。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-ietf-acme-dns-account-label-approved",
+      "title": "IESG批准dns-account-01草案进入RFC编辑队列",
+      "summary": "IESG于12月3日批准draft-ietf-acme-dns-account-label按Proposed Standard发布，当前进入RFC编辑队列，尚不是RFC。机制以ACME账户URL散列生成独立DNS标签，缓解同一域名在多云、多CDN环境中共享dns-01委派产生的冲突。",
+      "content": "2026-12-03，IETF工程指导组（IESG）批准draft-ietf-acme-dns-account-label-06按Proposed Standard发布。Datatracker状态为approved-announcement sent并进入RFC Editor Queue；文档尚未获得RFC编号，实施者不应把它写成已经正式发布的RFC。\n\n草案定义dns-account-01挑战。客户端从ACME账户URL计算SHA-256并截断、编码为独立DNS标签，再在该标签下放置验证值。它不取代dns-01，而是在服务器显式支持时，为不同ACME账户提供彼此隔离的验证名称。\n\n实际问题来自多区域、多云或多CDN部署：传统dns-01通常依赖一个固定的_acme-challenge名称和CNAME委派，多家服务同时管理会产生覆盖、竞争和权限扩大。按账户分标签后，各服务可以得到独立委派，减少一方误改另一方验证记录的风险。\n\n机制也带来边界。ACME账户URL变化会改变标签，服务迁移需要重新配置DNS；标签可能暴露多个证书服务使用同一域名的关联关系；长域名、截断碰撞和DNS提供商兼容仍需按草案处理。服务器与客户端都必须实现，单方面配置不会自动生效。\n\n证据来自[IESG 2026年决议记录](https://datatracker.ietf.org/iesg/decisions/2026/)和完整草案。决议可确证标准状态，草案正文可核机制与安全考虑；后续编辑仍可能调整文字和IANA登记，因此实现应跟踪最终RFC而不是锁定编辑稿号。\n\n## 量仔观察\n\n多云证书自动化、托管DNS和CDN平台是主要受益者。证据成熟度高于个人草案，但仍处RFC编辑阶段；团队可先盘点dns-01委派冲突和账户稳定性，不必立即把实验配置当生产标准。下一观察点是RFC编号、IANA挑战类型登记、主流ACME服务器支持和跨提供商互操作测试。",
+      "category": "standards",
+      "tags": [
+        "IETF",
+        "ACME",
+        "dns-account-01",
+        "WebPKI",
+        "Proposed Standard"
+      ],
+      "source_name": "IETF Datatracker",
+      "source_url": "https://datatracker.ietf.org/doc/draft-ietf-acme-dns-account-label/",
+      "priority": "P2",
+      "priority_reason": "E3：IESG正式批准并进入RFC编辑队列，状态与机制均可由原始记录核实；尚未成为带编号RFC，部署生态仍待形成。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-azure-apim-kev-credential-rotation",
+      "title": "CISA将Azure APIM漏洞列入KEV，历史暴露凭据仍需轮换",
+      "summary": "CISA于12月4日将CVE-2026-139934列入已知被利用漏洞目录，影响Azure API Management Classic的Developer、Basic、Standard和Premium层。平台问题已修复，但此前可能暴露的凭据不会自动失效，相关用户需轮换并调查异常活动。",
+      "content": "2026-12-04，CISA将CVE-2026-139934加入已知被利用漏洞目录（KEV），处置期限为2026-12-07。加拿大网络安全中心同步发布公告，指向Microsoft安全指南并敦促Azure API Management（APIM）用户审查影响和采取必要行动。\n\n该问题影响APIM Classic的Developer、Basic、Standard和Premium层；v2层与Consumption层不在厂商列出的受影响范围。漏洞属于错误授权，未认证远程攻击者在特定条件下可能执行管理或秘密相关操作。报道不提供利用步骤或完整攻击链。\n\nMicrosoft资料称平台侧问题已于2026-11-19修复，但在修复前可能被访问的凭据、密钥或令牌不会因平台修复而自动失效。受影响组织仍需检查Azure Service Health通知，轮换APIM及其引用的Key Vault秘密，并调查管理操作与凭据使用的异常迹象。\n\n“加入KEV”意味着CISA掌握活跃利用证据，不等于每个暴露实例都已被入侵，也不等于勒索软件正在使用。风险判断应结合层级、历史暴露时间、凭据权限和日志证据，而不能用CVSS或扫描命中替代事件调查。\n\n本稿以[加拿大网络安全中心AV26-1232](https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232)为直接来源，并交叉核对CISA KEV与Microsoft记录。MSRC动态页本轮无法直接读取，因此版本边界只采用已被官方政府通报和厂商记录共同支持的部分。\n\n## 量仔观察\n\n使用APIM Classic并让其访问后端、Key Vault或CI/CD秘密的云平台团队需要立即行动。证据包括政府告警与KEV状态，紧迫性高；平台修复不能替代凭据轮换。建议先确定受影响层级和时间窗，再轮换、查日志并验证下游依赖。下一观察点是Microsoft补充取证指标、受影响租户通知与CISA后续说明。",
+      "category": "security",
+      "tags": [
+        "CVE-2026-139934",
+        "Azure APIM",
+        "CISA KEV",
+        "凭据轮换",
+        "在野利用"
+      ],
+      "source_name": "Canadian Centre for Cyber Security",
+      "source_url": "https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232",
+      "priority": "P1",
+      "priority_reason": "E3：政府告警与KEV确认活跃利用，且凭据不会随平台修复自动失效，APIM Classic用户面临明确的轮换和取证期限。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-woolworths-customer-database-incident",
+      "title": "Woolworths披露客户数据库未授权访问，约1400万记录待评估",
+      "summary": "Woolworths Group于12月4日披露，含约1400万澳大利亚客户记录的数据库遭未授权访问，姓名、生日、地址、邮箱、电话和会员卡号可能被查看。实际受影响人数仍在评估，支付卡号、银行信息和密码不在该数据库中。",
+      "content": "2026-12-04，澳大利亚Woolworths Group披露一项客户数据库安全事件。公司称，数据库约含1400万条澳大利亚客户记录，已经确认发生未授权访问；正在确定具体被查看的数据和实际受影响人数，并已通知执法与监管机构。\n\n数据库字段可能包括姓名、出生日期、地址、电子邮箱、电话号码及Everyday Rewards会员卡号。公司明确表示，支付卡号、银行账户信息和账户密码不在该数据库中；新西兰客户不受这次事件影响。字段存在不等于每位客户所有字段都被访问。\n\nWoolworths称在发现事件后隔离相关系统、引入外部网络安全专家并开始通知流程。官方公告没有公开入侵向量、停留时间或是否发生数据外传，因此不能把“未授权访问”进一步推断为某种特定漏洞、勒索组织或供应链攻击。\n\n即使没有支付数据，姓名、生日、联系信息和会员标识的组合仍可提高定向钓鱼、冒充客服和账户恢复欺诈的可信度。用户应通过官方渠道核验通知，不向来电者提供验证码，也不要因为对方掌握个人资料就相信其身份。\n\n证据来自[Woolworths Group官方公告](https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident.html)。它可以确证公司口径、数据库规模和字段边界，但事件调查仍在进行；1400万是记录规模，不应写成已经确认受影响的独立人数。\n\n## 量仔观察\n\n澳大利亚消费者、会员系统运营者和处理大规模身份资料的零售企业最受影响。证据是受影响方一手声明，入侵细节和人数仍不完整；消费者可提高对定向诈骗的警惕，企业应检查分段、最小化和通知流程。下一观察点是法证结论、实际人数、监管处置以及是否出现被滥用数据样本。",
+      "category": "security",
+      "tags": [
+        "Woolworths",
+        "数据泄露",
+        "零售安全",
+        "个人信息",
+        "事件响应"
+      ],
+      "source_name": "Woolworths Group",
+      "source_url": "https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident.html",
+      "priority": "P1",
+      "priority_reason": "E3：受影响方确认大规模客户数据库遭未授权访问并给出字段边界，潜在诈骗风险广；实际人数和入侵路径仍待调查。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-monash-ivf-dual-entry-incident",
+      "title": "Monash IVF披露两条访问路径，部分患者治疗数据被复制",
+      "summary": "Monash IVF于12月4日称，12月1日至2日发现一起网络事件，未授权访问分别经社会工程和网站漏洞两条路径进入，部分患者健康、治疗、身份和金融信息被复制。公司称胚胎、卵子、精子及治疗运营未受影响，人数仍未公布。",
+      "content": "2026-12-04，澳大利亚Monash IVF披露网络事件初步结果。公司称在12月1日至2日发现一起事件涉及两条访问路径：一条涉及社会工程，另一条涉及网站漏洞；调查确认部分患者数据被复制，外部法证团队与主管部门已经介入。\n\n可能涉及的数据包括健康与治疗资料，以及部分身份和金融字段，例如Medicare信息和银行账户资料。公司尚未给出受影响人数，也没有说明每位患者涉及哪些字段。报道不能把“可能包含”写成所有记录都完整外泄。\n\nMonash IVF同时表示，胚胎、卵子、精子等生物材料及治疗运营没有受到影响，目前没有公开证据显示数据已经在网上发布。该边界对患者非常重要：信息安全事件具有高敏感性，但不等同于实验室材料或治疗流程受到物理影响。\n\n两种访问路径说明防护不能只聚焦补一个网站漏洞。医疗机构还需要加强高权限账户的社会工程防护、敏感数据分段、下载异常检测和员工核验流程。患者通知也应区分身份、医疗和金融风险，避免笼统提示造成误解。\n\n证据来自[Monash IVF官方声明](https://www.monashivfgroup.com.au/statement-from-monash-ivf/)与ASX公告。声明支持事件时间、入口类别、已复制数据和未受影响范围；具体技术细节、人数、两条路径之间的关系和攻击者身份仍在调查，稿中不补造。\n\n## 量仔观察\n\n患者、医疗数据管理者和生殖医疗供应链需要优先关注。证据为公司一手披露，确认数据复制但范围未定；患者应核验官方通知、监控金融账户并警惕利用治疗信息的冒充。机构可立即审查社会工程与Web入口的共同权限边界。下一观察点是人数、字段清单、监管调查和是否出现公开数据。",
+      "category": "security",
+      "tags": [
+        "Monash IVF",
+        "医疗数据",
+        "社会工程",
+        "网站漏洞",
+        "数据事件"
+      ],
+      "source_name": "Monash IVF Group",
+      "source_url": "https://www.monashivfgroup.com.au/statement-from-monash-ivf/",
+      "priority": "P1",
+      "priority_reason": "E3：公司确认两条入侵路径和敏感患者数据被复制，影响高且需要及时防诈骗；人数、技术细节与外传范围仍未完成调查。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-paycloud-arara-final-report",
+      "title": "PayCloud发布Arara Message最终调查，确认SQL注入与8203万邮箱记录",
+      "summary": "PayCloud于12月4日发布Arara Message事故最终报告，称事件起点为SQL注入，涉及369家客户和82035384个邮箱地址；其中约4704万地址伴随其他属性。公司将废弃旧环境并计划12月8日起分阶段启用重建系统。",
+      "content": "2026-12-04，日本PayCloud发布Arara Message安全事件最终调查报告。报告确认，攻击起点为SQL注入，并把受影响范围更新为369家客户、82,035,384个邮箱地址；相较此前第三次通报，邮箱地址数量增加705,917。\n\n“邮箱地址数”不等于独立自然人数量。报告称约4704万个地址还伴随其他属性数据，具体字段取决于客户使用方式。稿中不把记录数写成人数，也不公开可能帮助复现入侵的查询、参数或完整利用链。\n\n公司称将废弃受影响的旧环境，重建网络和应用架构，并计划从2026-12-08起分阶段恢复新环境。对客户而言，这是一项旧事故的重大状态变化：根因、规模和重建节点更清晰，而不是12月4日新发生的一次入侵。\n\nSQL注入作为入口也反映出营销邮件平台的集中风险。单一服务可以聚合大量客户联系人；即便数据字段有限，跨客户规模仍会放大垃圾邮件、钓鱼和地址关联分析。客户还需评估自身上传字段、保留周期和删除流程。\n\n证据来自[PayCloud官方最终调查报告](https://contents.xj-storage.jp/xcontents/AS71226/7cc26580/d89d/4432/833e/9dbd00c66363/140120261204592173.pdf)。报告支持根因、客户数、邮箱记录数和恢复计划；本站没有独立验证攻击路径，也没有把厂商“最终”表述等同于监管调查结束。\n\n## 量仔观察\n\n使用Arara Message的企业、营销数据负责人和日本地区隐私团队需要据此更新影响评估。证据是公司最终报告，数字口径清晰但独立审计仍缺；客户可核对上传字段、通知义务与供应商重建验证。下一观察点是12月8日分阶段上线、客户侧审计结果、监管回应及是否出现二次滥用。",
+      "category": "security",
+      "tags": [
+        "PayCloud",
+        "Arara Message",
+        "SQL注入",
+        "事故复盘",
+        "数据泄露"
+      ],
+      "source_name": "PayCloud Holdings",
+      "source_url": "https://contents.xj-storage.jp/xcontents/AS71226/7cc26580/d89d/4432/833e/9dbd00c66363/140120261204592173.pdf",
+      "priority": "P2",
+      "priority_reason": "E3：官方最终报告给出根因、规模和重建节点，是旧事故的重要增量；记录数不等于人数，独立审计与监管结论仍待补充。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-jpcert-cjdoor-cjdns-backdoor",
+      "title": "JPCERT/CC分析CJDoor：后门利用cjdns建立加密覆盖网络",
+      "summary": "JPCERT/CC于12月4日发布CJDoor技术分析，描述一款面向64位MIPS Linux的后门，借助cjdns建立加密覆盖网络并提供命令执行与隧道能力。样本与UAT-7810基础设施有关，但感染规模和实际使用范围仍不明确。",
+      "content": "2026-12-04，JPCERT/CC发布CJDoor技术分析。研究人员描述一款面向64位MIPS Linux环境的后门，并把样本活动与其跟踪的UAT-7810基础设施联系起来。公开材料没有给出大规模感染数量，因此不能写成已经确认的广泛攻击活动。\n\nCJDoor把cjdns组件嵌入后门，为每台设备生成不同节点身份，并通过加密覆盖网络与操作者通信。与传统固定C2不同，这种方式可以让受感染设备作为覆盖网络节点被动等待连接，同时减少直接暴露统一服务器地址的依赖。\n\n分析还确认样本具备外部工具调用、网络环境检查、虚拟网络接口配置以及多种远程命令能力。为避免扩大风险，报道不复述命令、端口、密钥材料、数据包改写方法或可直接操作的复现代码，只保留防御所需的架构与影响描述。\n\nJPCERT/CC指出样本代码基于较旧的cjdns版本，并在包格式上作了修改。使用合法开源网络组件不等于cjdns项目遭入侵；这里的安全事件是攻击者把相关代码集成进恶意后门，防御方应按样本行为和指标排查。\n\n证据来自[JPCERT/CC完整技术分析](https://blogs.jpcert.or.jp/en/2026/12/cjdoor.html)。研究给出代码与通信机制证据，技术一手性较强；但样本来源、感染规模、受害行业和当前活跃度仍不完整，文章没有把关联基础设施写成已归因的最终结论。\n\n## 量仔观察\n\n网络设备、嵌入式Linux和边缘基础设施运营者应关注异常TUN接口、未知MIPS二进制及不寻常的加密覆盖流量。证据足以支持样本能力，却不足以评估总体流行度；团队可把公开IOC导入检测并保留取证。下一观察点是更多样本、受害范围、基础设施演变及厂商是否确认受影响设备。",
+      "category": "security",
+      "tags": [
+        "JPCERT/CC",
+        "CJDoor",
+        "cjdns",
+        "Linux后门",
+        "威胁情报"
+      ],
+      "source_name": "JPCERT/CC",
+      "source_url": "https://blogs.jpcert.or.jp/en/2026/12/cjdoor.html",
+      "priority": "P2",
+      "priority_reason": "E3：JPCERT/CC给出原创样本和机制分析，对嵌入式Linux防御有价值；感染规模和实际使用范围未知，故不列P1。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-qwen4-35b-a3b-release",
+      "title": "Qwen发布Qwen4-35B-A3B开放权重模型并接入主流推理框架",
+      "summary": "Qwen团队于12月4日发布Qwen4-35B-A3B，采用原生多模态MoE架构，主语言模型约35B参数、每token激活约3.8B，并加入约20.5B的PLE参数；支持100万token上下文、Apache-2.0许可和多种本地推理框架，云API尚待上线。",
+      "content": "2026-12-04，Qwen团队与Hugging Face发布Qwen4-35B-A3B开放权重模型。模型采用原生多模态混合专家架构，接受文本、图像和视频输入并输出文本，提供BF16、FP8、OMLX和GGUF等检查点，许可证为Apache-2.0。\n\n发布资料把主语言模型规模列为约35B参数，每个token激活约3.8B；另有约20.5B的逐层n-gram嵌入参数，总参数口径约56B。模型支持1,048,576 token原生上下文，并允许在xhigh、high、low和off之间调整推理强度。\n\n架构把Gated DeltaNet与Qwen Sparse Attention组合：局部固定容量记忆承担大部分序列处理，稀疏注意力周期性读取远处token。发布方还提供多token预测草稿器与多残差流设计，目标是在长上下文和本地推理中控制计算开销。\n\n生态可用性是本次的重要增量。模型已获得Transformers、llama.cpp、vLLM、SGLang、MLX及Hugging Face Inference Endpoints的首日支持。官方模型卡称Qwen Cloud API将随后上线，当前不能写成云API已可用；团队可先评估本地权重与现有托管端点。\n\n证据来自[Qwen与Hugging Face联合发布](https://huggingface.co/blog/qwen4)及官方模型卡。发布事实、参数与许可证为E3；基准中既有外部榜单，也有Qwen内部测评，本文不把综合领先主张写成独立验证，H200吞吐等数据也只视为合作方自测。\n\n## 量仔观察\n\n本地多模态、长上下文和推理平台团队可以立即开始兼容性与容量测试。证据充分支持权重与框架可用性，但实际显存、延迟、长上下文准确性和量化损失需在自身负载验证；不要只看总参数口径。下一观察点是独立评测、长上下文压力测试、云API正式上线与不同量化格式的质量—成本曲线。",
+      "category": "ai",
+      "tags": [
+        "Qwen4",
+        "开放权重",
+        "多模态",
+        "MoE",
+        "长上下文"
+      ],
+      "source_name": "Hugging Face 与 Qwen Team",
+      "source_url": "https://huggingface.co/blog/qwen4",
+      "priority": "P1",
+      "priority_reason": "E3：权重、许可证与主流框架已经可用，直接影响本地和生产部署；云API尚待上线，性能榜单仍需独立验证。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-molmo3-spatial-open-stack",
+      "title": "Ai2发布Molmo 3开放空间理解模型、数据与评测栈",
+      "summary": "Ai2于12月3日发布Molmo 3的4B和8B模型，并同步开放训练数据、11个新数据集、11套评测与训练代码。模型面向深度、表面法向、多视角对应、点选、分割、3D框和空间推理，但不是可直接控制机器人的动作策略。",
+      "content": "2026-12-03，Allen Institute for AI（Ai2）发布Molmo 3，包括4B与8B两种视觉语言模型，并同步开放训练数据、11个新数据集、11套评测和训练代码。模型使用Apache-2.0许可，重点从通用看图问答扩展到空间和三维理解。\n\nMolmo 3支持深度估计、表面法向、多视角对应、点选、原生分割、三维框以及空间与具身推理。官方模型卡建议4B版本至少使用16GB GPU，8B版本至少24GB，为研究者提供了相对明确的本地部署门槛。\n\n开放数据与评测栈是核心价值：研究者可以检查训练任务、重跑测量并比较不同模型，而不是只调用一个封闭API。对机器人、AR和三维内容团队，它更适合作为感知或VLA系统的骨干组件，而不是直接输出控制动作的完整机器人策略。\n\nAi2报告8B模型在Depth-Eval等内部运行的评测中超过若干闭源模型，并给出法向估计与点选准确率。比较由作者团队执行，还调整过竞品提示和thinking设置，因此这些数字只能写成团队自测，不能作为完全独立的横向认证。\n\n证据来自[Ai2官方发布](https://allenai.org/blog/molmo3)、模型卡与技术报告。发布、许可证和资源范围可以直接核实；领先幅度、跨场景泛化和真实机器人价值仍需第三方重跑，尤其要控制提示、输入分辨率和推理预算。\n\n## 量仔观察\n\n空间视觉、机器人感知和AR研发者最可能直接受益。证据的可复现基础较好，但作者自测仍需独立验证；团队可先在自己的相机、场景和遮挡条件下评估，而不要把基准分数等同于动作成功率。下一观察点是第三方3D评测、真实机器人集成、数据偏差分析与小模型端侧性能。",
+      "category": "ai",
+      "tags": [
+        "Molmo 3",
+        "空间理解",
+        "视觉语言模型",
+        "开放数据",
+        "机器人"
+      ],
+      "source_name": "Allen Institute for AI",
+      "source_url": "https://allenai.org/blog/molmo3",
+      "priority": "P2",
+      "priority_reason": "E3：模型、数据、评测与代码共同开放，对3D视觉研发可直接复用；领先结果主要由作者运行，且不是完整机器人动作策略。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-ash-compact-vla-models",
+      "title": "Multiverse Computing发布Ash压缩VLA模型，面向边缘机器人部署",
+      "summary": "Multiverse Computing于12月4日发布Ash-Droid与Ash-Libero，将π0.5系VLA压缩到约1.5B参数和约3GB权重。团队自测显示延迟和显存显著下降，但多数能力提升来自额外训练数据，真实机器人受控对比仍未公开。",
+      "content": "2026-12-04，Multiverse Computing团队发布Ash-Droid与Ash-Libero两款紧凑视觉—语言—动作模型。它们以Physical Intelligence的π0.5为基础压缩并继续训练，参数分别约1.51B与1.46B，权重约3GB；原始对照模型约3.62B参数。\n\n团队在H200的TensorRT环境中报告17.1毫秒和15.6毫秒延迟，对照为30.2毫秒和26.1毫秒；在RTX 5080上报告25.7毫秒和24.2毫秒，对照为53.6毫秒和50.7毫秒。作者还称全精度Ash可装入8GB Jetson Orin Nano，而原版在其固定环境中不能装入。\n\n基准方面，作者报告MolmoSpaces、RoboLab和LIBERO-PRO得分高于原版。不过发布页明确指出，大部分能力增益来自额外训练数据，而不是压缩本身；最终检查点也使用这些基准选择，可能带来选择偏差。尚无受控的真实机器人成功率对比。\n\n许可证也不是无条件开放商用：年营收低于2000万美元的组织可含商用免费使用，更大组织仅免费非商用，商用需另行许可。采购和产品团队应把权重可下载与完整开源、无条件商用区分开来。\n\n证据来自[Ash官方团队发布](https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model)，实验设置、限制和许可证可读。所有性能数字均为团队自测，本站没有运行模型或机器人实验，不能把单一硬件结果外推到不同控制频率和传感器组合。\n\n## 量仔观察\n\n边缘机器人、仓储自动化与硬件预算团队可把Ash作为容量和延迟候选，而不是直接替换生产策略。证据支持“更小且可运行”的发布事实，真实任务可靠性仍不足；应在目标机器人上做安全边界、延迟抖动与失败恢复测试。下一观察点是独立真实机器人评测、量化版本和更清晰的商业许可执行方式。",
+      "category": "ai",
+      "tags": [
+        "Ash",
+        "VLA",
+        "机器人",
+        "模型压缩",
+        "边缘AI"
+      ],
+      "source_name": "Multiverse Computing",
+      "source_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model",
+      "priority": "P2",
+      "priority_reason": "E3：权重、实验条件与许可证完整可读，对边缘部署有直接价值；性能和成功率主要为单方自测，真实机器人验证仍缺。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-google-commitment-tuning-garl",
+      "title": "Google公开commitment tuning与GARL，减少推理链标注依赖",
+      "summary": "Google Research于12月4日说明commitment tuning与GARL训练方法，以承诺参数连接可验证奖励强化学习和正确答案边际似然，使模型仅用问题—答案对训练。小规模实验显示可缓解冷启动与错误标签影响，但尚无独立复现。",
+      "content": "2026-12-04，Google Research发布commitment tuning技术说明，解释一种无需标注推理链训练推理模型的方法。研究引入承诺参数q，把基于可验证奖励的强化学习与正确答案的对数边际似然连接起来，并给出相应的GARL优化过程。\n\n当q较低时，训练允许模型在多种潜在推理路径间探索；提高q则更强地要求模型把概率质量“承诺”给能导向正确答案的路径。目标是只使用问题—答案对，降低人工或教师模型生成完整推理轨迹的成本，同时缓解纯RLVR在弱模型上的冷启动问题。\n\n作者在Qwen 3 0.6B、8B与Gemma 4 E4B上测试，报告不同模型从冷启动逃逸所需的q阈值不同。在含20%错误标签的FinQA实验中，q=0.75的相对下降小于q=1.0，显示适度承诺可能对标签噪声更稳健。\n\n实验边界同样明显：只覆盖文本问答、三类模型和三个数据集，许多较大模型结果只有单次运行；机器人、化学等非文本场景只是研究设想。阈值不是可直接迁移到任意模型的常数，也没有第三方重复训练验证。\n\n证据来自[Google Research官方说明](https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/)和论文。方法、公式与实验条件可读，结果仍属于作者研究；本文不把降低标注需求写成已证明的通用成本节省，也不声称模型生成的推理链必然忠实。\n\n## 量仔观察\n\n做推理模型后训练、数据治理和低成本适配的团队可优先关注。证据表明方法有明确可检验机制，但样本和重复次数有限；可在内部任务上先扫描q、设置多随机种子并保留错误标签对照。下一观察点是独立复现、更大模型、非文本任务和与蒸馏、拒绝采样等基线的等预算比较。",
+      "category": "ai",
+      "tags": [
+        "Google Research",
+        "推理模型",
+        "强化学习",
+        "训练方法",
+        "GARL"
+      ],
+      "source_name": "Google Research",
+      "source_url": "https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/",
+      "priority": "P2",
+      "priority_reason": "E3：官方研究与论文给出可检验方法和量化实验，对后训练数据成本有意义；任务范围小、重复次数有限且无独立复现。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-medgemma2-health-agent-models",
+      "title": "Google发布MedGemma 2，加入医疗工具调用与EHR任务能力",
+      "summary": "Google于12月3日发布MedGemma 2的E4B与26B MoE版本，加入原生工具调用、FHIR和SQL查询、临床计算及来源引用能力。模型可在云端与本地部署，但厂商明确称输出不应直接用于诊断或治疗，且须经适配、验证与临床监督。",
+      "content": "2026-12-03，Google Research发布MedGemma 2，提供E4B与26B混合专家版本，后者每次推理约激活4B参数。模型基于Gemma 4，面向医疗文本、图像和代理任务，并在Model Garden、Hugging Face及本地框架提供部署入口。\n\n新版本加入原生工具调用，可连接FHIR或SQL查询、调用Python完成临床计算，并为回答提供来源grounding与引用。官方给出的部署口径是：26B BF16权重约58GB，E4B约18GB；E4B混合4/8位量化约4至5GB，更适合受限设备试验。\n\nGoogle报告MedAgentBench、AgentEHR和MedCalc-Bench Verified等任务相对Gemma 4提升。数据包括公开与私有去标识资料，部分grounding评测也使用内部数据；这些数字主要由厂商运行，不构成独立临床验证或跨医院泛化证据。\n\n模型受Health AI Developer Foundations条款约束，不能简单写成Apache式完整开源。Google明确将其定位为开发起点，模型输出不应用于直接指导诊断、治疗或患者管理；真实医疗工作流需要适配、独立验证、临床监督以及隐私与安全评估。\n\n证据来自[Google Research发布](https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/)与官方模型卡。发布、模型规模、工具能力和使用边界可核实；真实临床效用、偏差、数据跨域和错误处置仍需外部研究。\n\n## 量仔观察\n\n健康AI研发、医院信息化和受监管产品团队应同时看能力与使用限制。证据支持工程试验，但不能跳过临床验证；可先在脱敏离线数据上评估FHIR映射、工具错误和引用真实性，并由专业人员复核。下一观察点是独立医院验证、监管路径、量化模型安全性及长流程Agent的失败模式。",
+      "category": "ai",
+      "tags": [
+        "MedGemma 2",
+        "医疗AI",
+        "工具调用",
+        "EHR",
+        "模型卡"
+      ],
+      "source_name": "Google Research",
+      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+      "priority": "P2",
+      "priority_reason": "E3：模型、工具与部署入口正式可用，对医疗Agent研发有行动价值；性能主要为厂商评测且临床使用必须独立验证。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-ngcc-sqisign2d-concurrent-keygen",
+      "title": "ngcc.dev报告SQIsign2D并发密钥注册缺陷可造成身份混淆",
+      "summary": "ngcc.dev于12月4日发布sign-26-5，称SQIsign2D-push1/2实现依赖进程内16项静态密钥注册表，并发密钥生成可能让两个主体得到同一公钥、但仅一方私钥可签名。身份混淆后果需要并发前提，不代表算法设计被破解。",
+      "content": "2026-12-04，独立分析站ngcc.dev发布finding sign-26-5，针对NGCC签名候选SQIsign2D-push1/2的参考实现。报告称实现没有仅凭私钥编码恢复完整签名状态，而是依赖进程内最多16项的静态注册表，形成并发使用风险。\n\n在并发密钥生成时，两个线程可能争用同一槽位。报告称在Level 1的600次并发试验中观察到14对相同公钥，四轮合计20/1090；两个主体表面上得到同一公钥，但只有其中一方私钥能够成功签名，可能造成身份绑定混淆和不可用。\n\n边界必须严格区分：并发身份混淆不影响单线程安全游戏，但静态注册表在单线程下仍可能使被逐出的或跨进程加载的私钥签名失败；ICCS接口没有承诺线程安全。报告没有展示攻击者通过外部输入控制keygen，也没有给出对SQIsign2D数学设计的密钥恢复或伪造。风险属于实现状态管理与并发安全，而非候选算法已被攻破。\n\n报告记录了官方Round 1包的SHA-256、固定分析提交、参数集和Credit。本站没有运行试验，也未找到候选团队或ICCS的公开回应与修复版本；ngcc.dev的Confirmed状态不等于ICCS确认或本站复现。\n\n直接来源为[ngcc.dev sign-26报告](https://ngcc.dev/reports/sign-26.html)。页面包含复现命令，均只作为证据文本读取，没有执行。对实现者最关键的是检查私钥是否可独立序列化全部状态，以及并发keygen是否有明确锁、隔离和回归测试。\n\n## 量仔观察\n\n候选团队、评测者和可能把参考实现嵌入并发服务的开发者需要关注。证据为可读的独立报告和固定版本，但尚缺官方修复与第三方复现；当前不应调整算法安全级别。下一观察点是移除静态注册表、发布完整可序列化私钥、并发回归测试及ICCS是否在评议中记录该问题。",
+      "category": "ngcc",
+      "tags": [
+        "NGCC",
+        "SQIsign2D",
+        "并发安全",
+        "实现缺陷",
+        "sign-26-5"
+      ],
+      "source_name": "ngcc.dev",
+      "source_url": "https://ngcc.dev/reports/sign-26.html",
+      "priority": "P2",
+      "priority_reason": "E3：独立报告给出稳定finding、版本和量化并发结果，身份混淆对实现评测有价值；无算法伪造、官方回应或本站复现。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-ngcc-cretake-key-mismatch",
+      "title": "ngcc.dev报告CreTAKE特定构建下出现静默密钥失配",
+      "summary": "ngcc.dev于12月4日发布kex-03-14，称CreTAKE两个K2K-PolarLAC-512参数集存在模约减与越界读取问题；在特定链接和优化构建下，约0.5%的正常会话双方导出不同密钥且API仍返回成功。报告未显示密钥恢复。",
+      "content": "2026-12-04，ngcc.dev发布finding kex-03-14，针对NGCC密钥交换候选CreTAKE的K2K-PolarLAC-512与K2K-PolarLAC-512Star参数集。报告把问题定位到解密路径中的模约减不足和由此引出的表索引越界。\n\n按报告分析，某个差值可能落到一次加模仍为负数的区间，随后访问查找表之前的位置。在链接特定fips202对象、使用GCC或Clang的-O2构建中，内存布局会把这个错误放大为静默密钥失配；双方API仍返回成功，应用层可能在后续加密时才发现。\n\n报告给出43/10000与1045/192000的正常会话失配，约为0.5%，而候选规范声明的失败概率远低得多。提交的默认Makefile在另一种链接布局下可能没有显现输出错误，但越界读取仍存在；这说明“默认演示通过”不能代替跨构建正确性测试。\n\n证据边界同样明确：报告没有显示私钥恢复、主动降级或数学设计安全性下降。问题属于实现正确性和内存安全，并依赖特定构建布局；不能把旧版结果直接外推到尚未发布的修复实现，也不能把静默失配称为KEM被破解。\n\n直接来源为[ngcc.dev kex-03报告](https://ngcc.dev/reports/kex-03.html)。报告记录官方包哈希、固定提交、参数集与Credit；本站没有运行复现，也未找到候选团队或ICCS公开回应。ngcc.dev的Confirmed与Severity属于独立站分类。\n\n## 量仔观察\n\n候选团队、互操作实验室和把参考代码集成到不同工具链的工程师受影响最大。证据足以要求修复和跨编译器测试，但不足以改变设计安全结论；可立即统一规范模约减并增加诚实会话一致性断言。下一观察点是四处相关代码是否同步修复、不同链接布局回归、修复版哈希及ICCS评议记录。",
+      "category": "ngcc",
+      "tags": [
+        "NGCC",
+        "CreTAKE",
+        "密钥失配",
+        "越界读取",
+        "kex-03-14"
+      ],
+      "source_name": "ngcc.dev",
+      "source_url": "https://ngcc.dev/reports/kex-03.html",
+      "priority": "P2",
+      "priority_reason": "E3：独立报告给出稳定finding、构建条件和量化失配率，直接影响实现正确性；未证明密钥恢复或候选设计被攻破。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-cloudflare-ai-gateway-policies",
+      "title": "Cloudflare AI Gateway上线身份化模型访问与预算策略",
+      "summary": "Cloudflare于12月4日为AI Gateway上线Policies，可按用户邮箱、身份提供商组或自定义元数据，对模型和提供商执行允许、阻止或费用上限；预算可按小时、日、周或月重置，并支持上线前模拟。",
+      "content": "2026-12-04，Cloudflare为AI Gateway上线Policies。管理员可按Cloudflare Access邮箱、身份提供商组或自定义元数据，对模型与提供商设置allow、block或费用上限，并按小时、日、周、月重置预算；策略可在启用前模拟。原Spend limits进入弃用阶段，既有规则暂时继续生效。使用AI Gateway的团队应盘点旧规则，核对身份映射、策略优先级与UTC重置边界后迁移。来源页面含配置和API指令式内容，均未执行。",
+      "category": "flash",
+      "tags": [
+        "Cloudflare",
+        "AI Gateway",
+        "访问控制",
+        "预算治理",
+        "产品更新"
+      ],
+      "source_name": "Cloudflare Developers",
+      "source_url": "https://developers.cloudflare.com/changelog/post/2026-12-04-policies/",
+      "priority": "P2",
+      "priority_reason": "E3：官方变更日志给出已上线功能、迁移关系和治理边界，直接影响企业模型访问与成本控制。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-gemini4-implicit-cache-ssd",
+      "title": "Gemini 4隐式缓存可在加密SSD保留最长12小时",
+      "summary": "Google于12月4日更新Gemini API记录：Gemini 4可把从内存逐出的隐式缓存前缀存入加密SSD最长12小时，提高后续命中率且不另收存储费；获批零数据保留例外的项目仍只使用内存缓存。",
+      "content": "2026-12-04，Google更新Gemini API发布记录：Gemini 4模型可把从内存中逐出的隐式缓存前缀保存在加密SSD中，最长12小时，以提高后续请求的缓存命中率，且不另收存储费用。获批零数据保留（ZDR）例外的项目继续使用纯内存缓存。对数据驻留、短期保留和提示内容有严格约束的团队，应据此复核数据处理说明、ZDR资格与内部风险评估；来源含调用指令式内容，未执行。",
+      "category": "flash",
+      "tags": [
+        "Gemini 4",
+        "API",
+        "缓存",
+        "数据保留",
+        "隐私"
+      ],
+      "source_name": "Google AI Studio",
+      "source_url": "https://aistudio.google.com/docs/changelog",
+      "priority": "P2",
+      "priority_reason": "E3：官方更新直接改变缓存介质与最长保留窗口，对隐私、数据驻留和成本评估具有即时行动价值。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "slug": "20261205-tc260-international-proposals",
+      "title": "TC260征集网络安全国际标准提案，材料截止12月18日",
+      "summary": "全国网安标委于12月1日面向相关单位征集ISO/IEC JTC 1/SC 27与SC 44等网络安全及隐私保护国际标准提案，纸质和电子材料截止2026年12月18日，后续将组织遴选并上报国家标准委。",
+      "content": "2026-12-01，全国网络安全标准化技术委员会发布通知，面向相关单位征集网络安全及隐私保护国际标准提案，范围涉及ISO/IEC JTC 1/SC 27、SC 44等工作。申报单位需在2026-12-18前提交纸质与电子材料，TC260将组织遴选并按程序上报国家标准委。通知属于参与窗口，不代表提案已经立项或成为国际标准；稿中不转载个人电话、个人邮箱等联系信息。",
+      "category": "flash",
+      "tags": [
+        "TC260",
+        "国际标准",
+        "征集",
+        "ISO IEC",
+        "截止日期"
+      ],
+      "source_name": "全国网安标委",
+      "source_url": "https://www.tc260.org.cn/tc260/tzgg/202612/48b510ff68e448fab4e435834260a47f.shtml",
+      "priority": "P3",
+      "priority_reason": "E3：官方通知给出明确范围、截止日期和参与路径，适合有标准化能力的机构及时行动；尚非立项或标准通过。",
+      "cover_image": null,
+      "published_at": "2026-12-05T08:20:00+08:00",
+      "status": "published"
+    }
+  ]
+}
+
