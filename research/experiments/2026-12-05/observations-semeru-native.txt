@@ -1,0 +1,2 @@
+version=25.0.5.0.3+1-LTS vendor=IBM Corporation provider=SunJSSE case=hybrid handshake=true jfrAvailable=false jfrEventDefined=false defaultEnabled=<unavailable> namedGroupField=false completedJfr=0 groups=[]
+OpenJ9 startup recorder: valid file; jdk.TLSHandshake in metadata, no namedGroup, 0 TLSHandshake events; jdk.JVMInformation present.

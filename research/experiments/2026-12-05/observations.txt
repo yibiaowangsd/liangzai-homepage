@@ -1,0 +1,21 @@
+version=25.0.5.0.3+1-LTS vendor=IBM Corporation provider=SunJSSE case=hybrid handshake=true jfrAvailable=false jfrEventDefined=false defaultEnabled=<unavailable> namedGroupField=false completedJfr=0 groups=[]
+consumed ServerHello groups: ['X25519MLKEM768']
+version=25.0.5.0.3+1-LTS vendor=IBM Corporation provider=SunJSSE case=classic handshake=true jfrAvailable=false jfrEventDefined=false defaultEnabled=<unavailable> namedGroupField=false completedJfr=0 groups=[]
+consumed ServerHello groups: ['x25519']
+rejected client=SSLProtocolException server=SSLProtocolException
+version=25.0.5.0.3+1-LTS vendor=IBM Corporation provider=SunJSSE case=strict handshake=false jfrAvailable=false jfrEventDefined=false defaultEnabled=<unavailable> namedGroupField=false completedJfr=0 groups=[]
+consumed ServerHello groups: []
+version=27.0.1.1+4 vendor=Eclipse Adoptium provider=SunJSSE case=hybrid handshake=true jfrAvailable=true jfrEventDefined=true defaultEnabled=false namedGroupField=false completedJfr=2 groups=[<absent-field>, <absent-field>]
+consumed ServerHello groups: ['X25519MLKEM768']
+version=27.0.1.1+4 vendor=Eclipse Adoptium provider=SunJSSE case=classic handshake=true jfrAvailable=true jfrEventDefined=true defaultEnabled=false namedGroupField=false completedJfr=2 groups=[<absent-field>, <absent-field>]
+consumed ServerHello groups: ['x25519']
+rejected client=SSLProtocolException server=SSLProtocolException
+version=27.0.1.1+4 vendor=Eclipse Adoptium provider=SunJSSE case=strict handshake=false jfrAvailable=true jfrEventDefined=true defaultEnabled=false namedGroupField=false completedJfr=0 groups=[]
+consumed ServerHello groups: []
+version=28-ea+26-2195 vendor=Oracle Corporation provider=SunJSSE case=hybrid handshake=true jfrAvailable=true jfrEventDefined=true defaultEnabled=false namedGroupField=true completedJfr=2 groups=[X25519MLKEM768, X25519MLKEM768]
+consumed ServerHello groups: ['X25519MLKEM768']
+version=28-ea+26-2195 vendor=Oracle Corporation provider=SunJSSE case=classic handshake=true jfrAvailable=true jfrEventDefined=true defaultEnabled=false namedGroupField=true completedJfr=2 groups=[x25519, x25519]
+consumed ServerHello groups: ['x25519']
+rejected client=SSLProtocolException server=SSLProtocolException
+version=28-ea+26-2195 vendor=Oracle Corporation provider=SunJSSE case=strict handshake=false jfrAvailable=true jfrEventDefined=true defaultEnabled=false namedGroupField=true completedJfr=0 groups=[]
+consumed ServerHello groups: []

@@ -1,0 +1,39 @@
+{
+  "slug": "java-tls-named-group",
+  "date": "2026-12-05",
+  "updated": "2026-12-05",
+  "title": "Java TLS 握手成功，怎么证明真的用了混合密钥协商？",
+  "subtitle": "对照三种运行时的最终 ServerHello、JFR 字段与实际应用数据",
+  "question": "一条连接显示 TLS 1.3，甚至生成了握手事件，资产盘点工具凭什么将它计入 X25519MLKEM768？",
+  "status": "标准与实现对照 · 三种 Java 运行时本机实测",
+  "tags": ["TLS 1.3", "ML-KEM", "Java", "资产盘点", "运行时观测"],
+  "summary": [
+    "三种运行时中，客户端都允许混合组和经典组。只改变服务端配置，两种连接都握手成功、传输应用字节，密码套件也相同，但最终选择的密钥协商组不同。",
+    "Temurin 27 的实测构建记录了握手完成，却没有 namedGroup 字段；OpenJDK 28 EA 的字段与最终 ServerHello 一致。实测 Semeru OpenJ9 的原生录制文件有 JVM 事件，却没有这条已成功连接的 TLSHandshake 事件。",
+    "盘点系统应分别记录连接结果、观测能力和协商组；只在拿到与该连接对应的正证据时计入混合协商。证书身份认证另计。"
+  ],
+  "scope": "Debian 13 x86-64，SunJSSE 双端，同一运行时的 TCP 回环。只信任一次性 ECDSA P-256 测试证书并校验 127.0.0.1；固定 TLS 1.3、TLS_AES_128_GCM_SHA256。无外部 TLS 对端、无用户数据，不测速度。",
+  "process": [
+    {"title": "从线协议确定证据边界", "detail": "TLS 1.3 的 ClientHello 表示提议和份额；在本轮的新密钥协商握手中，最终 ServerHello 的 key_share 表示服务器选择。混合组和密码套件不是同一个字段；RFC 10024 定义组合，不规定 JVM 事件。[1][2]"},
+    {"title": "固定证书和套件，交叉改变两端允许的组", "detail": "每个运行时分别做混合成功、经典成功、组无交集三种对照。每组新开进程和 TLS 上下文，跳过生产代理及会话池。成功须双端完成，并由客户端收到约定应用字节；拒绝须由双端异常独立确认。[6]"},
+    {"title": "比较同一轮握手的协议日志与 JFR", "detail": "从客户端消费最终 ServerHello 的 JSSE 日志读取协商组；有 Java JFR API 时显式开启事件，检查 schema、事件条数和 namedGroup；另用 OpenJ9 原生启动选项记录一个已知成功的混合对照。"}
+  ],
+  "sections": [
+    {"id":"evidence","title":"TLS 1.3、密码套件和 ClientHello，分别能证明什么","paragraphs":["在 TLS 1.3 握手里，TLS_AES_128_GCM_SHA256 表示 AEAD 与哈希组合，不描述密钥协商组，也不描述证书签名。ClientHello 里出现 X25519MLKEM768 只能证明客户端提议过或已带上其份额，不能证明服务端选中。最终 ServerHello 中的 key_share 加上连接完成证据，才支持本实验的会话级结论。若有 HelloRetryRequest，不能把它的 selected_group 当作最终 ServerHello；仅 PSK 模式也不能套用“必有新份额”的规则。[1][2]","本研究的威胁是迁移台账误计：配置宣称、客户端提议和实际协商被合并成一个布尔值。假定本机 JSSE 及记录过程可信，测试证书与主机名隔离清楚；不研究伪造诊断事件、不截取第三方流量，也不以事件缺失认定握手失败。"]},
+    {"id":"matrix","title":"三种连接结果，三种记录能力","paragraphs":["每个构建用同样的对照：A 客户端允许混合与经典，服务端仅混合；B 客户端与 A 相同，服务端仅经典；C 客户端仅混合，服务端仅经典。三构建的 A/B 均完成且收到应用字节，客户端消费的最终 ServerHello 分别是 X25519MLKEM768 / x25519；C 双端报告 SSLProtocolException，没有消费到最终 ServerHello。C 的失败来自双端结果，而不是从 JFR 没记录反推。12 月 5 日用同一哈希的归档重跑完整矩阵三次，结果摘要逐字一致。[3][4][5][6]","下表统计单次运行。HotSpot 两个构建的默认事件为关闭，本轮通过 Java API 显式开启；JFR 的两个完成事件来自同一条回环连接的两端，不是两条用户连接。OpenJ9 的原生启动另测一次 A，不外推到 B/C 或其他配置。"],"table":{"headers":["Linux x86-64 实测构建","A/B 完成事件","A/B 的 namedGroup","C 拒绝"],"rows":[["IBM Semeru Open JRE 25.0.5.0（OpenJ9 0.63.0）","Java JFR API 在该启动方式下不可用","原生录制 A 有事件类型定义、无字段、0 条实际 TLSHandshake","双端异常；未消费最终 ServerHello"],["Eclipse Temurin JRE 27.0.1.1+4","每组 2 条","事件存在，字段缺失","双端异常；0 条完成事件"],["OpenJDK 28 EA +26（2195）","每组 2 条","A 为 X25519MLKEM768，B 为 x25519，与 JSSE 日志一致","双端异常；0 条完成事件"]]}},
+    {"id":"jfr","title":"有录制、有事件类型、有事件记录，是三件事","paragraphs":["Semeru 实测的 Java FlightRecorder.isAvailable() 为 false，但原生启动参数生成的录制包含 jdk.JVMInformation，元数据里也声明了 jdk.TLSHandshake。该录制的混合连接已成功且传输数据，实际对应事件仍为零。不能因此说 OpenJ9 都不支持 JFR，也不能把空列表翻译成“没有混合 TLS”。[4][6]","OpenJDK 的说明将 namedGroup 定位为握手完成后记录的可观测字段，不是协商功能的开启条件。27u 仓库中的回移提交不是某一可下载构建已经包含该字段的证据；本次的 Temurin 构建以实际 schema 为准。枚举器需要按厂商、构建、JFR 配置和事件字段判定，而非按大版本猜测。[3][5][7]"]},
+    {"id":"inventory","title":"让台账能分开回答：连通了吗、选了什么、怎么知道","paragraphs":["建议定义三列：连接结果（完成、拒绝、未观察）；协商组（已证实值、已证实本次机制无新组、未知）；证据来源与限制（最终 ServerHello 解析、带字段的握手完成记录、记录禁用、无字段、无记录）。独立保存实际运行时版本、连接/终止点范围和证书认证状态。匹配同一连接后再比较多个通道；冲突记为待复核而不是选一个更符合预期的值。","混合成功率的分母应说明是已观测成功的连接还是所有尝试。未知组、采集不可用和拒绝要单列。每段 TLS 独立终止时分别记录，不能由入口混合推断回源；也不能由经典证书或 AEAD 名称推断协商组。本轮的三构建全部使用经典测试证书。"]},
+    {"id":"acceptance","title":"对照验收：同一个应用响应不能当作同一种保护","paragraphs":["可以把 A/B/C 变成迁移验收的三个检查。A 必须同时拿到连接完成和混合组正证据；B 在允许兼容的策略下应正常服务，但台账必须明确记为经典；C 必须在严格策略下拒绝，不能因为采集系统没有事件就把这个结果自动判为通过。每次保存运行时构建、双方策略版本、最终组和应用字节结果，便于迁移前后对照。这里的验收规则是对实测矩阵的应用建议。","当可观察通道只是无字段的完成事件时，A 和 B 在这个通道上不可区分：应记录“握手成功，协商组未知”，并保留是否需要补证的标记。上线后若只汇报已知组的比例，同时列出未知组数量，否则探针覆盖改变也会被误读成迁移成效。"]},
+    {"id":"next","title":"把本机证据推进到验收，需要补什么","bullets":["用只针对合成回环流量的独立报文解析确认最终 ServerHello，增加 HelloRetryRequest、PSK-only 与有新份额的恢复，验证缺字段与确实未协商新组的分流。当前结果来自 JSSE 的消费日志，不是独立线缆抓包。","增加不同厂商或版本的一端互通、JFR 未启用但已握手、事件 schema 与 JSSE 不匹配的控制组；区分应用的连接 ID 与两个 JVM 端点的记录，避免重复计数。","现结果不代表所有 JDK 版本、JFR 配置、TLS 代理或生产服务，也不证明 ML-DSA 认证、密钥运算合规、性能、探针开销或扫描器集成。"]}
+  ],
+  "sources": [
+    {"id":"1","title":"TLS 1.3 的 ServerHello 与密钥份额","url":"https://www.rfc-editor.org/rfc/rfc9846.html#section-4.1.3","version":"RFC 9846，2026-07，标准轨道（取代 RFC 8446）","note":"本实验的 ServerHello/HelloRetryRequest 与套件字段基线。"},
+    {"id":"2","title":"TLS 1.3 后量子与经典混合协商组","url":"https://www.rfc-editor.org/rfc/rfc10024.html","version":"RFC 10024，2026-08，标准轨道","note":"定义 X25519MLKEM768 等组合与报文。"},
+    {"id":"3","title":"OpenJDK：握手 JFR 事件新增协商组信息","url":"https://inside.java/2026/08/21/quality-heads-up/","version":"2026-08-21，OpenJDK Quality Outreach","note":"默认关闭、成功握手事件与 namedGroup。"},
+    {"id":"4","title":"IBM Semeru Open Edition 发布档案","url":"https://github.com/ibmruntimes/semeru25-binaries/releases/tag/jdk-25.0.5.0","version":"25.0.5.0，Linux x64 JRE","note":"实测 JVM 报 25.0.5.0.3+1-LTS；不外推到其他发行包。"},
+    {"id":"5","title":"Eclipse Temurin 与 OpenJDK EA 构建","url":"https://github.com/adoptium/temurin27-binaries/releases/tag/jdk-27.0.1.1%2B4","version":"Temurin 27.0.1.1+4；OpenJDK 28 EA +26-2195","note":"Temurin 下载源；EA 的精确下载地址和三个归档哈希见实验目录。"},
+    {"id":"6","title":"实验程序、命令、版本与观测结果","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-05","version":"2026-12-05 可复现材料","note":"三构建九用例、一次独立原生录制；仅保存摘要，测试凭据与原始日志临时生成。"},
+    {"id":"7","title":"OpenJDK 27u 回移提交","url":"https://github.com/openjdk/jdk27u/commit/20134600c6a794fa654bb83c4c30717738cb668e","version":"提交 2013460","note":"上游源码变化；不是实测 Temurin 构建发布或落地的证据。"}
+  ],
+  "revisions": [{"date":"2026-12-05","detail":"初版，公开三运行时对照和运行时扫描证据边界。"}]
+}
