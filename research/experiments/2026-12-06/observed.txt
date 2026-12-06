@@ -1,0 +1,9 @@
+OpenSSL 3.5.9 29 Sep 2026
+case | selected_psk | final_share | NID_to_name | name_getter | CertificateVerify | app_bidirectional
+full-hybrid | 0 | X25519MLKEM768 | X25519MLKEM768 | X25519MLKEM768 | 1 | yes
+full-classic | 0 | X25519 | x25519 | x25519 | 1 | yes
+hybrid-ticket/new-hybrid | 1 | X25519MLKEM768 | X25519MLKEM768 | X25519MLKEM768 | 0 | yes
+hybrid-ticket/psk-only | 1 | none | X25519MLKEM768 | X25519MLKEM768 | 0 | yes
+hybrid-ticket/new-classic | 1 | X25519 | x25519 | x25519 | 0 | yes
+classic-ticket/psk-only | 1 | none | x25519 | x25519 | 0 | yes
+10 iterations passed: 40 independent ticket issuances, 40 resumptions, both endpoint getters matched in every case.
