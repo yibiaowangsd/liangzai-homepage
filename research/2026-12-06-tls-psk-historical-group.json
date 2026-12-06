@@ -1,0 +1,39 @@
+{
+  "slug":"tls-psk-historical-group",
+  "date":"2026-12-06",
+  "updated":"2026-12-06",
+  "title":"TLS 恢复显示混合组，这次真的交换了新密钥吗？",
+  "subtitle":"用同源票据对照 PSK-only、恢复加新份额，以及 OpenSSL 的历史组回读",
+  "question":"扫描器拿到 X25519MLKEM768，怎样判定它是本次 TLS 1.3 握手的新份额，而不是票据留下的组名？",
+  "status":"标准与源码对照 · OpenSSL 3.5.9 双端内存连接实测",
+  "tags":["TLS 1.3","ML-KEM","会话恢复","PSK","资产盘点"],
+  "summary":[
+    "同样从混合握手签发的票据出发，带新混合份额的恢复和仅 PSK 恢复均成功传输数据。前者的最终 ServerHello 有混合 key_share；后者既无 key_share，也无本轮 CertificateVerify。",
+    "仅 PSK 恢复时，客户端和服务端的两个组查询接口仍显示 X25519MLKEM768。另一个对照中，混合来源票据加新 X25519 份额，两接口则显示 x25519。",
+    "审计结果至少拆成票据来源、本次新份额、本次认证、是否完成。仅凭 API 组名，不能将成功恢复计入本次完成的混合密钥协商。"
+  ],
+  "scope":"Debian 13 x86-64，OpenSSL 3.5.9 默认 provider，双端用内存 BIO 连接。固定 TLS 1.3、TLS_AES_128_GCM_SHA256、一次性 ECDSA P-256 测试证书和验证名称；不访问外部服务。未发送 0-RTT，不测延迟、吞吐或部署覆盖率。",
+  "process":[
+    {"title":"从协议字段定义判据","detail":"以 RFC 9846 的最终 ServerHello 为准：pre_shared_key 证明选中了某一已提议的 PSK；仅 PSK 模式不发送 key_share。RFC 10024 给出混合组，不定义扫描器如何归因。[1][2]"},
+    {"title":"查清两个诊断接口取值来源","detail":"核对 OpenSSL 文档与 3.5.9 两个函数的分支，不把名字版当独立证据。每轮为四条恢复分别签发独立票据，同一 server context 内每张只使用一次。[3][4]"},
+    {"title":"逐条对齐消息、接口、完成状态","detail":"客端消息回调解析完整握手消息，校验 ServerHello 长度、排除 HRR、检查 PSK 索引和 key_share；再核对双端恢复标记、组查询结果、CertificateVerify 及双向应用字节。四类恢复各跑十次。[5]"}
+  ],
+  "sections":[
+    {"id":"threat","title":"威胁模型：统计错报，不是发现了协议漏洞","paragraphs":["验收方要回答的是“本次握手是否引入新的抗量子混合密钥材料”。假定端点、采集工具和测试 CA 可信；不讨论恶意探针、票据泄露或第三方流量。错误发生在证据归属：缓存的历史组被误记成当前组。","握手完成且能传业务只说明该次连接可用。仅 PSK 恢复依赖已有 PSK，不等于明文、降级攻击或丧失票据原先来源的保护属性；它缺少的是本次额外的新密钥交换。是否允许这种模式是另一条策略。"]},
+    {"id":"mechanism","title":"三个字段，各回答一个不同的问题","paragraphs":["本实验用的是恢复票据，未配置外部 PSK。最终 ServerHello 的 selected_identity 为 0，表示选中了唯一提议的 PSK；线上若同时使用外部 PSK 和票据，索引本身并不证明来源。存在 key_share 才能从该字段识别本次组；其缺失必须来自完整消息的确认，不能把采集字段空值当作协议字段不存在。[1]","OpenSSL 3.5.9 在 TLS 1.3 本次执行密钥交换时读取当前组，否则取 SSL_SESSION 的 kex_group。SSL_get_negotiated_group() 的 NID 映射和 SSL_get0_group_name() 的组名因而可能一致，但来自同一个历史事实。两条接口读数相同不是两份独立佐证。[3][4]"]},
+    {"id":"results","title":"本机实测：相同组名，两种不同握手","paragraphs":["每组代表结果如下。六行含完整握手对照；每轮实际新签发四张票据并各恢复一次，十轮共 40 次签发握手、40 次恢复，所有断言通过。组名栏是两个 getter（其中 NID 映射为组名）且两端一致。应用确认是在完成后双向各传一个固定字节。[5]"],
+     "table":{"caption":"OpenSSL 3.5.9，同一套件和测试证书；PSK 索引为 0 表示选中唯一提议项。[5]","headers":["路径","PSK 索引","最终 key_share","端点报告的组","本次证书签名","应用"],"rows":[["完整混合","未选","X25519MLKEM768","X25519MLKEM768","有","双向成功"],["完整经典","未选","x25519","x25519","有","双向成功"],["混合票据 + 新混合份额","0","X25519MLKEM768","X25519MLKEM768","无","双向成功"],["混合票据 + 仅 PSK","0","无","X25519MLKEM768","无","双向成功"],["混合票据 + 新经典份额","0","x25519","x25519","无","双向成功"],["经典票据 + 仅 PSK","0","无","x25519","无","双向成功"]]}},
+    {"id":"comparison","title":"为什么不能用票据来源推断本轮保护","paragraphs":["两条返回混合组的恢复路径只有一条有新混合份额。反过来，混合票据配新的经典份额仍使用原 PSK 并完成连接，但当前组按经典记。只记票据来源会把这三条混为一谈；只记 API 组名会把前两条混为一谈。","上次票据策略研究主要问旧经典票据接到新混合组后有没有重新做证书认证。这里固定混合票据这一来源，进一步区分“当前新份额”“仅 PSK”和“历史组回读”。在此恢复矩阵里 CertificateVerify 都没有重发，这不否定已有 PSK 绑定的身份，也不等于本次新签名认证。[5][6]"]},
+    {"id":"inventory","title":"迁移验收：独立记录四类证据","bullets":["连接结果：完成、拒绝、未知，并给出会话相关标识。业务响应不替代协议证据。","新份额：最终 ServerHello 有混合或经典份额，或完整消息确认 PSK-only 无新份额；未采到最终消息记未知。HRR 的组只表示请求。","PSK 来源和认证：单独记录票据原连接的已知组、PSK 来源类别和本轮是否有证书签名；端点 API 原值带来源保留。不存票据、PSK 或共享秘密。","若指标是本次完成的混合密钥协商，只统计已完成且有新混合份额的连接。分开报告仅 PSK、经典和未知量，不把无观测误算成只有经典或不存在份额。"]},
+    {"id":"limits","title":"已证实的范围与下一步","bullets":["只有这一 OpenSSL 构建及内存 BIO 环境，消息来自库回调，不是独立抓包；十轮是功能复现，不是性能样本。没有执行跨库、TLS 代理、线上流量、合规验证、HRR 或早期数据用例。","后续用本地 TCP 的独立报文解析对照同一组矩阵，再加 HRR：分开观察第一次 ClientHello、HRR 请求、第二次 ClientHello 和最终 ServerHello。RFC 9846 要求在 HRR 后去掉第二次 ClientHello 中的 early_data；最终混合组不证明 0-RTT 曾被接受。[1]","针对只允许新混合份额的部署，再加策略反例：仅 PSK 与仅支持经典的客户端各跑一次，分别观察是否拒绝、重新握手或仍成功，并分离故障日志和采集缺失。这些是后续试验，并非本轮实测。"]}
+  ],
+  "sources":[
+    {"id":"1","title":"TLS 1.3：ServerHello、PSK 和 HRR","url":"https://www.rfc-editor.org/rfc/rfc9846.html","version":"RFC 9846，2026-07，标准轨道；§4.1.3、§4.2.4、§4.3.8–10","note":"核对最终 ServerHello、两类 PSK 模式和 HRR 后 early_data 规则。"},
+    {"id":"2","title":"TLS 1.3 混合密钥协商组","url":"https://www.rfc-editor.org/rfc/rfc10024.html","version":"RFC 10024，2026-08，标准轨道","note":"组名、编号和混合交换基线。"},
+    {"id":"3","title":"OpenSSL 的组查询与仅 PSK 恢复语义","url":"https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/#description","version":"OpenSSL 3.5 手册","note":"仅 PSK 恢复时返回值可来自历史连接。"},
+    {"id":"4","title":"组查询函数的当前组与历史组分支","url":"https://github.com/openssl/openssl/blob/openssl-3.5.9/ssl/s3_lib.c","version":"openssl-3.5.9 标签，4148–4156 与 5440–5453 行","note":"两个接口读同一类底层状态，不能当独立证据。"},
+    {"id":"5","title":"实验程序、执行脚本和观测摘要","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-06","version":"2026-12-06 可复现材料","note":"消息解析和完整路径断言；不保留测试私钥、票据或流量。"},
+    {"id":"6","title":"旧 TLS 票据与混合策略切换的早期实验","url":"https://wangyibiao.com/research/tls-hybrid-ticket-cutover","version":"2026-11-28 深研","note":"区分恢复时的新密钥建立和新证书认证，不等同于本轮仅 PSK 对照。"}
+  ],
+  "revisions":[{"date":"2026-12-06","detail":"初版：发布混合票据来源与新份额的双端 OpenSSL 对照。"}]
+}
