@@ -1,0 +1,2 @@
+Debian 21.0.13.1+2-1-deb13u1-Debian provider=SunJCE ct=1088 match=true
+Eclipse Adoptium 27.0.1.1+4 provider=SunJCE ct=1088 match=true
