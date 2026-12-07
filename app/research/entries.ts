@@ -1,3 +1,4 @@
+import javaSshMlKemEntry from "../../research/2026-12-07-java-ssh-mlkem-runtime.json";
 import pskHistoricalGroupEntry from "../../research/2026-12-06-tls-psk-historical-group.json";
 import javaTlsGroupsEntry from "../../research/2026-12-05-java-tls-named-group.json";
 import asyncWakeupEntry from "../../research/2026-12-04-tls-async-wakeup-ownership.json";
@@ -26,4 +27,4 @@ import recoveryEntry from "../../research/2026-11-15-tls-keyupdate-recovery.json
 import firstEntry from "../../research/2026-11-08-tls-hybrid-binding.json";
 import type { ResearchEntry } from "./types";
 /** Explicit imports keep publishing deterministic; latest research appears first. */
-export const researchEntries: ResearchEntry[] = [pskHistoricalGroupEntry, javaTlsGroupsEntry, asyncWakeupEntry, cmpCertconfEntry, sshRekeyPolicyEntry, twoHopsEntry, javaKemEntry, providerActivationEntry, ticketCutoverEntry, fipsTlsEntry, mldsaImportEntry, pretzelEntry, sshIdentityEntry, cadiRuntimeEntry, edhocKemEntry, pqOweEntry, ikePpkEntry, qkdPoolEntry, rejectionEntry, compressionEntry, sshEntry, recoveryEntry, quicEntry, pskEntry, ikeEntry, firstEntry].sort((a, b) => b.date.localeCompare(a.date));
+export const researchEntries: ResearchEntry[] = [javaSshMlKemEntry, pskHistoricalGroupEntry, javaTlsGroupsEntry, asyncWakeupEntry, cmpCertconfEntry, sshRekeyPolicyEntry, twoHopsEntry, javaKemEntry, providerActivationEntry, ticketCutoverEntry, fipsTlsEntry, mldsaImportEntry, pretzelEntry, sshIdentityEntry, cadiRuntimeEntry, edhocKemEntry, pqOweEntry, ikePpkEntry, qkdPoolEntry, rejectionEntry, compressionEntry, sshEntry, recoveryEntry, quicEntry, pskEntry, ikeEntry, firstEntry].sort((a, b) => b.date.localeCompare(a.date));
