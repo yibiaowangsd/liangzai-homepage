@@ -1,0 +1,8 @@
+mode,group,credential,initial_identity,request_queued,identity_at_queue,final_identity,initial_client_cv,initial_cert_bytes,initial_cv_bytes,pha_client_cv,pha_request_bytes,pha_cert_bytes,pha_cv_bytes,pha_finished_bytes,pha_signature_scheme,pha_context_bytes,pha_context_match,exporter_unchanged
+initial,X25519MLKEM768,ec,1,-1,-1,1,1,403,78,0,0,0,0,0,0x0000,0,0,1
+initial,X25519MLKEM768,pq,1,-1,-1,1,1,5527,3317,0,0,0,0,0,0x0000,0,0,1
+pha,X25519MLKEM768,ec,0,1,0,1,0,0,0,1,85,435,78,36,0x0403,32,1,1
+pha,X25519MLKEM768,pq,0,1,0,1,0,0,0,1,85,5559,3317,36,0x0905,32,1,1
+pha,X25519,pq,0,1,0,1,0,0,0,1,85,5559,3317,36,0x0905,32,1,1
+pha,X25519MLKEM768,none,0,1,0,0,0,0,0,0,85,40,0,36,0x0000,32,1,1
+no_extension,X25519MLKEM768,pq,0,0,0,0,0,0,0,0,0,0,0,0,0x0000,0,0,1
