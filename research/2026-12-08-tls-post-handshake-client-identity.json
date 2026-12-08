@@ -15,11 +15,11 @@
   "scope":"Debian 13 x86-64，OpenSSL 3.5.9，两个端点用内存 BIO 相连；TLS 1.3、TLS_AES_128_GCM_SHA256、临时自签测试证书（明确配置为信任锚）；固定服务器 ECDSA P-256 且客户端检查 server.test。无 TCP/QUIC、生产信任链、恢复、0-RTT 或性能数据。",
   "process":[
     {"title":"核对协议允许范围","detail":"读 RFC 9846 §4.3.6、§4.5、§4.7.2、§7.5，与 HTTP/2、QUIC 的专门限制对照；分开核对混合组、X.509 ML-DSA 和 TLS 签名方案的文档状态。[1][2][3][4][5][6]"},
-    {"title":"把群组、凭据和认证时机分别变动","detail":"固定服务器证书和套件；对照主握手 mTLS 与握手后认证（PHA），在混合组下切换客户端 ECDSA P-256 / ML-DSA-65，再用只允许 X25519 的组对照。保留“无客户端证书”和“不声明 PHA 支持”两项控制；关闭证书压缩与会话票据。[7][8]"},
+    {"title":"把密钥组、凭据和认证时机分别变动","detail":"固定服务器证书和套件；对照主握手 mTLS 与握手后认证（PHA），在混合组下切换客户端 ECDSA P-256 / ML-DSA-65，再用只允许 X25519 的组对照。保留“无客户端证书”和“不声明 PHA 支持”两项控制；关闭证书压缩与会话票据。[7][8]"},
     {"title":"同时检查端点状态与消息证据","detail":"服务端记录三处身份状态：初始握手后、PHA API 返回时、收完后续消息后。用消息回调记录类型、长度、CertificateVerify 的方案编号、请求上下文长度和回显一致；双方比较同标签 exporter，不输出值。7 种配置各做 5 次，每轮重发测试证书和新连接。[8]"}
   ],
   "sections":[
-    {"id":"threat","title":"威胁模型：已加密不等于已认证到某个客户","paragraphs":["假设测试信任锚、端点、私钥和现有 TLS 流量密钥未失陷。关心的是业务能否把当前连接中的请求归到经验证、且有对应权限的客户端，而不是演示攻击。先到的公开请求和稍后需要授权的请求应分开处理。","混合密钥建立影响传输保密；客户端签名用于身份和密钥持有证明；允许执行哪笔业务仍取决于应用。服务器证书在所有组都保持 ECDSA，不能把结果写成端到端后量子双向认证。"]},
+    {"id":"threat","title":"威胁模型：已加密不等于已认证到某个客户","paragraphs":["假设测试信任锚、端点、私钥和现有 TLS 流量密钥未失陷。关心的是业务能否把当前连接中的请求归到经验证、且有对应权限的客户端，而不是演示攻击。先到的公开请求和稍后需要授权的请求应分开处理。Krawczyk 的分析与 RFC 9846 附录 F.1.2 还提醒：后续证书标识的是持有当前流量密钥的一方；若密钥已委托，不能凭协议断言该方就是最初主体。[1][10]","混合密钥建立影响传输保密；客户端签名用于身份和密钥持有证明；允许执行哪笔业务仍取决于应用。服务器证书在所有组都保持 ECDSA，不能把结果写成端到端后量子双向认证。"]},
     {"id":"mechanism","title":"PHA 加的是当前连接的身份，不是一次新的密钥建立","paragraphs":["客户端先声明愿意参与 PHA；初始握手完成后服务端可发送带上下文的 CertificateRequest，客户端在 Certificate 中回显。具有合适证书时还发送 CertificateVerify；无证书时发送空 Certificate，随后仍发送 Finished。RFC 9846 将该认证绑定到原握手与请求上下文，Finished 使用当前客户端应用流量秘密。[1]","OpenSSL 的 PHA API 成功仅表示请求排队，需后续 I/O 推动状态。服务端验到有效证书与签名才有客户端身份。以普通 exporter 作独立对照：它属于原连接的密钥派生，不能用固定 label/context 的输出代替后来确定的客户身份。这里没有把 exporter 当签名或授权令牌。[1][7]"]},
     {"id":"results","title":"35 次实测：请求发出、对端回完与身份成立可以分开","paragraphs":["每行 5 次，混合指 X25519MLKEM768，经典指 X25519。身份为服务端可取得客户端证书且验证结果为 OK；成功组同时有客户端 CertificateVerify 和 Finished 证据。每组常规 exporter 均在两端一致且前后不变。已排队的四组均观测到 32 B 请求上下文并正确回显；并非所有实现必须固定为 32 B。[8]"],"table":{"headers":["身份时机","密钥组","客户端凭据","初始握手有身份","调用后立即有身份","处理后有身份","PHA 消息字节"],"rows":[["主握手 mTLS","混合","ECDSA P-256","有","不适用","有","无"],["主握手 mTLS","混合","ML-DSA-65","有","不适用","有","无"],["PHA","混合","ECDSA P-256","无","无","有","597–600"],["PHA","混合","ML-DSA-65","无","无","有","8,997"],["PHA","经典","ML-DSA-65","无","无","有","8,997"],["PHA","混合","无证书","无","无","无","161"],["不支持 PHA","混合","ML-DSA-65","无","无；调用返回 0","无","0"]]}},
     {"id":"comparison","title":"8,997 B 在哪里，延后换来了什么","paragraphs":["ML-DSA-65：85 B 请求 + 5,559 B Certificate + 3,317 B CertificateVerify + 36 B Finished。CertificateVerify 包含 3,309 B 签名与 8 B 握手头、方案和长度字段；服务端看到的编号为 0x0905。证书这里是单张自签 ML-DSA-65，包含该算法的公钥和证书签名。与 ECDSA 小证书相比增加约 8.4 kB，其中证书与握手签名都占大头。[4][5][8]","ML-DSA-65 用于主握手时，客户端 Certificate / CertificateVerify 分别为 5,527 / 3,317 B；PHA 把它们移到以后，Certificate 多出本次实测的 32 B 请求上下文。数字都是双向合计的 PHA 明文握手消息或单条消息长度，含握手头，不含 TLS 记录、TCP/IP、应用标记及初始握手；不能解释为延迟或实际线上整包。经典与混合组的 8,997 B 相同也不能推出它们的建连成本相同。"]},
@@ -28,14 +28,15 @@
   ],
   "sources":[
     {"id":"1","title":"TLS 1.3：后握手认证、认证消息与 exporter","url":"https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7.2","version":"RFC 9846，2026-07，Standards Track","note":"取代 RFC 8446；结合 §4.3.6、§4.5、§7.5。"},
-    {"id":"2","title":"TLS 1.3 与 HTTP/2","url":"https://www.rfc-editor.org/rfc/rfc8740.html#section-3","version":"RFC 8740，2020-02，Standards Track","note":"HTTP/2 服务端不得发送后握手 TLS 证书请求。"},
+    {"id":"2","title":"TLS 1.3 与 HTTP/2","url":"https://www.rfc-editor.org/rfc/rfc9113.html#section-9.2.3","version":"RFC 9113，2022-06，Standards Track","note":"现行 HTTP/2 §9.2.3 重申了 RFC 8740 的禁止规则。"},
     {"id":"3","title":"QUIC 使用 TLS","url":"https://www.rfc-editor.org/rfc/rfc9001.html#section-4.4","version":"RFC 9001，2021-05，Standards Track","note":"QUIC 禁止该后握手客户端认证。"},
     {"id":"4","title":"TLS 1.3 中的 ML-DSA","url":"https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/06/","version":"工作组草案 -06，2026-09-11；RFC 编辑队列","note":"拟发布类别 Informational，不把编辑队列当正式 RFC。"},
     {"id":"5","title":"ML-DSA 在 X.509 PKIX 中的标识","url":"https://www.rfc-editor.org/rfc/rfc9881.html","version":"RFC 9881，2025-10，Standards Track","note":"证书算法与 TLS CertificateVerify 编号分别定义。"},
     {"id":"6","title":"TLS 1.3 的后量子/传统混合密钥交换","url":"https://www.rfc-editor.org/rfc/rfc10024.html","version":"RFC 10024，2026-08，Standards Track","note":"定义 X25519MLKEM768 等组，不定义客户端身份。"},
     {"id":"7","title":"OpenSSL PHA API 与 I/O 语义","url":"https://docs.openssl.org/3.5/man3/SSL_verify_client_post_handshake/","version":"OpenSSL 3.5 文档；实测 3.5.9（2026-09-29）","note":"请求排队及后续写操作；不是已经完成验证。"},
     {"id":"8","title":"内存 BIO 复现脚本与五轮原始记录","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-08","version":"2026-12-08 本机实验","note":"35 条功能记录，不含测试私钥、exporter 或原始上下文。"},
-    {"id":"9","title":"TLS Exported Authenticators","url":"https://www.rfc-editor.org/rfc/rfc9261.html","version":"RFC 9261，2022-07，Standards Track","note":"应用承载的认证机制，本轮未实现或测试。"}
+    {"id":"9","title":"TLS Exported Authenticators","url":"https://www.rfc-editor.org/rfc/rfc9261.html","version":"RFC 9261，2022-07，Standards Track","note":"应用承载的认证机制，本轮未实现或测试。"},
+    {"id":"10","title":"从单向到双向认证的编译方法","url":"https://eprint.iacr.org/2016/711","version":"Krawczyk，ACM CCS 2016；链接为作者预印本（2016-09 修订）","note":"早期 TLS 1.3 延后认证分析，不是 ML-DSA 或本版 OpenSSL 的实现证明。"}
   ],
   "revisions":[{"date":"2026-12-08","detail":"初版：用 35 次内存 BIO TLS 握手拆分混合建连、客户端认证完成与业务授权。"}]
 }
