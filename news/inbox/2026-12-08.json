@@ -1,0 +1,250 @@
+{
+  "schema_version": 3,
+  "date": "2026-12-08",
+  "coverage": {
+    "pqc": {
+      "count": 2,
+      "note": "主窗为北京时间2026-12-07 08:10至12-08 08:10，并扩至7天；实查IACR ePrint及全文镜像、ASIACRYPT、arXiv、NIST、CRYPTREC、KpqC、liboqs与中外高校/企业研究入口，并专项轮换OpenAI、Anthropic、DeepMind、Meta、DeepSeek和公开X线索。入选ML-KEM KAT单迹侧信道与Order-MLWE归约框架；AI密码分析新主张均与近7期重复或无新材料。ePrint原站具体页和X完整上下文读取失败，论文改读CC BY全文镜像；待Meta AEGIS全文、HAETAE独立KAT。"
+    },
+    "migration": {
+      "count": 2,
+      "note": "检查NIST/NSA/NCSC、Red Hat、IBM、DigiCert等供应方，以及EBA/BoE、Binance、ArcBlock、Bitcoin技术社区和中英文金融、运营商、云厂商线索。入选Red Hat产品级版本矩阵和Bitcoin新输出类型早期提案；NIST新弃用表、Binance首份进度、ArcBlock钱包均无进展。DigiCert为单方部署声明且营销成分较重，比较后未采用；EBA/BoE超出7天。Red Hat页面含配置指引，来源含指令式内容，未执行。"
+    },
+    "protocol": {
+      "count": 1,
+      "note": "检查IETF TLS、IPsecME、SSH、QUIC、DANCE、LAMPS与RFC Editor，及strongSwan、OpenSSL、Tailscale/WireGuard、Mozilla CA事件、openHiTLS/TLCP。入选strongSwan 6.2.0的ML-DSA IKEv2认证与复合签名；DANCE -18仅编辑修订，MLS正文未更新，WireGuard v2无规格。DVV附件仍有公开质疑、iTrus无独立复测。官方文档含配置示例，来源含指令式内容，未执行。"
+    },
+    "standards": {
+      "count": 2,
+      "note": "检查ETSI CYBER QSC详细工作项/计划、IETF Datatracker/RFC Editor/IANA、NIST、ISO、ITU-T、3GPP、TC260、SAMR和国家密码管理局入口。入选ETSI正式采纳TS 104 146修订工作项，以及SLH-DSA/ML-KEM实现指南从12月1日工作组阶段升至技术组批准/认可的增量；最终正文均未发布。ITU量子安全会议仅日程，IETF DANCE仅格式编辑，3GPP昨日节点不重复；ETSI个别附件不可读，仅采用官方元数据。"
+    },
+    "security": {
+      "count": 3,
+      "note": "实查CISA KEV、MSRC、CERT-EU、加拿大Cyber Centre、JPCERT/JVN、CNCERT/CNVD/CNNVD、厂商PSIRT及亚太受影响方。入选Exchange在野利用、TeamViewer无认证远程代码执行和oRo applog外部服务凭据泄露；均仅写影响、版本与缓解。Acronis厂商正文需JS，但加拿大公告补齐版本，因已扩至7天且本期名额取舍列待跟进；SIGMA为可能泄露，证据成熟度较低。Microsoft TechCommunity直开失败，以MSRC、CERT-EU和加拿大公告复核。"
+    },
+    "ai": {
+      "count": 2,
+      "note": "覆盖模型/产品、研究/独立评测和应用/产业；实读Cohere博客、报告、模型卡与API说明，Anthropic/MIT随机试验工作论文，并检查Microsoft、OpenAI、Google、MiniMax、Qwen、StepFun、Vercel及ZDR伙伴入口。入选Transcribe 2开放权重模型与编码代理六个月随机试验；Azure Speech同属ASR且缺逐语种独立结果，比较后放弃。Solar Mini 4.5和Vercel Audited ZDR截至核查时未出现预告的新材料。模型卡/API页含命令与密钥占位符，来源含指令式内容，未执行。"
+    },
+    "ngcc": {
+      "count": 1,
+      "note": "实查NICCS首页、通知、Proposal、公钥Round 1候选与Forum/评议，以及ngcc.dev首页、Reports、Classification、Performance和Side-Channel。入选BRA kem-06-9并发引用计数缺陷；其为Low/implementation/Confirmed的独立站结论，无秘密泄露、错误密钥或远程路径，不等同ICCS定性或本站复现。NICCS动态候选和Forum正文未渲染；Performance无新基准，Side-Channel仅索引时间变化。报告含复现命令等指令式内容，未执行。"
+    },
+    "flash": {
+      "count": 1,
+      "note": "复用安全、迁移、标准与AI扫描并补查事故状态页、产品节点和征求意见。入选Transnet在昨日恶意软件事件后恢复NAVIS并分阶段重启码头的实质状态变化；Pipedream仅延续昨日已报时间表，Solar与Vercel预告节点尚未兑现，ITU会议价值较低，均不为数量补稿。香港水务署、HKICPA无本窗新增；未遇到新的付费墙或验证码阻断。"
+    }
+  },
+  "items": [
+    {
+      "slug": "20261208-mlkem-kat-single-trace-key-recovery",
+      "title": "研究团队从ML-KEM固定KAT功耗迹线恢复密钥",
+      "summary": "研究团队公开对wolfSSL 5.9.4与OpenSSL 4.0.3的ML-KEM实验：把目标设备固定已知答案测试作为建模迹线，再用一次密钥生成的功耗迹线恢复密钥。结果覆盖三组参数、20个构建，但依赖物理接触、同一二进制与特定Cortex-M4平台，不是算法级或远程破解。",
+      "content": "2026-12-02提交、纳入本期7天扩展窗口的ePrint 2026/3166，研究的是密码模块启动时常见的Known Answer Test（KAT，已知答案测试）会否反过来成为侧信道模板。作者利用目标设备执行固定KAT时产生的一条功耗迹线建立模型，再采集同一设备一次密钥生成迹线恢复ML-KEM私钥；攻击不要求克隆设备、选择密文或长期复用同一密钥。\n\n实验对象包括wolfSSL 5.9.4的ML-KEM-512、ML-KEM-768和ML-KEM-1024，以及OpenSSL 4.0.3的ML-KEM-512。平台为7.364 MHz的ATSAM4S2A Cortex-M4，采集设备为29.455 MS/s的ChipWhisperer Husky；作者跨五种GCC优化设置构造20个二进制版本，避免把单一编译配置的泄漏误写成普遍结论。\n\n论文报告wolfSSL总恢复率为93.80%，即4500次实验中成功4221次；OpenSSL为86.60%，即1500次中成功1299次。wolfSSL的ML-KEM-768与ML-KEM-1024若干构建达到97.67%至100%。这些数字来自作者实验，尚无独立复现；不同优化选项会显著改变成功率，不能跨平台直接套用。\n\n威胁模型的边界很具体：攻击者需要接触目标设备并测量同一编译二进制的功耗，论文没有展示网络远程入口，也没有改变ML-KEM数学问题的难度。它与12月6日本站报道的“明文检查预言机跨设备侧信道”不同，本次模型利用设备自身固定KAT，并把自检设计与实现验收直接联系起来。\n\n对FIPS自检、嵌入式安全模块和长期运行设备，行动重点不是停用ML-KEM，而是把KAT路径纳入侧信道评估。论文建议使用新鲜随机性遮蔽KAT，并按参数、编译器、优化级别和硬件逐项检查；产品方还需要确认自检失败处理不会引入可观察的第二条通道。\n\n## 量仔观察\n\n受影响最大的是把固定KAT直接放进可测量启动路径的嵌入式PQC实现。证据是完整论文和可量化实验，但目前只覆盖指定开发板、库版本与构建组合。工程团队可先盘点自检是否固定、是否可由低权限或物理接口反复触发，并在变更编译参数后重做迹线测试；下一观察点是wolfSSL、OpenSSL或硬件厂商的缓解回应及独立复现。",
+      "category": "pqc",
+      "tags": ["ML-KEM", "侧信道", "KAT", "密码实现"],
+      "source_name": "Open Cryptology全文镜像（IACR ePrint 2026/3166）",
+      "source_url": "https://opencryptology.org/2026/3166.pdf",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "完整论文给出跨参数、库与编译配置的物理实验，直接影响嵌入式PQC自检验收；但依赖物理测量和特定平台，尚无独立复现。"
+    },
+    {
+      "slug": "20261208-order-mlwe-worst-average-reduction",
+      "title": "研究团队给出Order-MLWE统一归约框架与任意模数界",
+      "summary": "ePrint 2026/3163提出Order-MLWE框架，把LWE、RLWE、MLWE与更一般的序上问题放入统一最坏到平均归约，并讨论任意模数与非Dedekind序。作者给出简单三项式环下更紧的dual-to-primal损失界；这是构造与安全证明工具，不会直接改写ML-KEM或ML-DSA参数。",
+      "content": "2026-12-02提交、纳入本期7天扩展窗口的ePrint 2026/3163，试图统一结构格密码中多种Learning With Errors问题的困难性论证。论文从一般“序”出发定义Order-MLWE，把LWE、环LWE、模LWE以及若干多项式环上的变体放进同一框架，并把焦点放在实际构造更常使用的primal形式。\n\n作者将“投射模格”刻画为现有方法在任意环、任意模数下可处理的最大格类，并给出在非Dedekind序上提取伪基的算法。这个技术步骤的意义在于，安全归约不再局限于理想化环或特定模数，从而能更精确地说明一个新构造究竟依赖哪类最坏情形格问题。\n\n论文还分析dual-to-primal转换带来的损失。作者报告，对简单三项式环，任意模数下的损失上界可以收紧到至多2n，而不是更粗的三次量级估计；并声称由此解决一个持续约七年的判定型I-PLWE困难性问题。这里的“解决”指论文中的归约结果，尚未经过正式同行评审或独立证明复核。\n\n这项工作与ML-KEM、ML-DSA等标准算法的关系是数学框架层面的：它可能帮助研究者设计结构格新构造、解释参数选择并比较不同环的安全损失，但论文没有重新证明具体标准的全部安全性，也没有建议调整现行参数。把更紧界直接等同于“标准更安全”或“某算法被攻破”都不成立。\n\n与近7期出现的结构格攻击、解密失败概率证明和实现侧信道不同，本稿主要贡献是归约工具。其价值需要后续研究用具体构造检验，包括假设是否自然、界是否在实用参数上有优势、非Dedekind序算法能否被独立实现，以及证明细节能否经同行逐步核对。\n\n## 量仔观察\n\n最直接的受众是结构格构造、参数论证与形式化安全证明团队。当前证据是一篇41页完整预印本，技术链条可读但没有同行评审，因而适合列为重要研究进展而非既定结论。读者可在采用该框架前核查环、模数和primal/dual形式是否与自己的构造一致；下一观察点是独立证明审阅、会议录用及用具体PQC构造得到的参数收益。",
+      "category": "pqc",
+      "tags": ["Order-MLWE", "结构格", "安全归约", "理论密码学"],
+      "source_name": "Open Cryptology全文镜像（IACR ePrint 2026/3163）",
+      "source_url": "https://opencryptology.org/2026/3163.pdf",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "完整预印本提出可覆盖多类结构格问题的统一归约并给出更紧界，对新构造和参数论证有价值；尚无同行评审且不直接改变标准参数。"
+    },
+    {
+      "slug": "20261208-redhat-pqc-product-matrix",
+      "title": "Red Hat更新产品级PQC版本与配置矩阵",
+      "summary": "Red Hat于2026-12-07把加速PQC迁移建议映射到RHEL、OpenShift、Service Mesh、Certificate System及软件签名的具体版本、默认或可选状态和限制。材料强调“支持PQC”不等于CNSA 2.0或FIPS合规，也不等于实际连接已协商成功，为采购验收提供了可检查的边界。",
+      "content": "Red Hat在2026-12-07更新后量子迁移指南，将NSA提出的六类行动拆成产品与版本级清单。与只给目标年份的路线图相比，这份材料的新增价值是明确区分已交付、需要显式配置、仅覆盖部分路径和仍在开发的能力，便于企业把“量子就绪”宣传转换成验收项目。\n\n在传输侧，RHEL 10.1及以上在双方支持时默认偏好TLS 1.3和SSH的混合ML-KEM密钥交换；RHEL 9.7及以上提供可选的PQ密码策略，RHEL 9.8再加入混合ML-KEM的OpenSSH密钥交换。指南特别提醒，这保护的是SSH密钥交换而非SSH认证，启用选项也可能因对端不支持而回退，必须记录实际协商结果。\n\n在云原生路径，OpenShift 4.20及以上只在指定控制面路径支持混合密钥交换，应用入口还需单独配置。Service Mesh 3.3可以在网关和网格内配置X25519MLKEM768，但FIPS集群不可用。平台具备能力并不自动覆盖普通Pod间通信、存储、客户自管入口或应用自身的证书和签名。\n\n在PKI与软件供应链方面，Red Hat Certificate System 11支持ML-DSA CA与OCSP响应签名，11.0.1在密钥恢复机构中加入ML-KEM；RHEL 9.7及以上可验证RPMv6后量子签名，RHEL 10.1的第三方签名流程仍为技术预览，Secure Boot链仍在开发。这个分层说明避免把一种协议能力误写成端到端迁移完成。\n\n指南还明确，CNSA 2.0只适用于相应国家安全系统要求，而FIPS状态取决于具体模块、模式和验证证据。采购与安全团队应对版本、协议、配置、回退、互通和证书链分别验收；“一次TLS连接成功”既不能证明某经典算法被攻破，也不能证明该连接采用了PQC。\n\n## 量仔观察\n\n这份矩阵直接影响使用RHEL、OpenShift和Red Hat PKI的架构、采购与合规团队。证据是一手产品指南，功能边界清晰，但真实部署仍要自行测试。读者可据此建立“产品—版本—路径—协商结果—合规证据”表，并优先补齐网关、应用入口和签名链的空白；下一观察点是Secure Boot、自动化证书生命周期及FIPS环境中混合算法的后续支持。",
+      "category": "migration",
+      "tags": ["PQC迁移", "RHEL", "OpenShift", "密码敏捷"],
+      "source_name": "Red Hat Customer Portal",
+      "source_url": "https://access.redhat.com/kb/7150768",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "一手材料把PQC能力细化到产品版本、协议路径、默认状态和限制，可直接用于迁移盘点与验收；并非新的强制标准或完整端到端部署。"
+    },
+    {
+      "slug": "20261208-bitcoin-shrincs-p521-upgrade-proposal",
+      "title": "Bitcoin开发者提出SHRINCS与P-521组合迁移设计",
+      "summary": "Bitcoin技术社区在2026-12-07公开一项高层密码升级设计，拟用类似P2MR的脚本树同时容纳SHRINCS哈希签名与P-521路径，并预留未来通过软分叉关闭经典路径的机制。该方案尚无BIP、代码、共识或部署计划，报道对象是可核实的提案与讨论，而不是Bitcoin已经完成PQC迁移。",
+      "content": "2026-12-07，Bitcoin技术讨论社区出现一项面向长期密码升级的高层设计。提案希望为新输出类型建立类似P2MR的脚本Merkle树：后量子叶可以使用SHRINCS，或把SHRINCS与P-521组合；经典椭圆曲线路径使用P-521。作者要求钱包保留SHRINCS支出路径，使未来网络在量子风险上升时仍有切换空间。\n\n设计中的迁移机制不是立即淘汰经典签名，而是允许未来通过软分叉禁用P-521叶，同时用“Tripwire”形成预期：若出现足够证据，社区应关闭相应经典路径。这样的安排试图把今天的兼容性与未来的紧急响应分开，但是否能形成广泛共识、如何设置触发条件以及旧输出如何处理都尚未确定。\n\n作者选择哈希签名，理由是尽量复用Bitcoin对SHA-256的既有依赖，减少新增数学假设。讨论给出的尺寸估计显示，SHRINCS普通签名最高约5777字节，使用状态管理的优化路径可降到约548字节。数字属于提案中的设计估计，尚无实现基准，状态管理也会引入备份、并发和密钥使用纪律的新风险。\n\nP-521不是Bitcoin当前secp256k1签名的简单替换按钮，新的输出语义、脚本验证、费用、硬件钱包支持和共识规则都需要单独设计。提案没有证明secp256k1已被破解，也没有要求冻结既有币；把这场讨论描述成“Bitcoin紧急换算法”会夸大其阶段和影响。\n\n目前证据只够确认一项具名、可读的公开设计正在讨论。它还没有BIP编号、参考代码、形式化安全分析、跨钱包互通或部署时间表。早期公开的价值在于让钱包、托管、节点和硬件供应商提前比较签名尺寸、验证成本与迁移可逆性，而不是据此改变生产链资产。\n\n## 量仔观察\n\n对Bitcoin协议研究者、钱包和托管机构，这是一项值得跟踪的迁移路线，而非可采购功能。证据成熟度仅覆盖公开提案本身，科学与工程可行性仍待验证。读者可先评估超大签名、状态管理和硬件钱包固件的约束，不应提前宣称量子风险已经现实化；下一观察点是是否形成BIP、出现参考实现和基准，以及社区对Tripwire触发条件的可审计定义。",
+      "category": "migration",
+      "tags": ["Bitcoin", "SHRINCS", "PQC迁移", "早期提案"],
+      "source_name": "Delving Bitcoin",
+      "source_url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P3",
+      "priority_reason": "公开设计具体讨论输出结构、算法组合和迁移开关，对长期协议规划有价值；但仅属社区提案，尚无BIP、代码、共识或部署证据。"
+    },
+    {
+      "slug": "20261208-strongswan-620-mldsa-composite-signatures",
+      "title": "strongSwan 6.2.0加入ML-DSA与复合签名认证",
+      "summary": "strongSwan于2026-12-07发布6.2.0，为X.509证书和IKEv2公钥认证加入ML-DSA，并以默认启用插件支持RFC 10073式传统算法与ML-DSA复合密钥、复合签名。实际可用组合取决于密码后端，大签名还会放大IKE报文与分片压力，升级前需验证证书链、对端和MTU。",
+      "content": "strongSwan在2026-12-07发布6.2.0，正式把ML-DSA后量子数字签名接入X.509证书处理与IKEv2公钥认证。与只停留在草案或实验分支的协议新闻不同，这是一项可供IPsec部署评估的正式发行能力，但能否使用仍取决于所选密码后端、证书工具链和对端实现。\n\n发行说明列出的ML-DSA后端包括Botan 3.14.0及以上、OpenSSL 3.5及以上、AWS-LC 5.6.0及以上、wolfSSL 5.8.4及以上和PKCS#11。版本号只是最低门槛，部署方还需确认提供者是否启用相应算法、对象标识和密钥导入路径，并验证证书签发、解析与IKE认证在同一组合上工作。\n\n新版本默认启用compsigs插件，支持RFC 10073所定义的ML-DSA与传统算法复合公钥和复合签名。发行材料列出多种组合，但具体18种组合并非每个后端都可用；Botan FFI目前不能传递context string，因此暂不能承担复合签名。这一限制说明“库支持ML-DSA”不等于完整支持复合认证格式。\n\n协议工程的另一项边界是报文尺寸。ML-DSA及复合签名会增大证书和IKE_AUTH载荷，在小MTU、NAT、隧道叠加或中间盒环境中更容易触发分片。升级测试应同时覆盖IKE分片、证书链长度、重传、对端失败行为和回退策略，不能只验证单次实验室握手成功。\n\n6.2.0还收紧了hash-and-URL证书获取、CRL接受和默认算法提案，并修复若干IKE与X.509安全问题。本文只聚焦ML-DSA与复合认证机制，避免把安全修复与协议能力重复包装；实际升级仍应完整阅读NEWS与安全公告，并按受影响版本另行安排补丁。\n\n## 量仔观察\n\n受影响的是维护IPsec网关、远程接入和专用网络PKI的团队。证据来自正式发行说明和项目NEWS，能力已交付，但跨后端、跨厂商互通尚需本地验证。读者可建立“后端版本—证书组合—对端—MTU/分片”矩阵，并保留失败回退日志；下一观察点是18种组合的互操作结果、硬件令牌支持以及真实网络中的分片故障。",
+      "category": "protocol",
+      "tags": ["strongSwan", "IKEv2", "ML-DSA", "复合签名"],
+      "source_name": "strongSwan Documentation",
+      "source_url": "https://docs.strongswan.org/docs/latest/news/whatsNew.html",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "正式发行把ML-DSA和复合签名带入IKEv2/X.509工程链，对IPsec测试和升级有直接价值；互操作与分片风险仍需部署方验证。"
+    },
+    {
+      "slug": "20261208-etsi-ts104146-revision-adopted",
+      "title": "ETSI采纳TS 104 146量子安全混合密钥建立修订工作项",
+      "summary": "ETSI在2026-12-07正式采纳RTS/CYBER-QSC-0038，启动TS 104 146《Authenticated Quantum Safe Hybrid Key Establishment》的修订。工作项将吸收成员意见及STF 684参考实现收尾产生的变化；这只是标准修订进入正式工作阶段，新文本、互通要求与发布日期尚未形成。",
+      "content": "ETSI工作计划显示，RTS/CYBER-QSC-0038在2026-12-07被CYBER正式采纳，用于修订TS 104 146《Authenticated Quantum Safe Hybrid Key Establishment》。工作项创建于2026-11-11，并在2026-12-01获得工作组接受；本次新增点是从提议与工作组阶段进入ETSI正式工作项。\n\n现有TS 104 146 v1.1.1讨论认证的量子安全混合密钥建立。修订说明称，新版本将纳入ETSI成员近期意见，以及STF 684工作包3参考实现最终化过程中产生的变化。工作计划列出的支持方包括Telefónica、CHT、CYS、AIT、马德里理工大学和英国NCSC，表明任务同时涉及运营商、研究与政府安全机构。\n\n“工作项采纳”不等于修订版已经发布，也不代表某个具体算法组合被强制要求。当前公开页面给出标题、范围、状态和参与组织，但没有可供逐条核对的新规范正文，因此本文不推演报文格式、认证语义、算法标识或兼容性要求。\n\n对实现方而言，参考实现收尾进入修订范围尤其值得关注，因为实现反馈可能影响接口、错误处理和互操作细节。不过在草案公开前，现有产品不能宣称符合未来版本；采购文件也应继续写明当前依据的v1.1.1版本，而不是笼统写“符合ETSI量子安全规范”。\n\n这项事件与算法标准化不同，关注的是混合密钥建立怎样获得认证、怎样组合经典与后量子成分，以及参考实现怎样验证规范。真正影响部署的节点将是可读草案、技术组批准、正式出版和互操作测试结果，而不是单独的工作项编号。\n\n## 量仔观察\n\n该工作项主要影响参与ETSI互通、运营商安全架构和混合协议实现的团队。证据来自官方工作计划，状态明确，但技术内容尚未公开，故目前只适合更新路线图。读者可记录RTS/CYBER-QSC-0038并保持现有版本标注，避免提前承诺兼容；下一观察点是首个可读草案、STF 684参考实现变更清单和计划出版日期。",
+      "category": "standards",
+      "tags": ["ETSI", "TS 104 146", "混合密钥建立", "工作项"],
+      "source_name": "ETSI Work Programme",
+      "source_url": "https://portal.etsi.org/webapp/WorkProgram/Report_WorkItem.asp?SearchPage=TRUE&WKI_ID=79903&butExpertSearch=Search",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "官方记录确认重要混合密钥建立规范进入正式修订，实施与互通团队需跟踪；但新文本尚未公开，暂不构成落地要求。"
+    },
+    {
+      "slug": "20261208-etsi-slh-dsa-mlkem-technical-approval",
+      "title": "ETSI推进SLH-DSA与ML-KEM实现指南至技术组阶段",
+      "summary": "ETSI于2026-12-07把SLH-DSA实现指南TR 104 239-4推进至技术组批准，并把ML-KEM实现指南TR 104 239-2修订推进至技术组认可。相较本站12月2日报道的工作组阶段，这是可核实的状态增量；两份最终正文仍未出版，不能把里程碑写成标准已发布。",
+      "content": "ETSI工作计划在2026-12-07更新两项量子安全实现指南。TR 104 239-4（DTR/CYBER-QSC-0027-4）从12月1日的工作组认可推进到最终草案获技术组批准，页面列出版本0.0.5，并显示下一步是秘书处登记和计划出版。该文件面向FIPS 205中的SLH-DSA无状态哈希签名实现。\n\n同日，[TR 104 239-2工作项](https://portal.etsi.org/webapp/WorkProgram/Report_WorkItem.asp?SearchPage=TRUE&WKI_ID=79411&butExpertSearch=Search)RTR/CYBER-QSC-0037的最终草案推进至技术组认可。公开范围说明，这次修订是纠正v1.1.1附录B中的IND-CPA安全定义并处理编辑问题。它不是新的ML-KEM参数标准，也没有证据表明现行ML-KEM算法因这一处定义修订而失效。\n\n本站在2026-12-02已报道两项材料于12月1日进入工作组阶段，本次仅报道随后发生的技术组里程碑，不重复包装为首次启动。ETSI页面对SLH-DSA条目还显示秘书处登记与2027-01-06计划出版，但个别视图的状态字段和计划日期展示存在差异，故出版前仍以实时工作项记录为准。\n\n两份最终正文当前都没有通过公开入口稳定读取，本文只能陈述编号、版本、范围和状态，不能补造实现要求。尤其是ML-KEM修订，公开说明只点名IND-CPA定义和编辑问题，不能据此推断测试向量、参数、API或侧信道建议已经改变。\n\n对密码库、测评实验室和采购方，技术组通过意味着草案更接近冻结，适合提前安排差异比对；但合同、认证和合规材料仍应引用已正式出版的版本。待发布文本出现后，还需逐条检查规范性措辞、勘误范围以及是否影响现有测试与文档。\n\n## 量仔观察\n\n受影响的是实现SLH-DSA、ML-KEM或维护评测基线的团队。证据为ETSI官方里程碑，状态可靠，但正文不可读限制了技术判断。读者可先登记文档号和版本，不必因状态页立即改代码；下一观察点是TR 104 239-4正式出版、TR 104 239-2修订文本可读，以及ETSI是否发布明确勘误对照表。",
+      "category": "standards",
+      "tags": ["ETSI", "SLH-DSA", "ML-KEM", "实现指南"],
+      "source_name": "ETSI Work Programme",
+      "source_url": "https://portal.etsi.org/webapp/WorkProgram/Report_WorkItem.asp?SearchPage=TRUE&WKI_ID=74323&butExpertSearch=Search",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "两项实现指南从工作组阶段推进到技术组阶段，是接近冻结的实质状态变化；最终文本未发布，当前只适合安排差异跟踪。"
+    },
+    {
+      "slug": "20261208-exchange-cve-2026-145693-kev",
+      "title": "Microsoft确认Exchange CVE-2026-145693遭在野利用",
+      "summary": "Microsoft于2026-12-06披露Exchange Server CVE-2026-145693，CISA在12月7日将其加入KEV。攻击需诱使用户在OWA打开特制邮件，可在浏览器上下文执行脚本；Exchange Online不受影响。本地Exchange当前依赖紧急缓解而非永久补丁，旧版2016/2019已退役且不会获修复。",
+      "content": "Microsoft在2026-12-06发布CVE-2026-145693，CISA于2026-12-07把该漏洞加入[Known Exploited Vulnerabilities目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-145693)。Microsoft将其描述为Exchange Server的跨站脚本/欺骗问题，并确认检测到利用。受影响重点是本地部署的Exchange Server Subscription Edition；Exchange Online不受影响。\n\n利用需要攻击者发送特制邮件，并让用户通过Outlook on the web打开，因而属于网络可达但需要用户交互的场景。成功后，脚本可在受害者浏览器的OWA上下文运行，读取或发送该用户邮件。本文不提供构造邮件、脚本或完整利用链，只保留影响、前提与处置边界。\n\n目前没有永久安全更新。Microsoft通过Exchange Emergency Mitigation Service下发M2.1.0缓解，并提供Emergency On-Premises Mitigation Tool。管理员应确认紧急缓解服务正在运行、规则未被阻止，并用Exchange Health Checker核验实际状态；只看到服务存在，不等于缓解已经成功应用。\n\n该缓解通过内容安全策略限制脚本执行，但Microsoft指出，它不保护Internet Explorer或Edge的IE模式。Exchange Server 2016和2019已结束支持，不会获得修复，仍在运行这些版本的组织不能把临时缓解当作长期方案，应把迁移到Subscription Edition纳入事件处置。\n\nCISA为联邦机构设置的处置期限是2026-12-10，时间紧迫反映的是已知在野利用，而不是CVSS分数本身。组织还应检查OWA访问与邮件审计日志、异常会话和发送行为，并在不破坏证据的前提下完成隔离、缓解验证和后续补丁跟踪。\n\n## 量仔观察\n\n这是本地Exchange运维和邮件安全团队需要立即行动的事件。证据由Microsoft、CERT-EU、加拿大Cyber Centre与KEV记录交叉支持，利用状态明确；限制是永久补丁尚未发布。读者应先确认M2.1.0实装、禁用IE模式并盘点退役版本，再开展日志审查；下一观察点是Microsoft正式更新、缓解覆盖范围变化及公开的受影响活动范围。",
+      "category": "security",
+      "tags": ["CVE-2026-145693", "Exchange", "在野利用", "KEV"],
+      "source_name": "Microsoft Security Response Center",
+      "source_url": "https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "Microsoft已确认在野利用，CISA给出12月10日处置期限，且当前只有临时缓解、退役版本不会修复；本地Exchange需立即核验。"
+    },
+    {
+      "slug": "20261208-teamviewer-cve-2026-125690-rce",
+      "title": "TeamViewer修复CVE-2026-125690无认证远程代码执行链",
+      "summary": "TeamViewer于2026-12-07发布TV-2026-1017，披露CVE-2026-125690可让未认证网络攻击者在TeamViewer Remote、Tensor与ONE中实现远程代码执行，CVSS为10.0。厂商已为受支持平台发布修复，尚无已知在野利用；无法立即升级的环境应停止相关应用和服务。",
+      "content": "TeamViewer在2026-12-07发布安全公告TV-2026-1017，披露CVE-2026-125690。厂商将其评为CVSS 10.0，说明攻击者无需认证即可通过网络触发一条漏洞链，并在运行TeamViewer Remote、TeamViewer Tensor或TeamViewer ONE的系统上执行代码。\n\n公告覆盖受支持平台上的上述三条产品线，并提供按操作系统区分的修复版本。由于版本边界随平台不同，管理员不应只核对产品名称或主版本，而应以公告中的平台表和本机完整构建号为准。TeamViewer DEX、Frontline与Engage不在公告所列受影响范围。\n\n厂商称截至公告时没有观察到该漏洞被利用。这个状态与“可远程利用”和“严重度10.0”并不矛盾：CVSS描述潜在影响和攻击条件，不是已发生攻击的证据。稿件因此不把它写成在野事件，也不引用未公开的技术细节推演扫描或利用方法。\n\nTeamViewer建议立即升级到修复版本。若无法及时更新，官方临时措施是停止TeamViewer应用及相关服务，直到完成升级。对集中管理环境，处置还应覆盖无人值守主机、旧镜像、自动部署包和临时运维节点，并验证服务是否在重启或策略刷新后重新启动。\n\n公告选择暂不公开完整技术细节，以降低修补窗口内的风险。这意味着外部研究者尚无法独立评估每一步利用条件，组织也不应根据二手描述自行构造测试。更安全的验证方式是比对官方修复版本、资产清单和服务状态，并监控异常远程会话与进程行为。\n\n## 量仔观察\n\n该事件影响把TeamViewer作为远程支持或无人值守管理入口的组织，潜在权限和暴露面都很高。证据来自厂商PSIRT，修复状态可核实，但没有独立技术分析或在野证据。读者应优先升级互联网可达与高权限主机，不能升级就停服；下一观察点是厂商是否补充受影响构建、CVE记录更新和任何可信利用监测。",
+      "category": "security",
+      "tags": ["CVE-2026-125690", "TeamViewer", "远程代码执行", "补丁"],
+      "source_name": "TeamViewer Security Bulletin",
+      "source_url": "https://www.teamviewer.com/th/resources/trust-center/security-bulletins/tv-2026-1017/",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "厂商确认无认证网络远程代码执行并给出跨产品修复，潜在影响极高且需立即升级；目前没有在野利用证据，技术细节也暂未公开。"
+    },
+    {
+      "slug": "20261208-oro-applog-credential-theft",
+      "title": "oRo确认applog事件泄露外部服务认证信息",
+      "summary": "日本oRo于2026-12-07披露SaaS管理服务applog遭未授权访问，已确认部分客户组织、用户与外部服务集成信息被窃取，其中可能包含ID、密码、API Key、Client Secret及双因素认证设置。服务已停止、恢复时间未定；现用及历史客户均在调查范围，应轮换集成凭据并核查异常访问。",
+      "content": "日本软件公司oRo在2026-12-07披露，SaaS管理服务applog（原dxeco）遭未授权访问。公司称攻击自12月4日开始，12月6日05:53日本时间确认事件，并在11:52停止服务和切断相关路径。恢复时间尚未确定，事件仍处于范围确认阶段。\n\n公司已经确认被窃取的数据包含客户组织与合同SaaS信息、用户邮箱、所属组织和权限信息，以及为连接外部服务登记的认证资料。公开清单包括ID、密码、API Key、Client Secret和双因素认证设置信息。具体客户数和记录数仍在调查，不能把“调查范围”写成全部已经泄露。\n\n这类事件的风险不止于applog自身账户。如果集成凭据仍有效，攻击者可能尝试访问被连接的外部SaaS，或利用权限与组织信息选择更有价值的目标。本文不描述如何调用密钥或绕过双因素认证，只保留凭据轮换、访问审计和权限收敛等防御动作。\n\noRo称已停止服务、修改或停用相关认证信息，并开始逐户通知。调查覆盖所有当前及历史客户，这是谨慎范围，并不代表每家客户都确认受影响。客户应根据收到的通知核对自己曾接入的服务，同时检查离职账号、过期集成和已迁移但仍有效的旧密钥。\n\n建议处置顺序是先吊销可能暴露的API Key和Client Secret，再重置密码与双因素配置，随后审查外部SaaS在12月4日前后的登录、令牌签发、权限变更和数据导出记录。若多个服务复用了同一凭据，应扩大轮换范围，并保留审计证据以支持后续范围确认。\n\n## 量仔观察\n\n受影响的是使用applog集中管理SaaS连接的组织，尤其是把高权限集成密钥交给平台的团队。证据来自受影响方一手公告，泄露类型已确认，但数量、攻击路径和外部服务滥用情况仍未知。读者应立即轮换与审计，不必等待最终报告；下一观察点是客户数、取证根因、恢复时间及是否出现下游异常访问。",
+      "category": "security",
+      "tags": ["SaaS", "凭据泄露", "API Key", "事件响应"],
+      "source_name": "oRo",
+      "source_url": "https://www.oro.com/ja/pressrelease/2026/20261207.html",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "受影响方已确认外部服务密码、API Key与Client Secret等认证信息被窃取，存在跨SaaS风险；数量、根因和滥用情况仍待调查。"
+    },
+    {
+      "slug": "20261208-cohere-transcribe-2-release",
+      "title": "Cohere发布Transcribe 2开放权重语音识别模型",
+      "summary": "Cohere于2026-12-07发布2B参数Transcribe 2和450M参数Nano，提供14种语言、自动语言识别、逐词时间戳与强制对齐，并以Apache 2.0开放权重，同时上线API。厂商报告高吞吐和4.39%平均英文WER，但没有独立复现，训练语料组成、流式识别和说话人分离仍是重要限制。",
+      "content": "Cohere在2026-12-07发布Transcribe 2与Transcribe 2 Nano，两者分别约20亿和4.5亿参数，采用FastConformer路线。模型支持14种语言、自动语言识别、逐词时间戳、逐字与清理两种转写模式，并提供强制对齐。权重以Apache 2.0发布，也已进入Cohere音频转写API和Model Vault。\n\nCohere汇总七个公开英语数据集，报告2B模型平均词错误率为4.39%。在H200批处理条件下，厂商称Transcribe 2吞吐超过8700倍实时，Nano超过20000倍；在H100上以vLLM服务长音频时，分别达到4310倍和8120倍实时。这些结果均来自发布方测量或其整理的榜单，不是独立评测。\n\n模型卡给出了比排行榜更重要的使用边界：目前没有原生流式转写，也没有说话人分离；逐词时间戳只在英语、法语和荷兰语上评估；自动语言识别在短于4秒的音频上可能退化。发布方没有披露训练语料组成，开发者因此难以独立判断方言、行业术语和授权风险。\n\n“开放权重”在这里有明确的Apache 2.0许可证和可下载模型，但并不自动意味着训练数据、训练代码和完整评测管线全部公开。企业选型还要分别比较本地部署与托管API的数据处理条款、硬件成本、批处理延迟，以及时间戳和标点在自身语料上的误差。\n\n对客服、会议、媒体归档和多语种检索，较小的Nano提供了边缘或成本敏感场景的候选，2B版本则面向更高精度需求。不过厂商的极高实时倍数来自特定GPU和批处理设置，不能直接换算成单路实时服务延迟，也不能与不同硬件、音频长度或解码配置的数字混比。\n\n## 量仔观察\n\n该发布对需要本地语音识别、明确许可证或API替代方案的研发团队最有行动价值。证据包括博客、报告入口、模型卡与API说明，功能状态清楚，但性能仍是厂商自测。读者可先用自己的语言、噪声、短音频和说话人场景做盲测，并记录端到端成本；下一观察点是独立WER复现、流式与分离能力以及训练数据透明度。",
+      "category": "ai",
+      "tags": ["语音识别", "开放权重", "Cohere", "API"],
+      "source_name": "Cohere",
+      "source_url": "https://cohere.com/blog/transcribe-2",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "模型权重、许可证、API和模型卡同步公开，具备直接选型价值；关键性能仍为厂商自测，训练语料与流式能力存在明显限制。"
+    },
+    {
+      "slug": "20261208-anthropic-mit-coding-agent-rct",
+      "title": "Anthropic与MIT随机试验评估编码代理对科研产出的影响",
+      "summary": "Anthropic Institute与MIT研究者于2026-12-07公布六个月随机试验：960名此前未规律使用编码代理的定量社会科学研究者中，获得两个月Claude Code/Max的处理组启动实证项目多14%，但公开或投稿论文数量及自动评分质量未显著提高。结果已预注册，但仍是未同行评审工作论文。",
+      "content": "Anthropic Institute与MIT研究者在2026-12-07公布一项编码代理持续使用随机对照试验。研究招募960名此前未规律使用编码代理的定量社会科学研究者，随机让400人获得两个月Claude Code与Claude Max访问，560人作为对照，并另行跟踪248名早期采用者。\n\n六个月后，处理组启动的实证项目数量比对照组多14%，说明工具可能降低了开启数据项目的门槛。但研究没有发现公开或投稿论文数量显著增加，使用Claude Opus 5.5自动评分的论文质量与工作量也未显著高于对照组。结论因此不是“编码代理已经提升科研生产率”，而是投入与最终产出出现分化。\n\n处理组更常把AI用于数据清理、分析和稳健性检查。免费期结束后，处理组有31%自行付费，对照组为14%，显示一部分参与者认为工具有持续价值。不过付费选择既受体验影响，也可能与研究资源、机构预算和对Claude生态的熟悉度有关，不能当作产出改善的替代指标。\n\n研究设计已预注册，MIT Sloan提供资助，Anthropic提供账号和分析token但未提供研究资金。随机分组比单次任务榜单更接近真实采用效果，但样本集中在美国和加拿大的研究活跃人群，观察期只有六个月，产出大量依赖自报，质量指标又使用LLM评分。\n\n试验只评估Claude工具组合，不能直接外推到所有编码代理或产业软件团队。论文也尚未经过同行评审，自动评分与传统同行评价可能存在偏差。对机构采购而言，更稳妥的解释是：工具可能增加实验和检查活动，但短期内未证明能提高论文完成量或质量。\n\n## 量仔观察\n\n该结果影响科研机构、数据团队和知识工作工具采购者，因为它把“多做步骤”和“多交付成果”分开测量。证据强于厂商问卷，但仍有样本、期限、单工具和LLM评分局限。读者可在内部试点同时记录项目启动、完成、审查返工和最终交付，而非只看使用量；下一观察点是更长随访、同行评审和其他代理的复现实验。",
+      "category": "ai",
+      "tags": ["编码代理", "随机对照试验", "科研生产率", "Claude"],
+      "source_name": "Anthropic Research",
+      "source_url": "https://www.anthropic.com/research/social-science-rct",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "预注册随机试验提供了比演示和问卷更强的真实采用证据，并显示项目启动与最终产出分化；仍是未同行评审、单工具和六个月结果。"
+    },
+    {
+      "slug": "20261208-ngcc-bra-kem-06-9-concurrency",
+      "title": "ngcc.dev确认BRA六套实现存在并发模数生命周期缺陷",
+      "summary": "ngcc.dev于2026-12-07发布BRA候选kem-06-9，报告BRA-128/256/512的参考与优化实现使用未同步的全局模数引用计数；同一进程并发KEM调用时可触发SIGSEGV或库内退出。完成的调用仍返回正确共享密钥，未展示秘密泄露、错误密钥或远程路径。",
+      "content": "ngcc.dev在2026-12-07发布BRA候选的kem-06-9报告，范围覆盖BRA-128、BRA-256和BRA-512三组参数的参考与优化实现，共六棵实现树。报告把问题归为implementation层、Confirmed状态、Low严重度；这套分类来自独立分析站，不是ICCS官方评审结论。\n\n问题位于全局商环模数的生命周期管理：实现使用引用计数决定何时释放模数，但在同一进程由多个线程并发调用KEM时没有同步。一个线程可能在另一个线程仍使用对象时把它释放，进而触发崩溃或库内退出。报告没有把它归因于BRA数学设计，也没有声称安全级别下降。\n\n作者在BRA-512参考实现上运行10个进程，报告其中7个出现SIGSEGV；BRA-128优化实现的10个进程中，5个调用exit(1)，另有1个终止。串行对照的2000次解封装全部正确，所有完成的并发调用也返回了正确共享密钥，因此现有证据支持可用性故障，而非错误密钥或秘密恢复。\n\n触发前提是同一进程内的并发调用，报告没有展示网络远程入口。ICCS候选API也没有承诺线程安全，因此嵌入方首先要确认自己的调用模型：单线程或进程隔离可能不受同样影响，多线程服务、基准框架或共享密码上下文则应加入并发压力测试。\n\n报告以BRA.zip的SHA-256值612a3fe69c7a28fae7ca87a226d29e67a9cffb6ce9e4cbe54ac9de37f7650d7a标识提交包，Credit为Bhabani Sankar Das，并注明使用AI协助。页面含复现命令，本站只读取实验记录，没有执行；也未见候选团队的修订包、公开回应或独立复测。\n\n## 量仔观察\n\n该问题主要影响把BRA参考或优化实现嵌入多线程进程的工程团队，密码设计评估者不应把崩溃外推成密钥攻破。证据是完整独立报告和对照实验，但远程可达性、真实产品采用和修复状态未知。读者可先检查共享全局状态并做线程压力测试；下一观察点是候选方同步修复、版本化提交包和修复后的并发复测。",
+      "category": "ngcc",
+      "tags": ["NGCC", "BRA", "并发", "实现缺陷"],
+      "source_name": "ngcc.dev",
+      "source_url": "https://ngcc.dev/reports/kem-06.html",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P3",
+      "priority_reason": "独立报告以实验确认六套实现的并发崩溃，嵌入多线程服务者可据此测试；影响限于实现可用性，未展示秘密泄露、错误密钥或远程路径。"
+    },
+    {
+      "slug": "20261208-transnet-navis-phased-recovery",
+      "title": "Transnet恢复NAVIS并分阶段重启集装箱码头",
+      "summary": "南非政府2026-12-07更新称，Transnet已完成NAVIS系统恢复并开始分阶段重启集装箱码头，先从德班Pier 1启动，再按每次两座码头扩展。每阶段都要验证稳定性和数据完整性；这是一项恢复进展，不代表昨日恶意软件事件的根因调查或全部运营影响已经结束。",
+      "content": "2026-12-07，南非政府更新Transnet港口事件处置：此前因恶意软件隔离的NAVIS码头操作系统已经完成恢复，运营方开始分阶段重启，先启用德班Pier 1，再以每次两座码头的方式扩展。官方称每一阶段都将检查系统稳定性与数据完整性。\n\n这一变化是对本站2026-12-07稿件`20261207-transnet-port-terminals-malware`的实质更新，但不等于事故已完全解决。公开材料尚未给出恶意软件家族、初始入口、受影响数据或完整复盘；港口与物流企业仍应关注后续码头恢复、积压处理和取证结论。",
+      "category": "flash",
+      "tags": ["网络安全", "事故恢复", "港口", "状态更新"],
+      "source_name": "SAnews",
+      "source_url": "https://www.sanews.gov.za/south-africa/transnet-port-terminals-recovers-navis-system-begins-phased-restoration-terminals",
+      "cover_image": null,
+      "published_at": "2026-12-08T08:20:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "政府确认核心系统恢复并启动分阶段复运，直接影响港口与物流判断；但根因、数据影响和全部运营恢复仍未完成。"
+    }
+  ]
+}
