@@ -1,0 +1,314 @@
+{
+  "slug": "dtls-hybrid-datagram-budget",
+  "date": "2026-12-09",
+  "updated": "2026-12-09",
+  "title": "DTLS 1.3 换成混合密钥交换，哪一包先装不下？",
+  "subtitle": "OpenSSL 4.1.1 实测：同样的 ML-KEM，要分别验 ClientHello、ServerHello 和认证航班",
+  "question": "TCP 上可用的 X25519MLKEM768 搬到 DTLS 1.3 后，多出来的字节在哪里跨过报文边界？切换 ML-DSA 时，瓶颈还是首个 ClientHello 吗？",
+  "status": "标准与实现对照 · 160 次本机 DTLS 握手",
+  "tags": [
+    "DTLS 1.3",
+    "ML-KEM",
+    "ML-DSA",
+    "握手分片",
+    "密码迁移"
+  ],
+  "summary": [
+    "已经有正式可用的混合组。RFC 10024 将三个混合组标为 DTLS-OK=Y；本次 OpenSSL 4.1.1 在双方固定 X25519MLKEM768 的条件下完成了 DTLS 1.3 握手和双向应用数据交换。[1][2][4][8]",
+    "混合 ClientHello 本体为 1,375 B：1,400 B 载荷预算放得下，降到 1,399 B 就实测分成 1,374 B 和 1 B；混合 ServerHello 在 1,200/1,199 B 之间也出现一片变两片。它们是该配置的边界，不是标准给出的常数。[8]",
+    "把服务器凭据从 ECDSA 换成 ML-DSA-65 不改变此次两个 Hello 的本体长度；在 1,232 B 预算下，混合组的服务端握手数据报从 3 个变为 10 个。密钥交换首包和服务器认证航班是两个不同的验收点。[8]"
+  ],
+  "scope": "Debian 13 x86-64、GCC 14.2.0、OpenSSL 4.1.1。两个端点在本机使用保留数据报边界的 BIO，中转不丢包、不改包；固定 AES-128-GCM、单个允许组，验证临时测试证书和 server.test。无 UDP 套接字、外网、真实路径 MTU、重传计时、多库互通或生产数据。",
+  "process": [
+    {
+      "title": "先核实有哪些正式组",
+      "detail": "对照 RFC 9147 的数据报映射和握手状态机、RFC 10024 的三组 DTLS-OK 与 IANA 记录；核对 OpenSSL 官方 4.1.0 支持公告和 4.1.1 发布标签，不用 TLS 支持表替代 DTLS 验证。[1][2][3][4]"
+    },
+    {
+      "title": "只改变能解释结果的变量",
+      "detail": "固定同一套件，分别强制 X25519 或 X25519MLKEM768；服务器分别用 ECDSA P-256 和 ML-DSA-65 的单张临时自签证书。关闭证书压缩和票据，不配置地址验证 listener。8 档数据报载荷预算、2 个组、2 类凭据，各跑 5 次。[5][8]"
+    },
+    {
+      "title": "同时观察分片与实际握手结果",
+      "detail": "中转记录双方推进握手时的真实数据报长度，并从明文握手头读 Hello 的总长度、分片偏移和片长。双方须握手完成、报告指定组；客户端须通过证书及主机名校验、确认对端 CertificateVerify 签名类型，最后再交换两个 1 B 应用标记。源码与五轮原始 CSV 一起公开。[8]"
+    }
+  ],
+  "sections": [
+    {
+      "id": "status",
+      "title": "现在有没有抗量子 DTLS？有，但要问是哪一层",
+      "paragraphs": [
+        "DTLS 1.3 是 RFC 9147。RFC 10024 给出 X25519MLKEM768（0x11EC）、SecP256r1MLKEM768（0x11EB）、SecP384r1MLKEM1024（0x11ED）；三个组均允许 DTLS，只有第一个的 Recommended 字段为 Y。本次仅验证第一个，不能由登记状态推出某产品的默认配置。OpenSSL 4.1.0 正式加入 DTLS 1.3；这里测的是 2026-12-01 的 4.1.1。[1][2][3][4]",
+        "混合密钥建立在传统 ECDHE 外加入 ML-KEM，主要解决被动录制后解密风险。假设至少后量子分量和握手派生仍安全、测试信任锚及端点未被攻破。若仍使用 ECDSA，不能据此宣称服务器身份能抵抗具有量子计算能力的主动攻击者。第二套实验更换 ML-DSA 服务器凭据，但没有测试真实 CA 链或双向认证。[2][8][9]",
+        "国密场景不能直接套用该结论。IANA 中 curveSM2MLKEM768（4590）当前为 DTLS-OK=N，来源是已过期的 TLS 1.3 个人草案 -03；登记了编号不代表已经标准化为 DTLS 组，也不是 TLCP 改造的证据。[3][12]"
+      ]
+    },
+    {
+      "id": "mechanism",
+      "title": "差异不只是 UDP：同一个握手消息可以分成多片",
+      "paragraphs": [
+        "常规 TLS-over-TCP 把有序交付与重传交给 TCP；DTLS 1.3 必须保留数据报边界。每个 DTLS record 要放在一个数据报里，握手消息可以用多个分片承载，报文头记录消息序号、偏移和长度；握手 transcript 使用重组后的消息，不把分片字段当作新的密钥材料。DTLS 的 ACK 和重传是另一层，不能把 DTLS 分片等同 IP 分片。[1]",
+        "同为 X25519，混合组在客户端、服务端的 key share 分别是 1,216 B 和 1,120 B，差额恰为 ML-KEM-768 封装公钥 1,184 B 和密文 1,088 B。本文实测两个 Hello 本体之差正好等于这两个数（191→1,375、86→1,174）。但单包预算还要计入握手头、记录头以及实现的打包策略。[2][8]"
+      ]
+    },
+    {
+      "id": "measure",
+      "title": "一字节就能跨界：首包、回包不是同一阈值",
+      "paragraphs": [
+        "表中是每条明文握手消息的分片有效负载，不含 DTLS 握手头和记录头。最右两列是握手推进期间的客户端→服务端 / 服务端→客户端数据报总个数（固定 ECDSA 证书）。混合 ClientHello 在 1,399 B 的第二片仅 1 B 本体，但仍多出一个完整数据报；ServerHello 在本实现跨界时片数增加，但同一航班可能合并后续记录，总报数不一定增加。[1][8]",
+        "1,232 B 可对应 IPv6 最低链路 MTU 1,280 B 减去最小 IPv6 头（40 B）和 UDP 头（8 B），不含扩展头、隧道等开销。本文控制的是数据报的 DTLS 载荷预算，未测真实 IPv6 或探测路径 MTU；576 B 也是载荷测试值，不是 IPv4 的 IP MTU 结论。[1][8][10]"
+      ],
+      "table": {
+        "headers": [
+          "载荷预算/B",
+          "混合 ClientHello 片长/B",
+          "混合 ServerHello 片长/B",
+          "经典 C→S/S→C",
+          "混合 C→S/S→C"
+        ],
+        "rows": [
+          [
+            "1452",
+            "1375",
+            "1174",
+            "2/2",
+            "2/3"
+          ],
+          [
+            "1400",
+            "1375",
+            "1174",
+            "2/2",
+            "2/3"
+          ],
+          [
+            "1399",
+            "1374 + 1",
+            "1174",
+            "2/2",
+            "3/3"
+          ],
+          [
+            "1232",
+            "1207 + 168",
+            "1174",
+            "2/2",
+            "3/3"
+          ],
+          [
+            "1200",
+            "1175 + 200",
+            "1174",
+            "2/2",
+            "3/3"
+          ],
+          [
+            "1199",
+            "1174 + 201",
+            "1173 + 1",
+            "2/2",
+            "3/3"
+          ],
+          [
+            "900",
+            "875 + 500",
+            "874 + 300",
+            "2/2",
+            "3/4"
+          ],
+          [
+            "576",
+            "551 + 551 + 273",
+            "550 + 550 + 74",
+            "2/3",
+            "4/5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cert",
+      "title": "换签名不增加首个 Hello，但会放大服务端航班",
+      "paragraphs": [
+        "在同一密钥交换配置下，切换服务器 ECDSA P-256 / ML-DSA-65，Hello 长度和分片数在五轮均一致；服务端握手数据报则明显变化。下表保留五轮实际字节范围，统计到双方完成握手为止，包含该区间内已转发的 DTLS 记录和 ACK，不含 IP/UDP 头、应用消息或完成后的报文。ECDSA 证书及握手签名的 DER 长度可波动；这不是签名运算耗时对照。[8]",
+        "1,232 B 下混合组的服务发包数 3→10，比只改密钥组的 2→3 更明显；用 576 B 预算时同一混合组为 5→20。服务端开销包含证书、公钥以及单独的握手签名等，不能把两组总字节的差直接说成 ML-DSA 签名大小。[8][9]"
+      ],
+      "table": {
+        "headers": [
+          "载荷预算/B",
+          "服务器凭据",
+          "经典数据报 C→S/S→C",
+          "经典 S→C 字节",
+          "混合数据报 C→S/S→C",
+          "混合 S→C 字节"
+        ],
+        "rows": [
+          [
+            "1452",
+            "ECDSA P-256",
+            "2/2",
+            "735–738",
+            "2/3",
+            "1,856–1,859"
+          ],
+          [
+            "1452",
+            "ML-DSA-65",
+            "2/8",
+            "9,304",
+            "2/9",
+            "10,426"
+          ],
+          [
+            "1232",
+            "ECDSA P-256",
+            "2/2",
+            "734–736",
+            "3/3",
+            "1,822–1,825"
+          ],
+          [
+            "1232",
+            "ML-DSA-65",
+            "2/9",
+            "9,338",
+            "3/10",
+            "10,426"
+          ],
+          [
+            "576",
+            "ECDSA P-256",
+            "2/3",
+            "768–771",
+            "4/5",
+            "1,908–1,909"
+          ],
+          [
+            "576",
+            "ML-DSA-65",
+            "2/18",
+            "9,644",
+            "4/20",
+            "10,782"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cross-check",
+      "title": "厂商实现走的路径可以不同",
+      "paragraphs": [
+        "wolfSSL 手册明确写有 DTLS 1.3 的 PQ 组与证书示例；在同时启用 DTLS 1.3 与 ML-KEM 的所述配置下，若首个 ClientHello 放不下，客户端会先发空 key_share。这与本次 OpenSSL BIO 样本直接分片不同；选择同一个组不等于首轮报文策略一致。空 key_share 后由服务端通过 HelloRetryRequest 请求份额是可由标准解释的路径；没有把文档说明当成这里的互通结果。[1][5][6]",
+        "Blanco-Romero 等人在 2026 年的论文中展示了 wolfSSL、libcoap/Zephyr 与 ESP32 的 DTLS 1.3 原型；其第 4 节比较传统 ECDHE P-256 与纯 ML-KEM-512 等方案，并区分证书验证条件。那是另一硬件、软件与认证配置，作者的时间结果不能替代这里的混合组载荷对照。[7]"
+      ]
+    },
+    {
+      "id": "acceptance",
+      "title": "怎么落地：为首包和认证航班分别验收",
+      "bullets": [
+        "首包：记录发送的组、实际选中的组、首个 ClientHello 长度、分片与是否出现 HelloRetryRequest。分别测试严格只允许目标混合组与明确允许回退的配置，不把成功连上错记为混合握手成功。",
+        "认证：在相同组与证书链长度下分别改变凭据、开启或关闭双方明确支持的压缩，记录 Certificate/CertificateVerify 尺寸、服务端航班总字节、各方向数据报量。先记录落在哪一段，再决定该优化 key share、证书链，还是记录打包。",
+        "下一步是测量计划：同一组和证书用独立实现互通，在本地可控 UDP 测试网以正常发送行为测不同 PMTU、RTT、链路损失下的成功率、重传字节与 P50/P95 首个应用响应。若使用 cookie 地址验证，另外测实际是否多一个往返，以及达成地址验证前的报文预算。不以本次无损内存实验推算网络性能。"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "结论的边界",
+      "paragraphs": [
+        "本轮 160/160 证明这些本机条件下完整 DTLS 1.3 握手、双方协议和组符合配置、验证指定服务器并交换应用数据。没有测实际 UDP、IPv4/IPv6 路径、丢包重传、拥塞、反放大策略、批量连接成本、硬件或真实 PKI；也没有测 wolfSSL 互通、DTLS 1.2、其他混合组或恢复。1,400/1,200 B 只适用于当前库、参数和报文布局。"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "DTLS 1.3：数据报映射、分片和握手可靠性",
+      "url": "https://www.rfc-editor.org/rfc/rfc9147.html",
+      "version": "RFC 9147，2022-04，Standards Track",
+      "note": "§4.3–4.4、§5.4–5.8、§7；区分 record、分片、ACK。"
+    },
+    {
+      "id": "2",
+      "title": "混合密钥交换三组的字节与 DTLS 登记",
+      "url": "https://www.rfc-editor.org/rfc/rfc10024.html",
+      "version": "RFC 10024，2026-08，Standards Track",
+      "note": "§4 与 §7；组编号、份额表示和 DTLS-OK。"
+    },
+    {
+      "id": "3",
+      "title": "IANA TLS Supported Groups",
+      "url": "https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8",
+      "version": "IANA 注册表，2026-12-09 核对",
+      "note": "DTLS-OK 与 Recommended 是不同字段。"
+    },
+    {
+      "id": "4",
+      "title": "OpenSSL 4.1.1 发行版",
+      "url": "https://github.com/openssl/openssl/releases/tag/openssl-4.1.1",
+      "version": "2026-12-01，提交 e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39",
+      "note": "实际编译运行版本；4.1.0 于 2026-10-23 正式引入 DTLS 1.3。"
+    },
+    {
+      "id": "5",
+      "title": "OpenSSL 的 DTLS 1.3 指南",
+      "url": "https://docs.openssl.org/4.1/man7/ossl-guide-dtlsv13/",
+      "version": "OpenSSL 4.1 官方文档",
+      "note": "库接口、定时事件与部署边界。"
+    },
+    {
+      "id": "6",
+      "title": "wolfSSL 的 PQC/DTLS 1.3 配置",
+      "url": "https://www.wolfssl.com/documentation/manuals/wolfssl/appendix09.html",
+      "version": "官方在线手册，2026-12-09 查阅",
+      "note": "记录为空的首个 key_share 策略来自手册，不是这里的实测。"
+    },
+    {
+      "id": "7",
+      "title": "Post-Quantum Entropy as a Service for Embedded Systems",
+      "url": "https://doi.org/10.3390/s26092737",
+      "version": "Sensors 26(9), 2737，2026-04-28，同行评议论文",
+      "note": "wolfSSL / ESP32 / CoAP 原型，参数与基线不同。"
+    },
+    {
+      "id": "8",
+      "title": "DTLS 数据报实验源码与五轮 CSV",
+      "url": "https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-09",
+      "version": "2026-12-09 本机试验",
+      "note": "160 次握手，仅记录尺寸、计数及组别。"
+    },
+    {
+      "id": "9",
+      "title": "ML-DSA 公钥与签名在 X.509 中的标识",
+      "url": "https://www.rfc-editor.org/rfc/rfc9881.html",
+      "version": "RFC 9881，2025-10，Standards Track",
+      "note": "X.509 格式不是握手签名协商规则，另见 [11]。"
+    },
+    {
+      "id": "10",
+      "title": "IPv6 头与最小链路 MTU",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200.html#section-5",
+      "version": "RFC 8200，2017-07，Internet Standard",
+      "note": "结合 §3 基本头和 RFC 768 的 UDP 头，1,232 B 为算例。"
+    },
+    {
+      "id": "11",
+      "title": "TLS 1.3 中的 ML-DSA",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/06/",
+      "version": "工作组草案 -06，2026-09-11",
+      "note": "RFC 编辑队列，拟 Informational；不是已发布 RFC。实验的握手签名类型由端点运行态核实。"
+    },
+    {
+      "id": "12",
+      "title": "SM2-ML-KEM 的 TLS 1.3 个人草案",
+      "url": "https://datatracker.ietf.org/doc/draft-yang-tls-hybrid-sm2-mlkem/03/",
+      "version": "-03，2025-11-14，已过期归档",
+      "note": "IANA 组编号 4590 的 DTLS-OK=N；不等同于 TLCP。"
+    }
+  ],
+  "revisions": [
+    {
+      "date": "2026-12-09",
+      "detail": "初版：测量 32 个本机 DTLS 1.3 条件，每种重复五次，分别观察 clear Hello 分片与服务器凭据的报文负担。"
+    }
+  ]
+}
