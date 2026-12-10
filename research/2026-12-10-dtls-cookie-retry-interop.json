@@ -1,0 +1,218 @@
+{
+  "slug": "dtls-cookie-retry-interop",
+  "date": "2026-12-10",
+  "updated": "2026-12-10",
+  "title": "DTLS 1.3 混合互通：为什么首包装得下，第二包还是卡住？",
+  "subtitle": "OpenSSL 4.1.1 与 wolfSSL 5.9.4 的 UDP 回环对照：分别验 Cookie、重试和最终协商组",
+  "question": "服务端开启地址验证后，混合份额究竟落在第几个 ClientHello？同一个 wolfSSL 服务端，两个客户端在配置相同的数据报预算时，能否完成同样的认证和业务往返？",
+  "status": "双实现 UDP 回环 · 120 次常规握手尝试",
+  "tags": [
+    "DTLS 1.3",
+    "ML-KEM",
+    "互操作",
+    "HelloRetryRequest",
+    "路径 MTU"
+  ],
+  "summary": [
+    "固定 wolfSSL 5.9.4 服务端，全部 60 次经典 X25519 对照成功；混合组下 wolfSSL 客户端 30/30，OpenSSL 4.1.1 客户端 10/30。成功不仅是收到 ServerHello，还包括证书与域名校验及应用消息往返。[7]",
+    "在 1,232 B 配置下，wolfSSL 首个 ClientHello 留空混合份额，HRR 同时带 cookie 和组选，第二个 ClientHello 才送混合份额并分片；最终仍是 X25519MLKEM768，不是降级。[3][6][7]",
+    "OpenSSL 客户端在 1,452 B 配置下首个 ClientHello 一片到达、服务端回 cookie，但第二个 ClientHello 分片，观察窗口内无最终 ServerHello；配置升到 1,474 B 的条件才在这组对照中恢复。不能把这个配置阈值当成网络的实际 PMTU。[7]"
+  ],
+  "scope": "Debian 13 x86-64，GCC 14.2.0、Python 3.12.16；OpenSSL 4.1.1 / wolfSSL 5.9.4 客户端对固定 wolfSSL 5.9.4 服务端，独立进程、IPv4 UDP 回环、原样转发。服务端启用正常 cookie 和 ClientHello 分片配置，固定 DTLS 1.3、AES-128-GCM、单张 P-256 ECDSA 自签测试凭据并校验 server.test。未对外发包，不是现网、攻击测试、真实链路 MTU 或性能测试。",
+  "process": [
+    {
+      "title": "把组的标准、地址验证和证书认证分开",
+      "detail": "核对 RFC 9147 §5.1、RFC 9846 的 HRR/key_share 规则以及 RFC 10024 组编号和份额大小，再核对两库版本、wolfSSL 手册中的空份额策略及相关 ESP32 论文的边界。[1][2][3][4][5][6][8]"
+    },
+    {
+      "title": "只换客户端、密钥交换组与预算",
+      "detail": "两个客户端、一个固定服务端、两个强制组、六个配置预算（1,232、1,400、1,452、1,473、1,474、1,500 B），每格五次。每次新建本机 UDP 套接字和两个进程，共 24 格、120 次。中转不改包、不注入数据、不故意丢包。[7]"
+    },
+    {
+      "title": "把线上验收需要的证据拆成五项",
+      "detail": "从明文 Hello 解析首包与重试包份额、分片偏移、HRR 的组请求和 cookie、cookie 回显、实际 ServerHello 组。两端还须报告同一个组，客户端校验证书与域名，通过后交换一字节请求和应答。五秒是每次记录的截止窗口，不能用作延迟结果。[7]"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-changed",
+      "title": "昨天只测首包，今天加上真实 UDP 和正常 cookie 往返",
+      "paragraphs": [
+        "前一篇使用 OpenSSL↔OpenSSL 的无损数据报 BIO，没有 UDP 套接字或地址验证，回答的是混合份额多占多少字节。今天问题变成：经过 cookie 重试，这份数据落在哪一包；换一个实现后应用能否真正读到经过认证的回复。固定 wolfSSL 服务端以隔离客户端的行为。[7][9]",
+        "对记录后解密的被动对手，混合密钥建立的价值取决于组的密码学假设及端点、握手派生正确性。这里的 P-256 ECDSA 身份认证只有经典安全；地址 cookie 校验的是对端能否收到回程数据，不代替证书，也不证明身份认证抗量子。没有攻击、篡改或绕过实验。[1][2][3]"
+      ]
+    },
+    {
+      "id": "state-machine",
+      "title": "先分辨两种 HRR：只要 cookie，还是也要换入指定份额",
+      "paragraphs": [
+        "DTLS 1.3 将 cookie 放在 HRR 扩展里，由第二个 ClientHello 回显，握手 transcript 并不因此重置。HRR 的 key_share 扩展若在场，表达的是请求一个指定组的份额，不是最终 ServerHello 的协商结果。两个字段应分开采证。[1][2]",
+        "X25519MLKEM768 的号码是 4588，客户端份额 1,216 B，服务端份额 1,120 B。wolfSSL 文档说明：兼容构建下若首个 ClientHello 按当前设置会分片，可发送空 key_share；后续才补齐。表中 1,232 B 的 wolfSSL 同库成功对照观察到了这一策略，经典 X25519 不是它的回退路径。[3][6][7]"
+      ]
+    },
+    {
+      "id": "matrix",
+      "title": "六档混合组结果：同样分两片，并不等于两个实现都能继续",
+      "table": {
+        "headers": [
+          "配置值 / B",
+          "OpenSSL → wolfSSL：ClientHello 路径",
+          "成功",
+          "wolfSSL → wolfSSL：ClientHello 路径",
+          "成功"
+        ],
+        "rows": [
+          [
+            "1232",
+            "CH1: 1207+168",
+            "0/5",
+            "CH1: 106（空份额） → HRR（cookie＋选组） → CH2: 1207+194",
+            "5/5"
+          ],
+          [
+            "1400",
+            "CH1: 1375 → HRR（仅 cookie） → CH2: 1374+74",
+            "0/5",
+            "CH1: 1326 → HRR（仅 cookie） → CH2: 1375+24",
+            "5/5"
+          ],
+          [
+            "1452",
+            "CH1: 1375 → HRR（仅 cookie） → CH2: 1426+22",
+            "0/5",
+            "CH1: 1326 → HRR（仅 cookie） → CH2: 1399",
+            "5/5"
+          ],
+          [
+            "1473",
+            "CH1: 1375 → HRR（仅 cookie） → CH2: 1447+1",
+            "0/5",
+            "CH1: 1326 → HRR（仅 cookie） → CH2: 1399",
+            "5/5"
+          ],
+          [
+            "1474",
+            "CH1: 1375 → HRR（仅 cookie） → CH2: 1448",
+            "5/5",
+            "CH1: 1326 → HRR（仅 cookie） → CH2: 1399",
+            "5/5"
+          ],
+          [
+            "1500",
+            "CH1: 1375 → HRR（仅 cookie） → CH2: 1448",
+            "5/5",
+            "CH1: 1326 → HRR（仅 cookie） → CH2: 1399",
+            "5/5"
+          ]
+        ]
+      },
+      "paragraphs": [
+        "表中片长是重组前明文握手消息的本体长度，不含握手头或记录头。未出现的后续消息代表五秒内未观察到；所有成功格均有 cookie 回显、最终混合 ServerHello 和应用数据往返。两组经典对照共 60/60，六档均成功。[7]"
+      ]
+    },
+    {
+      "id": "two-boundaries",
+      "title": "两个不同的停点：首个 Hello、带 cookie 的第二个 Hello",
+      "paragraphs": [
+        "1,232 B 的 OpenSSL 客户端本轮发出实际两片首个 Hello；转发器没有故意丢包，抓到的路径没有 HRR。1,400、1,452 和 1,473 B 的首个 Hello 已完整发出，明确收到只含 cookie 的 HRR，第二个 Hello 回显 67 B cookie 并分成两片，之后未见最终 ServerHello。回显匹配由中转比较，不能推断服务端对该次 cookie 的验证结果。[7]",
+        "1,473→1,474 的相邻配置，OpenSSL 客户端第二个 Hello 由 1,447＋1 B 变成 1,448 B 单片，功能结果从 0/5 变成 5/5；后一个条件实际最大的 UDP payload 为 1,473 B。不能把配置值等同真实 payload，也不能从关联直接归因某段库代码、宣称安全漏洞或推导跨设备通用阈值。[7]",
+        "wolfSSL 客户端在 1,400 B 的第二个 ClientHello 同样分片，本轮仍成功。说明验收记录至少要区分发送库、哪个 Hello、首包是否为空份额、是否发生 cookie 重试、最终协商组和认证结果，而非只记一个“支持分片”的勾选框。[7]"
+      ]
+    },
+    {
+      "id": "engineering",
+      "title": "给 DTLS 迁移的验收顺序",
+      "bullets": [
+        "先在每个实现方向固定一套可信 ECDSA 证书、一个共同混合组、打开正常 cookie，再跑同库与经典对照。不用关闭地址验证或回退到经典组，把互通失败变成假通过。",
+        "按首包、HRR、第二个 Hello、最终 ServerHello、认证完成、第一条应用响应依次记录；成功必须包含组与证书证据，不仅是收到 cookie 或某端日志显示握手已开始。",
+        "接着用真实可控链路分别测 IP 版本、路径 MTU、正常丢包条件下的握手完成与重传成本。1,232 B 可作 IPv6 最小链路 MTU 1,280 B 扣基本 IPv6/UDP 头后的算例，但真实链路可能还有扩展头或隧道。未经测试不直接改生产 MTU。[1][10]"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "没测什么：反方向、长证书和现网行为",
+      "paragraphs": [
+        "本研究固定 wolfSSL 服务端，不据此声明 wolfSSL→OpenSSL 互通结果；同时未验证其他版本、会话恢复、双向证书、PQC 客户端身份、生产 CA、IPv6、真实 PMTU、延迟和限速。失败格不是网络丢包率估计或产品安全定性；通过格也不是某种现场配置认证。[7]",
+        "相关同行评议论文是 ESP32/wolfSSL/CoAP 的纯 ML-KEM-512 原型，适合对照嵌入式约束，不能作为本次混合组互通或数值的独立复验。下一步优先做反方向以及真实受控链路，证书变更另作一轮，避免把认证航班大小混入 cookie 问题。[8]"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "DTLS 1.3：分片、地址验证与重传",
+      "url": "https://www.rfc-editor.org/rfc/rfc9147.html",
+      "version": "2022-04，正式 RFC",
+      "note": "§4.3–4.4、§5.1、§5.5 与 §7。"
+    },
+    {
+      "id": "2",
+      "title": "TLS 1.3：HRR 的 Cookie 与 key_share",
+      "url": "https://www.rfc-editor.org/rfc/rfc9846.html",
+      "version": "2026-07，正式 RFC",
+      "note": "§4.2.4、§4.3.2、§4.3.8；不同扩展表达不同动作。"
+    },
+    {
+      "id": "3",
+      "title": "混合密钥交换组的份额与 DTLS 登记",
+      "url": "https://www.rfc-editor.org/rfc/rfc10024.html",
+      "version": "2026-08，正式 RFC",
+      "note": "§4 与 §7；0x11EC、DTLS-OK=Y。"
+    },
+    {
+      "id": "4",
+      "title": "OpenSSL 4.1.1 发行标签",
+      "url": "https://github.com/openssl/openssl/releases/tag/openssl-4.1.1",
+      "version": "2026-12-01，e6d19b7e",
+      "note": "本轮客户端构建；不是服务端验收。"
+    },
+    {
+      "id": "5",
+      "title": "wolfSSL 5.9.4 正式发行",
+      "url": "https://github.com/wolfSSL/wolfssl/releases/tag/v5.9.4-stable",
+      "version": "2026-09-25，3c5eead4",
+      "note": "本轮实际客户端和服务端版本。"
+    },
+    {
+      "id": "6",
+      "title": "wolfSSL 官方 DTLS/PQC 手册",
+      "url": "https://www.wolfssl.com/documentation/manuals/wolfssl/appendix09.html",
+      "version": "2026-12-10 核对",
+      "note": "兼容构建下的首包空份额策略，不能直接替代独立实现测试。"
+    },
+    {
+      "id": "7",
+      "title": "复现脚本、C 端点与 120 条 JSONL",
+      "url": "https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-10",
+      "version": "2026-12-10，本机实测",
+      "note": "只记录报文尺寸、组别和结果，不记录密钥或原始 cookie。"
+    },
+    {
+      "id": "8",
+      "title": "Post-Quantum Entropy as a Service for Embedded Systems",
+      "url": "https://doi.org/10.3390/s26092737",
+      "version": "Sensors 26(9), 2737，2026-04-28，同行评议",
+      "note": "ESP32/CoAP 的不同实验，不是当前双实现对照。"
+    },
+    {
+      "id": "9",
+      "title": "前一日 OpenSSL 同库数据报 BIO 研究",
+      "url": "https://wangyibiao.com/research/dtls-hybrid-datagram-budget",
+      "version": "2026-12-09，无真实 UDP",
+      "note": "用于区分无 cookie 的基线与本次测量。"
+    },
+    {
+      "id": "10",
+      "title": "IPv6 固定头与最小链路 MTU",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200.html#section-5",
+      "version": "2017-07，Internet Standard",
+      "note": "预算示例另减 UDP 头 8 B，实际可能有附加头。"
+    }
+  ],
+  "revisions": [
+    {
+      "date": "2026-12-10",
+      "detail": "初版：记录实际 UDP 回环的 Cookie 重试、第一与第二个 ClientHello，以及跨库和同库对照。"
+    }
+  ]
+}
