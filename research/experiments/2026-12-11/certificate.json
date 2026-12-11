@@ -1,0 +1,39 @@
+{
+  "commit": "4acf73950cf4ca0d6055947e86bffa497bb01c20",
+  "files": {
+    "tails.log": {
+      "identical": true,
+      "sha256": "3a758a3c72a4446c0038a1695e0a9956288435d2a7b81cd836ade5e0e349c757"
+    },
+    "fourier.log": {
+      "identical": true,
+      "sha256": "d9bcb8844c7488196981c43370cfb5b28815aa1cace217b61f471bfd3b9b61eb"
+    },
+    "assemble.log": {
+      "identical": true,
+      "sha256": "c92a6cf4446490a49603b7c8544c8578da12848d63b431a35857590292d30586"
+    },
+    "claims.log": {
+      "identical": true,
+      "sha256": "284b80f28ccbeb2c51cc829e733ff9f8acd524170fdc88901489cec27346d375"
+    },
+    "final.json": {
+      "identical": true,
+      "sha256": "244a245faf57c710c0647889c4ad65c5a35b149eccaec425021605cc29cb05d3"
+    }
+  },
+  "certified_log2": {
+    "ML-KEM-512": {
+      "message_certified": -138.93,
+      "delta_certified": -137.93
+    },
+    "ML-KEM-768": {
+      "message_certified": -164.86,
+      "delta_certified": -163.86
+    },
+    "ML-KEM-1024": {
+      "message_certified": -174.96,
+      "delta_certified": -173.96
+    }
+  }
+}
