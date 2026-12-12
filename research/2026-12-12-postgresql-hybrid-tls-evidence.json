@@ -1,0 +1,70 @@
+{
+  "slug": "postgresql-hybrid-tls-evidence",
+  "date": "2026-12-12",
+  "updated": "2026-12-12",
+  "title": "PostgreSQL 显示 TLS 1.3，怎么证明用上了混合密钥交换？",
+  "subtitle": "固定证书与记录层套件，用 PostgreSQL 18.7 的真实 SQL 对照 ServerHello 和主机名校验",
+  "question": "数据库迁移验收常拿 pg_stat_ssl 与查询成功当证据。它们能证明什么？盘点系统还得采集哪些字段，才能把经典、混合和未知分开？",
+  "status": "PostgreSQL 18.7 / libpq · 24 次本机 TCP 对照 · 不涉及现网",
+  "tags": ["PostgreSQL", "TLS 1.3", "X25519MLKEM768", "密码资产盘点", "迁移验收"],
+  "summary": [
+    "固定 TLS_AES_128_GCM_SHA256 和同一套 ECDSA P-256 测试证书，仅切换服务端组；正确主机名时两组各 4 次查询成功，pg_stat_ssl 四列完全相同。ServerHello 的组和公钥份额不同：X25519 为 0x001d / 32 B，X25519MLKEM768 为 0x11ec / 1120 B。[1][2][3][6]",
+    "主机名写错时，两组都先观察到 ServerHello。verify-full 在查询前拒绝；verify-ca 仍返回 42，因为它校验签发链，不校验主机名。看到混合份额不能代替对端身份或业务成功。[4][6]",
+    "盘点保留四类独立证据：配置允许、连接实际选组、身份校验、业务结果。只有可关联到同一连接的运行证据，才能把某一次已完成连接记为使用混合组。"
+  ],
+  "scope": "Debian 13 x86-64，PostgreSQL/psql/libpq 18.7、OpenSSL 3.5.10。单机回环 TCP，使用 libpq direct TLS；本地测试 CA、固定 ECDSA 证书，关闭 GSSAPI，每次新建 psql。转发器不终止 TLS。无数据库产品部署、真实数据、连接池、TLS 恢复、性能或认证合规结论。",
+  "process": [
+    {"title":"从需求拆成四个可独立验证的问题","detail":"审读 RFC 9846、RFC 10024 以及 PostgreSQL 18 的 ssl_groups、pg_stat_ssl、sslmode 和 sslnegotiation；区分配置、选组、身份和 SQL 结果。[1][2][3][4]"},
+    {"title":"用官方发布源码搭建本地闭环","detail":"校验 PostgreSQL 18.7 源压缩包 SHA-256 并源码编译；检查该版接口将 ssl_groups 交给 OpenSSL，且 libpq 的公开 SSL 属性没有组名。只用回环及一次性数据库、CA 和证书。[2][5][6]"},
+    {"title":"把三个身份对照各跑两种组","detail":"服务端每次只允许一个组，记录最终 TLS 1.3 ServerHello 中的 key_share 组号与长度；在同一个 psql 会话内读取 pg_stat_ssl 当前 PID 对应的行并返回常量 42。两组各跑正确名 verify-full、错误名 verify-full、错误名 verify-ca，每格 4 次。[6]"}
+  ],
+  "sections": [
+    {"id":"threat","title":"威胁模型：先录下来以后解密，与现在冒充数据库，是两件事","paragraphs":[
+      "本文针对被动收集数据库链路密文后的长期保密风险，同时验证客户端是否按预期检查数据库身份。RFC 10024 的 TLS 1.3 混合组把 ECDHE 与 ML-KEM 结合，设计目标是在组合方式和实现正确时，至少一个分量保持安全即可维持密钥交换的安全性。它并不把现有 ECDSA 证书升级为抗量子认证，也不约束 TLS 终止点之后的明文、存储或复制链路。[1]",
+      "与常见 PQ-TLS 性能论文不同，这不是测握手延迟，而是测同一个业务输出和同一条监控记录能不能区分握手组。此前本站验证的是 TLS 终止代理的两条独立链路；本轮则用了实际 PostgreSQL 和 libpq，检查 SQL 视图与协议观测之间的边界。[6][7][8]"
+    ]},
+    {"id":"mechanism","title":"为什么正常查询会给出完全相同的监控行","paragraphs":[
+      "PostgreSQL 18 的 ssl_groups 是服务端允许的命名组，文档默认 X25519:prime256v1。18.7 源码将配置交给 OpenSSL；支持的组因此还受链接版本与构建约束。PostgreSQL 18.7 本身并不是启用混合组的证明。[2][5]",
+      "TLS 1.3 的记录层套件不编码密钥交换算法。pg_stat_ssl 暴露 ssl、version、cipher、bits 等信息，可读取到 TLS 1.3 和 128 位记录层加密；这个 128 不是 ML-KEM 参数或密钥交换安全等级。该视图没有选组字段，libpq 18.7 的 PQsslAttribute 也没有公开组属性。抽取最终 ServerHello 的 key_share，才能看到本次具体组；HelloRetryRequest 只请求重发，不能计作最终选组或握手成功。[1][3][5]"
+    ]},
+    {"id":"measurements","title":"24 次连接的原始对照","table":{
+      "headers":["服务端只允许","客户端策略","目标名","最终 ServerHello","SQL 成功"],
+      "rows":[
+        ["X25519","verify-full","postgres.test","4/4：0x001d，32 B","4/4"],
+        ["X25519","verify-full","other.test","4/4：0x001d，32 B","0/4，名称不符"],
+        ["X25519","verify-ca","other.test","4/4：0x001d，32 B","4/4，不检查名称"],
+        ["X25519MLKEM768","verify-full","postgres.test","4/4：0x11ec，1120 B","4/4"],
+        ["X25519MLKEM768","verify-full","other.test","4/4：0x11ec，1120 B","0/4，名称不符"],
+        ["X25519MLKEM768","verify-ca","other.test","4/4：0x11ec，1120 B","4/4，不检查名称"]
+      ]
+    },"paragraphs":[
+      "16 个成功会话都返回 t|TLSv1.3|TLS_AES_128_GCM_SHA256|128|42；8 个 verify-full 错名对照无 SQL 行，客户端均报证书主机名不符。在错名对照中，抓到份额只是看到服务端发出了响应，不得算成握手完成或业务通过。[6]",
+      "1120 B 是混合组服务端 key_exchange 的内容长度，即 1088 B ML-KEM 密文加 32 B X25519 公共份额；32 B 是经典组的对应份额长度。不是整个 ServerHello 大小，更不是网络包或耗时。[1][6]"
+    ]},
+    {"id":"schema","title":"盘点落地：不要用一列 PQC=true 盖住未知","bullets":[
+      "配置证据单列：记录端点、进程版本、TLS 库、允许组及采集时间，区分配置声明和实际加载。只读到 ssl_groups 时，已协商组仍记未知。",
+      "为本次连接记录组号、证据类型和连接是否完成。只看见 ServerHello 但客户端随后拒绝，记“服务端发出混合份额、连接未通过”，不能计入成功覆盖率。已完成但没有可关联组证据的连接，不猜测为混合或经典。",
+      "身份策略和结果分别记录：客户端主机名是否验证、CA 验证是否成功；服务端数据库角色鉴别另列。SQL 成功是一条独立的业务验收信号。",
+      "按 TLS 终止边界分段。旁路回环转发没有终止 TLS；真正的连接池或代理若重新建立 TLS，则另采池到数据库一段。入口结果不能填后端字段，已有长连接也不能替代升级后的新连接证据。"
+    ]},
+    {"id":"correlation","title":"采样外推的边界：同一条连接才能拼成一组证据","paragraphs":[
+      "夹具为每个 psql 进程开一个独立回环转发端口，只有一条入站与一条对应的出站 TCP 流；SQL 用 pg_backend_pid() 只取自己的后端视图行。这使报文、报错与 SQL 的归属不依赖主机名或采集时间猜测。[6]",
+      "真实盘点应由控制的客户端或终止点给观测打短期连接标识，包含链路段、端点、连接代次以及采集时间；身份与业务事件挂到同一代次。若组观测来自一次主动合成探针，只标记“该端点在这次配置和探针下支持”，不要将其投射成整个业务连接池的混合覆盖率。可保留组号与结果，不必留密钥、证书全文、应用报文或查询正文。"
+    ]},
+    {"id":"next","title":"后续实验与限制","paragraphs":[
+      "下一步在计划交付的真实驱动和版本上，区分冷建连与连接池复用，分别采客户端到代理和代理到数据库的握手；加入限制经典组或混合组的普通互通矩阵，以及错名和不受信 CA 的拒绝对照。有恢复时，独立判定本次是否生成新份额，不能沿用旧会话组。这些都未在本轮执行。",
+      "本轮只验证正常本机流程和身份策略差异。临时库仅回环监听，使用 trust 数据库访问及固定无害查询，不能复制为生产认证方案；没有测吞吐、账号认证、客户端证书、数据复制、产品默认值或具体厂商。GSSAPI 在本轮被禁用；库存系统若面向通用 PostgreSQL，不能把 pg_stat_ssl.ssl=false 一概当成明文，需另看 pg_stat_gssapi。[3][4]"
+    ]}
+  ],
+  "sources": [
+    {"id":"1","title":"RFC 10024 §4 与 TLS 1.3 混合组","url":"https://www.rfc-editor.org/rfc/rfc10024.html#section-4","version":"2026-08，标准轨 RFC","note":"组线缆格式；TLS 基础握手与 key_share 见其引用的 RFC 9846。"},
+    {"id":"2","title":"PostgreSQL 18：连接设置 ssl_groups","url":"https://www.postgresql.org/docs/18/runtime-config-connection.html#GUC-SSL-GROUPS","version":"官方 PostgreSQL 18 文档","note":"配置语义、经典默认组与 TLS 设置。"},
+    {"id":"3","title":"PostgreSQL 18：pg_stat_ssl 与 pg_stat_gssapi","url":"https://www.postgresql.org/docs/18/monitoring-stats.html#MONITORING-PG-STAT-SSL-VIEW","version":"官方 PostgreSQL 18 文档","note":"每连接的监控字段及观察边界。"},
+    {"id":"4","title":"libpq 连接参数：sslmode、sslnegotiation、gssencmode","url":"https://www.postgresql.org/docs/18/libpq-connect.html#LIBPQ-CONNSTRING","version":"官方 PostgreSQL 18 文档","note":"对照证书签发链和主机名；通过 direct 开始标准 TLS 握手。"},
+    {"id":"5","title":"PostgreSQL 18.7 固定版本源代码","url":"https://github.com/postgres/postgres/tree/REL_18_7/src","version":"REL_18_7，2026-11-12 发布","note":"后端 be-secure-openssl.c 将组交给 OpenSSL；前端 fe-secure-openssl.c 中的 PQsslAttribute 不提供组。"},
+    {"id":"6","title":"复现实验、版本和 24 次记录","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-12","version":"2026-12-12，本轮本机实测","note":"只存选组、大小、SQL 行和校验结果，不存证书密钥或握手原始报文。"},
+    {"id":"7","title":"A performance evaluation framework for post-quantum TLS","url":"https://doi.org/10.1016/j.future.2025.108062","version":"Future Generation Computer Systems 175，2026-02，原始论文","note":"摘要对照：侧重密码运算与握手性能；本文不复现其基准。"},
+    {"id":"8","title":"入口用了混合 TLS，回源也升级了吗？","url":"https://wangyibiao.com/research/tls-proxy-two-hops","version":"2026-12-01，本站实验","note":"内存 BIO 两段 TLS 对照；本轮不是重复该拓扑。"}
+  ],
+  "revisions": [{"date":"2026-12-12","detail":"初版：实际 PostgreSQL 连接中分离混合组、主机名校验与 SQL 证据。"}]
+}
