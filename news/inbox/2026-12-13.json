@@ -1,0 +1,265 @@
+{
+  "schema_version": 3,
+  "date": "2026-12-13",
+  "coverage": {
+    "pqc": {
+      "count": 3,
+      "note": "主窗为北京时间2026-12-12 08:10至12-13 08:10，并扩至72小时/7日。实查OpenCryptology/ePrint、arXiv、NIST会议信息、国内高校、GitHub实现及OpenAI、Anthropic、DeepMind、DeepSeek、Meta AI公开研究入口，入选Sui合并ML-DSA-65验签、ML-KEM频率侧信道和LLM辅助XtM证明修复。NIST SNOVA会后仍无材料；Quorus 2.0未证实重传有实质差异；LBSP全文不可读。来源含指令式内容，未执行。待跟进完整ML-KEM.Decaps影响、Sui主网上线、XtM独立审阅。"
+    },
+    "migration": {
+      "count": 2,
+      "note": "主窗无合格新条，扩至72小时；实读Cloudflare、ElevenLabs、Fastly、腾讯云、阿里云、宇信科技、格尔软件及API Tracker，覆盖平台供给方、AI采用方、独立测量和国内金融/云线索。宇信匿名试点缺采用方与技术证据，Fastly默认状态资料冲突，未成稿。Binance、ArcBlock无进展；Canton节点未到。来源含配置/命令式内容，未执行。待跟进Cloudflare 2027-01-15完成情况和ElevenLabs 2027-02-01工程访问迁移。"
+    },
+    "protocol": {
+      "count": 1,
+      "note": "扫描IETF TLS/SSHM/IPsecME/QUIC/WebPKI、OpenSSH、strongSwan、OpenSSL、Tongsuo、Komodo及国内TLCP入口；扩72小时入选Komodo v2.4混合密钥建立与ML-DSA-65认证。strongSwan已报；TLS 1.2弃用-00为个人草案且无IETF背书，转入放弃；Mihomo仅兼容小修，Qeli无本版PQ新增，Tongsuo日期旧。WireGuard v2无规格，DVV正确附件未见。官方文档含操作指令，未执行。"
+    },
+    "standards": {
+      "count": 0,
+      "note": "核查IETF Datatracker/RFC状态、NIST PQC、ETSI CYBER QSC、3GPP安全工作项及ISO/IEC、ITU-T和国内标准线索，覆盖标准组织、工作组草案与正式发布角色，时间扩至72小时/7天。2026-12-12的draft-usama-tls-1-2-deprecated-00仅为individual I-D、无stream、未获IETF背书，行动价值不足；3GPP计划结束日无新增完成记录，ETSI/NIST无窗口内新状态，未以旧状态凑数。"
+    },
+    "security": {
+      "count": 3,
+      "note": "检索主窗并扩72小时/7日，核查CISA KEV、CERT-EU、JPCERT/JVN、CNCERT、CNVD/CNNVD、GovCERT.HK、NHS、厂商PSIRT及中日韩港欧美受影响方公告。入选Vite新增KEV状态、Fortinet在野零日和HashiCorp客户影响更新。CISA原始JSON、FortiGuard正文直读失败，以CIRCL目录镜像和NHS/GovCERT官方通告交叉核对；CNCERT仅返较早通报，CNVD/CNNVD未取得可读新材料。来源含指令式内容，未执行。待跟进三起事件的实际入侵范围、HashiCorp复服和最终调查。"
+    },
+    "ai": {
+      "count": 3,
+      "note": "优先窗未发现足够高价值的新模型，扩至72小时。模型/产品查Cloudflare、Thinking Machines、Kakao及中日韩主要厂商；研究查Google DeepMind、arXiv、Ai2、Mistral；独立评测查Artificial Analysis、METR、HELM、MLCommons和中国信通院；产业查Ericsson及运营商材料。入选Clef 2、kanana-2-o-1.3b、Inkling 2 Mini Base。METR、HELM无新评测，MLCommons最新为12-02；GPT-6.3与昨日重复。HF和Cloudflare来源含命令、示例指令及令牌占位符，均未执行或访问凭据。"
+    },
+    "ngcc": {
+      "count": 1,
+      "note": "实查NICCS首页、通知公告、算法提案及评议入口，并核查ngcc.dev首页、Security索引、classification和sign-26完整报告。2026-12-12新增sign-26-9/10/11，合并成稿；ngcc.dev为独立站而非ICCS官方。NICCS动态列表未渲染，官方SQIsign2D-push12.zip无法读取；未见作者回应或修订复测。来源含指令式内容，未执行复现实验。待跟进作者回应、修订归档及独立复测。"
+    },
+    "flash": {
+      "count": 2,
+      "note": "检查香港私隐监管相关原创报道、机构事故公告、eHealth停用清单，以及OpenAI、Anthropic、AWS、Azure、Google Cloud、Hugging Face、IETF、NIST与工信部更新入口。入选实惠约134万会员及菲腊牙科约3.2万人两项披露；均按RTHK对公署的直接引述归因，未找到公署或机构完整原始事故公告。AXA页面无公开日期与规模，转待跟进；OpenAI语音/GPT-6.3与近7期重复，其余入口未见足够重要且可直接核实的新增。"
+    }
+  },
+  "items": [
+    {
+      "slug": "20261213-mlkem-hertzbleed-compression-side-channel",
+      "title": "暨南大学等把频率侧信道推进至含压缩的ML-KEM解密核心",
+      "summary": "研究团队把Hertzbleed式CPU频率泄漏从无压缩的简化Kyber推进到标准ML-KEM的Indcpa.Dec核心，通过可压缩稀疏密文和成对测量抵消温漂，报告单个模提示约29.8小时。结果尚未穿透FO重加密，不能写成完整ML-KEM.Decaps已被攻破。",
+      "content": "2026-12-08，暨南大学等研究者提交ePrint 2026/3259，研究对象是标准ML-KEM内部的Indcpa.Dec解密步骤。论文把此前针对无压缩简化实现的Hertzbleed式CPU动态频率泄漏推进到包含密文压缩与解压的路径，核心贡献是构造仍可通过压缩表示的稀疏密文，并用频率测量提取与秘密有关的模信息。\n\nHertzbleed类方法并不直接读取内存，而是利用数据相关计算引起的功耗与处理器频率变化。作者采用成对测量和锦标赛式比较降低温度漂移与系统噪声的影响，再把得到的提示接入低维格恢复。论文报告提取一个模提示约需29.8小时，而前一工作约为138小时；这一比较来自作者实验条件，不应外推到所有处理器或实现。\n\n结果的重要边界在于，实验覆盖的是CPA安全的Indcpa.Dec，而完整ML-KEM.Decaps还包含Fujisaki–Okamoto重加密和一致性检查。作者没有展示信号能穿过这一层，也没有给出标准接口下的端到端密钥恢复。因此这是一项显著的侧信道研究进展，不等于已破解标准参数ML-KEM或可远程攻击任意部署。\n\n对实现方而言，研究再次说明“常时”不能只看指令条数或分支：数据相关的功耗、频率调节与测量聚合也会形成通道。硬件、操作系统策略、计时精度、攻击者能否反复提交选择密文，都会改变可利用性。部署评估应明确威胁模型，并把频率与功耗信号纳入侧信道测试，而不是只复用功能KAT。\n\n论文全文和实验材料构成E3级一手证据，但目前尚未见实现维护者回应或独立复现。读者应保留作者给出的平台、采样方式与统计条件，避免把29.8小时当成普遍成本；同样，也不应因完整FO路径仍开放就忽略内部解密步骤暴露出的算法级泄漏面。\n\n## 量仔观察\n\n这项工作直接影响ML-KEM实现、硬件加速和侧信道评估团队。现阶段最合适的动作是复核解密路径的数据相关频率行为、限制高精度重复测量条件并准备跨平台测试，而不是停用ML-KEM。下一个观察点是研究者能否把信号带过FO重加密，是否出现完整ML-KEM.Decaps的独立复现，以及主流密码库或芯片团队给出缓解与性能代价。",
+      "category": "pqc",
+      "tags": ["ML-KEM", "侧信道", "Hertzbleed", "密码分析"],
+      "source_name": "Open Cryptology",
+      "source_url": "https://opencryptology.org/2026/3259",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "全文与实验数据可读，实质扩大了标准ML-KEM内部解密的频率侧信道覆盖面；但尚未攻击完整Decaps，紧迫性应聚焦实现评估而非算法淘汰。"
+    },
+    {
+      "slug": "20261213-sui-mldsa65-move-verify-merged",
+      "title": "Mysten Labs合并Sui Move原生ML-DSA-65验签函数",
+      "summary": "Sui主仓库合并PR #28900，为Move合约新增原生ML-DSA-65验签函数，并在Protocol 147的devnet与testnet启用。实现复用Sui账户签名代码并补充长度、篡改、上下文与链级开关测试；mainnet明确尚未启用，不能写成生产网已经支持。",
+      "content": "2026-12-13 04:54:12北京时间，Mysten Labs在Sui主仓库合并PR #28900，为Move合约加入`sui::mldsa::mldsa65_verify`原生函数。该变更把FIPS 204的ML-DSA-65签名验证能力暴露给链上程序，Protocol 147只在devnet和testnet打开功能开关，mainnet调用会以不支持错误终止。\n\n函数接收签名、公钥和消息并返回验证结果，底层复用Sui账户签名所用的fastcrypto-pq代码，限定为纯ML-DSA和空context。错误长度、无效签名或篡改消息返回false；非空context的测试向量也用于确认接口边界。这不是新增一种Sui账户签名格式，而是让Move合约能够验证链外产生的ML-DSA-65证明。\n\nPR给出的M1 Pro作者基准为单次验证约25微秒，作为对照的Ed25519约32微秒，因此燃气定价沿用Ed25519验证的基准与按消息字节计费方式。该数字来自单一硬件和项目基准，不能当作链上真实负载性能；固定签名与公钥尺寸被计入基础成本，消息长度另行计费。\n\n测试覆盖空消息、32字节与4096字节消息、比特翻转、错误长度、非空context，以及mainnet拒绝和devnet/testnet接受。合并提交的持续集成任务完成，说明代码已进入主线；但这仍不等于测试网二进制已经发布，更不等于主网激活，节点运营方也不能据此推断具体升级高度。\n\n这一变更对需要在智能合约中验证后量子签名的桥、身份与长期凭证应用有直接意义。工程团队仍要评估大签名对交易大小、燃气、存储和钱包兼容性的影响，并把“原生验签可用”与“账户、共识或证书体系已迁移”严格分开。\n\n## 量仔观察\n\n证据来自已合并PR、协议开关和测试补丁，成熟度高，但部署阶段仍早。Move开发者可先在devnet/testnet验证接口和成本，不应为mainnet构建既成依赖。下一个观察点是Protocol 147进入实际测试网版本的时间、主网是否提出启用计划，以及第三方对燃气定价、消息大小和跨语言测试向量的独立验证。",
+      "category": "pqc",
+      "tags": ["ML-DSA-65", "Sui", "Move", "实现"],
+      "source_name": "Mysten Labs GitHub",
+      "source_url": "https://github.com/MystenLabs/sui/pull/28900",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "已合并主线且测试、协议版本和启用范围明确，为合约层提供可行动的ML-DSA-65能力；但仅devnet/testnet启用，影响尚未扩至主网。"
+    },
+    {
+      "slug": "20261213-xtm-kem-combiner-llm-proof-repair",
+      "title": "研究者修复XOR-then-MAC混合KEM证明并检验LLM形式化边界",
+      "summary": "ePrint 2026/3244指出XOR-then-MAC混合KEM原定理依赖的强鲁棒MAC没有可用的无额外假设实例，且证明漏计解封装失败；作者改用一次不可伪造与唯一标签条件并形式化六份EasyCrypt证明，同时发现LLM不会主动识别空洞安全定义。",
+      "content": "2026-12-07，Mainetti、Schaffner与Verschoor提交ePrint 2026/3244，重新审视用于混合KEM主动安全的XOR-then-MAC（XtM）组合器。论文指出，原纸笔证明依赖一种强鲁棒MAC性质，但已提出且不增加计算假设的组合器并不满足该性质，导致定理虽然形式上成立，却没有可直接使用的实例。\n\n作者把所需条件修复为一次不可伪造和唯一标签，并在安全界中补入原定理遗漏的KEM解封装失败概率。论文还给出嵌套XtM变体，使经典安全性不依赖后量子KEM的正确性；这对希望用经典与PQC两条路径抵御单一算法失效的协议设计者尤其重要。\n\n研究同时把大语言模型用于EasyCrypt形式化。作者采用三种流程生成六份证明：有人类先写定义、模型补完证明，也有模型参与生成定义，还有让模型直接形式化原定理的尝试。模型发现了解封装正确性问题，却没有在未被追问时识别强鲁棒MAC定义没有实际实例这一核心空洞。\n\n因此，机器检查“证明通过”不能替代对定义、量词与可实例化条件的人工审查。形式化工具只能确认给定模型内的推导，若安全游戏或假设本身与真实协议不匹配，结果仍可能正确而无用。论文的价值既在修复组合器，也在给出AI辅助密码证明的负面边界。\n\n目前证据是完整论文与EasyCrypt产物的作者报告，尚未见独立复核或标准协议采用。工程团队不应据此断言现有混合KEM部署都不安全，应先确认自身使用的组合器、MAC性质、解封装失败处理和嵌套方式；同名“混合”方案的安全目标可能完全不同。\n\n## 量仔观察\n\n这项工作影响协议设计、形式化验证和AI辅助研究团队。最实际的动作是审计证明所依赖的MAC性质是否有真实实例，并把解封装失败项纳入边界。证据成熟但仍属论文阶段；下一个观察点是独立审阅、EasyCrypt产物复现，以及TLS、HPKE或其他混合KEM设计是否引用修复后的定理。",
+      "category": "pqc",
+      "tags": ["混合KEM", "形式化验证", "LLM", "安全证明"],
+      "source_name": "Open Cryptology",
+      "source_url": "https://opencryptology.org/2026/3244",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "论文全文明确修复了可实例化条件与解封装失败项，并用六份机器证明揭示LLM审查定义的局限；影响协议证明方法，但尚无独立复核或部署变更。"
+    },
+    {
+      "slug": "20261213-cloudflare-reissue-p256-p384-certificates",
+      "title": "Cloudflare计划重签逾一亿张证书并给自管客户设迁移期限",
+      "summary": "Cloudflare宣布在2027-01-15前把受管证书中含P-256 CA密钥的链及叶证书迁至P-384，规模超过一亿张；上传自有证书的客户需在2027-02-23前处理。P-384只是公共Web后量子证书可用前的过渡，不应写成PQC证书。",
+      "content": "2026-12-11，Cloudflare公布面向其代理域名的证书迁移计划：所有受管证书只要链中包含P-256 CA密钥，就会提前重签到仅使用P-384 CA密钥的链，叶证书密钥也同步迁至P-384。公司计划在2027-01-15前完成，涉及超过一亿张证书。\n\n这项动作服务于浏览器与操作系统即将执行的信任政策。Cloudflare列出的节点是Windows于2027-02-23停止信任相关P-256根，Chrome、Apple和Edge于2027-03-15拒绝链中含P-256 CA密钥的证书。对Cloudflare受管证书客户，平台自动处理；上传自有证书的客户需要在2027-02-23前重签或切换到受管证书。\n\n必须强调，P-384仍是经典椭圆曲线密码，不具后量子安全性。它提供的是在公共Web浏览器尚不能信任PQC证书时的过渡安全裕度。真正的PQC迁移还包括TLS 1.3中的X25519MLKEM768密钥交换，以及未来浏览器、CA与操作系统支持的ML-DSA等后量子证书链。\n\n大规模重签会增加ECDSA P-384签名成本和握手延迟风险。Cloudflare称其为BoringSSL开发了x86-64与Arm64常时优化，在项目基准中P-384签名比通用实现快14倍，并已向上游提交；这一数字是厂商基准且补丁仍在审查，客户应以自身流量和客户端兼容性验证。\n\n对于自管PKI、证书钉扎、移动SDK和旧设备，变化可能触发链长、算法支持或信任库问题。组织应先盘点哪些域名由Cloudflare受管、哪些上传自有证书，再用预生产流量检查P-384链和TLS 1.3兼容性，避免把平台自动重签误解为所有端到端路径均已迁移。\n\n## 量仔观察\n\n本事件对Cloudflare客户、CA/PKI团队和依赖旧客户端的业务均有明确期限。证据来自官方计划，规模与日期清晰，但实际完成率尚待验证。受管证书客户应监测链变化，自管客户应立即排期；下一个观察点是2027-01-15的完成报告、浏览器执行日期是否变化，以及公共Web后量子证书体系何时正式可用。",
+      "category": "migration",
+      "tags": ["PQC迁移", "证书", "P-384", "Cloudflare"],
+      "source_name": "Cloudflare Blog",
+      "source_url": "https://blog.cloudflare.com/pq-your-domain/",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "官方给出超过一亿张证书、两类客户和明确截止日期，影响广且需要盘点与兼容测试；同时必须标明P-384只是过渡而非PQC。"
+    },
+    {
+      "slug": "20261213-elevenlabs-hybrid-pqc-tls-deployment",
+      "title": "ElevenLabs披露API、WebSocket与SIP的混合PQC部署范围",
+      "summary": "ElevenLabs披露API、网页、数据驻留、WebSocket、SIP over TLS、私网和零保留模式核心子处理方已采用X25519+ML-KEM-768混合密钥交换，并列出工程访问、WebRTC、TLS 1.2和后量子签名等未完成项。独立测量只确认单一API主机。",
+      "content": "2026-12-11，ElevenLabs发布其后量子迁移状态，称API、Web应用、数据驻留部署和实时Agent WebSocket已使用TLS 1.3混合密钥交换，图示组合为X25519与ML-KEM-768。SIP over TLS通话、私有网络以及零保留模式下核心子处理方连接也被列为已上线。\n\n这一披露的重要性在于给出路径级范围，而不是笼统宣称“支持PQC”。语音录音、克隆声音和通话转录可能长期敏感，混合密钥交换旨在降低“现在收集、未来解密”风险；数据静态加密仍使用AES-256，属于对称密码，不需要与公钥迁移采用同一方案。\n\n未完成项同样明确：工程师访问计划在2027-02-01前在可行处迁移，WebRTC语音仍使用经典方案，TLS 1.2退役和后量子签名尚未完成。旧客户端可继续连接意味着系统仍保留兼容路径，客户不能只看到“默认混合”就假定每一条媒体与控制链路都具相同保护。\n\n[API Tracker的独立实测](https://docs.apitracker.io/post-quantum/elevenlabs-io)只确认`api.elevenlabs.io`在2026-12-11能协商X25519MLKEM768，同时证书仍为RSA-2048。它为单一主机提供旁证，不能验证公司所列全部Web、SIP、内网和子处理方范围；其余结论仍应按ElevenLabs官方声明归因。\n\n使用ElevenLabs的团队应按接入方式区分WebSocket、SIP over TLS和WebRTC，并确认运行时是否支持TLS 1.3混合组。需要长期保密的客户还应把证书签名、工程访问、第三方子处理方和降级兼容列入密码资产清单，而非只检查公开API的单次握手。\n\n## 量仔观察\n\n本事件影响语音Agent、呼叫中心和敏感音频处理团队，行动点是核对真实传输路径与客户端协商结果。证据由官方范围表和单一API独立测量组成，后者不能外推全系统。下一个观察点是2027-02-01工程访问迁移、WebRTC支持、TLS 1.2退役及后量子证书签名是否给出可验证进展。",
+      "category": "migration",
+      "tags": ["ML-KEM-768", "TLS 1.3", "语音AI", "部署"],
+      "source_name": "ElevenLabs",
+      "source_url": "https://elevenlabs.io/blog/post-quantum",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "采用方公开了多条业务路径、未完成项和时间点，对语音数据长期保密有直接评估价值；独立证据仅覆盖一个API主机，故不提升为P1。"
+    },
+    {
+      "slug": "20261213-komodo-v2-4-post-quantum-handshake",
+      "title": "Komodo v2.4为Core与Periphery加入混合密钥建立和ML-DSA认证",
+      "summary": "Komodo v2.4在Core—Periphery握手中组合X25519与ML-KEM-768，并以ML-DSA-65补充认证；握手后的应用消息即使不走TLS也加密认证。旧端会回退至旧握手且仅受TLS保护，首次连接仍有TOFU边界，管理员需双端升级和预置公钥。",
+      "content": "2026-12-11，开源基础设施管理项目Komodo发布v2.4.0，把Core与Periphery之间的连接升级为包含后量子机制的自定义握手。[官方连接文档](https://komo.do/docs/setup/connect-servers)显示，密钥建立组合X25519与ML-KEM-768，认证侧加入ML-DSA-65，握手后应用消息还会在TLS之外再加密和认证。\n\n组合设计的目标是让任一密钥建立分支保持安全时会话密钥仍可用，同时用经典与后量子签名绑定端点身份。项目把新公钥写入注册和连接流程，并允许预置Core公钥，适合控制面长期暴露、节点跨网络部署且需要降低收集后解密风险的场景。\n\n兼容边界很关键：任一端低于v2.4时会回到旧握手，此时安全性只依赖TLS；没有预置Core公钥的首次连接采用信任首次使用（TOFU），初次遭中间人仍可能固化错误身份。新版本生成的onboarding key也包含后量子密钥，旧Periphery不能直接使用。\n\n回退同样需要计划。旧版本不能读取v2.4新增的后量子私钥格式，降级前必须备份数据库和密钥材料。管理员应先升级Core和Periphery两端、预置或核对公钥指纹，再从日志确认没有因版本不一致而落回旧握手；仅升级一端不会自动得到完整保护。\n\n这是一项正式发行而非单个提交，机制、版本和运维边界均可由官方材料核对。不过项目覆盖面有限，尚未见第三方互通或安全审计；“TLS外再加密”也不自动证明协议没有重放、状态机或密钥确认问题，仍需独立分析。\n\n## 量仔观察\n\n事件主要影响Komodo自托管管理员，动作明确：备份、双端升级、预置公钥并检查是否降级。证据成熟但生态范围有限，因此列P2。后续应观察跨版本互通测试、第三方协议审计、TOFU改进，以及发行后是否出现密钥格式、性能或回滚故障的实测报告。",
+      "category": "protocol",
+      "tags": ["ML-KEM-768", "ML-DSA-65", "混合握手", "Komodo"],
+      "source_name": "Komodo GitHub",
+      "source_url": "https://github.com/moghtech/komodo/releases/tag/v2.4.0",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "正式发行给出完整协议机制、兼容与回滚边界，管理员可立即采取双端升级和公钥预置动作；项目覆盖有限且缺独立审计。"
+    },
+    {
+      "slug": "20261213-vite-cve-2026-140097-kev",
+      "title": "CISA将Vite CVE-2026-140097列入KEV并设短期处置期限",
+      "summary": "CISA把Vite开发服务器漏洞CVE-2026-140097列入已知在野利用目录，联邦处置期限为2026-12-14。漏洞仅影响显式把Vite dev server暴露到网络的部署，可导致未认证远程代码执行和文件读取；多个6.x至8.x分支已有修复。",
+      "content": "2026-12-11，[CISA把CVE-2026-140097列入Known Exploited Vulnerabilities目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-140097)，并给美国联邦机构设置2026-12-14处置期限。漏洞原始公告发布于2026-11-10，本次新闻增量是权威目录确认已出现真实利用，而不是重复转述CVSS分数。\n\n[Vite维护者说明](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7)，受影响前提是应用显式使用`--host`或`server.host`把开发服务器暴露到网络。攻击者无需认证即可通过构造请求影响虚拟模块解析，进而读取服务器文件或让开发服务器执行任意代码。普通生产构建产物并不因使用Vite就自动满足这一暴露条件。\n\n受影响范围为Vite 4.0.0至6.4.5、7.0.0至7.3.7、8.0.0至8.1.6、8.2.0至8.2.4、8.3.0至8.3.6，以及vite-plus 1.5.0及以下。修复版本分别是6.4.6、7.3.8、8.1.7、8.2.5、8.3.7和vite-plus 1.5.1。\n\n组织应首先清点互联网、办公网和CI环境中可达的Vite开发服务器，再升级到对应修复分支，并收紧网络监听与访问控制。由于KEV只证明存在已知在野利用，不说明每个暴露实例都已受攻击，响应团队还需结合代理、主机和CI日志检查异常访问，不应把目录收录等同于自身已失陷。\n\n厂商公告包含可利用步骤，本稿没有复述；核心影响、前提和修复版本来自官方安全公告，KEV状态由公开目录交叉核对。当前公开材料未给出攻击活动规模、攻击者身份或普遍受害行业，任何超出这些边界的归因都不成立。\n\n## 量仔观察\n\n前端与平台工程团队应把“开发服务器不应公开”转化为可检测的资产规则，而不仅依赖开发者习惯。证据强且期限极短，故列P1。下一步是升级并查暴露面；后续观察CISA或厂商是否补充攻击范围、取证指标，以及更多托管开发环境是否确认受影响。",
+      "category": "security",
+      "tags": ["CVE-2026-140097", "CISA KEV", "Vite", "在野利用"],
+      "source_name": "Vite Security Advisory",
+      "source_url": "https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "KEV新增确认在野利用且处置期限仅至12月14日；影响有清晰网络暴露前提和多分支补丁，开发平台团队需要立即盘点升级。"
+    },
+    {
+      "slug": "20261213-fortinet-cve-2026-147577-exploited",
+      "title": "Fortinet披露CVE-2026-147577已针对FortiManager在野利用",
+      "summary": "NHS England等政府应急通告引述Fortinet确认，CVE-2026-147577已被用于攻击FortiManager。漏洞影响FortiManager与FortiAnalyzer的特定8.0和7.6版本，可让未认证远程攻击者经管理接口执行未授权代码或命令；官方建议立即升级。",
+      "content": "2026-12-10，NHS England发布CC-4913通告，引用Fortinet说明CVE-2026-147577已在FortiManager部署中被在野利用。该漏洞也进入[CISA KEV目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-147577)，处置期限为2026-12-13。原厂PSIRT页面本次直读不稳定，因此版本和处置由两家政府应急机构的公开通告交叉核对。\n\nCVE-2026-147577属于不当认证问题，成功利用可让未认证远程攻击者通过特制HTTP或HTTPS请求执行未授权代码或命令。受影响产品包括FortiManager、FortiManager Cloud、FortiAnalyzer和FortiAnalyzer Cloud的8.0.1至8.0.2，以及7.6.8；公开通告称7.4和7.2不受此CVE影响。\n\n修复目标为8.0.3及以上或7.6.9及以上。虽然产品列表同时覆盖FortiAnalyzer，Fortinet目前公开观察到的实际利用指向FortiManager，不能据此写成所有受影响产品都已遭攻击。管理接口是否暴露、设备角色和现有访问控制会改变单个环境的风险。\n\n设备运营方应立即核对版本、升级并限制管理面可达范围，同时依照原厂调查指南检查近期管理活动。公开通告包含进一步技术资料链接，本稿不提供可利用请求、命令或完整攻击链；响应重点是补丁、隔离和取证，而非在生产设备上复现漏洞。\n\n现有E3证据足以支持“Fortinet确认针对FortiManager在野利用”和受影响版本，但没有公开攻击规模、攻击者归因或全部后续行为。NHS对进一步利用的判断是风险评估，不是已发生事实；组织应把自身日志和厂商通知作为是否受害的依据。\n\n## 量仔观察\n\nFortiManager位于网络安全设备控制面，失陷后潜在影响面广，且KEV期限已到，故列P1。管理员应优先升级和隔离管理接口，再做取证。下一个观察点是Fortinet能否恢复稳定原始公告、披露更完整的攻击范围与检测信息，以及FortiAnalyzer是否出现经确认的实际利用。",
+      "category": "security",
+      "tags": ["CVE-2026-147577", "FortiManager", "在野利用", "补丁"],
+      "source_name": "NHS England Digital",
+      "source_url": "https://digital.nhs.uk/cyber-alerts/2026/cc-4913",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "控制面产品存在已确认在野利用且KEV期限已到，需立即升级和调查；版本、修复与利用对象由官方应急通告交叉确认。"
+    },
+    {
+      "slug": "20261213-hashicorp-hcp-terraform-customer-impact",
+      "title": "HashiCorp确认少量HCP Terraform客户受影响并继续停服",
+      "summary": "HashiCorp在2026-12-11更新HCSEC-2026-64，首次确认少量HCP Terraform客户受到未授权访问影响且已直接通知，服务继续暂停以完成加固。自托管产品不在此次HCP事件范围，已发布主要产品、官方provider和插件尚无被篡改证据。",
+      "content": "2026-12-11 18:25 UTC，HashiCorp更新HCSEC-2026-64，称少量HCP Terraform客户受到影响并已直接通知，HCP Terraform服务继续暂停，以便在恢复前完成安全加固。此前12月9日公告只确认HCP环境出现未授权访问，本次首次给出客户影响判断，构成实质新增。\n\nHCP Terraform即此前的Terraform Cloud或Terraform SaaS。HashiCorp明确，自托管和本地部署的Vault、Terraform、Packer、Boundary、Consul与Nomad不在此次HCP未授权访问范围。组织不应把云服务事件自动扩大成所有HashiCorp产品都遭入侵。\n\n公司表示，已核验通过官方渠道发布的主要产品版本、HashiCorp维护的Terraform providers以及Vault插件完整性，当前没有证据表明已发布社区版或企业版被攻陷。第三方社区或合作伙伴provider不参与其CI和签名流程，因此属于本次核验范围之外，而不是已被证明安全或受影响。\n\n调查仍未结束，服务恢复时间也未公布。HashiCorp此前建议审查相关活动日志、用依赖锁文件固定Terraform依赖、只从官方渠道获取provider，并在调查与验证期间暂停自动升级。只有被直接通知的客户才能据此确认自身属于已知受影响子集。\n\n官方还说明对CI、签名密钥、发布签名活动和部分仓库记录的具体核验没有发现发布物被篡改，但这不等于整体调查完成。读者应区分“已检查项目未发现问题”“少量云客户受影响”和“全部范围最终确认”三个不同状态。\n\n## 量仔观察\n\n本事件影响使用HCP Terraform承载状态、凭据与自动化流程的团队，行动是关注官方通知、保存审计证据并评估停服依赖。证据来自持续更新的官方公告，客户影响已确认但范围未公开。下一个观察点是服务复服时间、受影响数据类别、最终根因与是否调整依赖升级建议。",
+      "category": "security",
+      "tags": ["HashiCorp", "HCP Terraform", "供应链", "事件响应"],
+      "source_name": "HashiCorp Security",
+      "source_url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-11-2026/78844",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "官方首次确认客户实际受影响且云服务仍暂停，企业IaC流程需即时评估；发布物未见被篡改但总体调查未结束，边界清晰。"
+    },
+    {
+      "slug": "20261213-cloudflare-clef-2-workers-ai",
+      "title": "Cloudflare发布Clef 2决策模型并开放Workers AI API与权重",
+      "summary": "Cloudflare在Workers AI上线Clef 2，模型面向分类、工具选择和业务流程决策，以类型化问题返回选项概率而非自由文本；支持文本、JSON和单请求最多32张图片，开放Apache 2.0权重。延迟与基准数字主要来自厂商自测。",
+      "content": "2026-12-11，Cloudflare在Workers AI正式上线`@cf/cloudflare/clef-2`，并以Apache 2.0发布权重。Clef 2定位为决策模型：输入状态和一组类型化问题，输出布尔、选项或评分的概率结果，而不是生成长篇自由文本，适用于分类、路由、工具选择和流程分支。\n\n模型采用新的Qwen4混合专家主干，可同时读取文本、JSON和图片。单次请求最多支持32张图像、64个问题；若希望每张图片分别回答，文档建议每次不超过12张。现有Clef集成可沿用同一API结构，更换模型标识即可迁移。\n\n价格为每百万输入token 0.24美元，不收输出token费用。Cloudflare称典型请求约100毫秒，长输入场景相对上一代快1.9至2.7倍；但响应时间取决于输入长度、问题数和平台负载，不能把单一中位数当作生产SLA。\n\n厂商公布了分类、推理、工具调用和工作流评测。Cloudflare明确说明，Clef 2在公开测试集上由其测量，部分竞争模型分数来自对方公开结果，只有部分工作流使用同一开源工具重跑。因此“多数基准领先”属于厂商比较，不是完整独立评测。\n\n对Agent系统，概率化结构输出可以减少解析自由文本、格式漂移和额外生成成本，但仍需校准置信度、拒答阈值和错误代价。模型不接受音频或视频，也不保证在各业务分布上保持公开榜单表现；迁移前应使用真实路由与升级数据做回放。\n\n## 量仔观察\n\n事件对需要高吞吐分类和工具选择的Agent工程团队有直接价值。API与权重均可用，证据成熟，但性能与准确率主要为厂商自测。读者可先做影子流量和概率校准，不应直接替换关键决策。下一个观察点是独立评测、开放权重本地部署差异，以及长输入成本和置信度在真实故障场景中的稳定性。",
+      "category": "ai",
+      "tags": ["决策模型", "Workers AI", "开放权重", "Agent"],
+      "source_name": "Cloudflare Developers",
+      "source_url": "https://developers.cloudflare.com/changelog/post/2026-12-11-clef-2-workers-ai/",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "API和Apache 2.0权重已正式可用，结构化概率输出对Agent热路径有明确成本和可靠性价值；指标主要为厂商自测，需独立验证。"
+    },
+    {
+      "slug": "20261213-kakao-kanana-2-o-1-3b-open-weights",
+      "title": "Kakao开放kanana-2-o-1.3b韩英全模态模型权重",
+      "summary": "Kakao发布约15.3亿参数的kanana-2-o-1.3b，可在单次请求中混合文本、图片和音频并输出文本，支持韩英流式转写/互译、最多7人和20分钟多说话人转写及语音工具调用。权重使用自定义许可，不能等同完整开源。",
+      "content": "2026-12-11，Kakao开放kanana-2-o-1.3b权重。这是一款面向韩语和英语的轻量全模态模型，可在同一请求中混合文本、图片和音频，输出文本。模型卡列出总参数约15.3亿，其中语言模型12.9亿、视觉编码器9870万、音频编码器1.22亿，另有投影层。\n\n功能包括韩英流式语音识别与互译、图片和文档理解、语音问答，以及从文字或语音请求触发工具。多说话人转写支持最多7名说话人和最长20分钟音频，并输出说话人标签与时间戳。仓库还提供W4A16量化分支和约2.59亿参数的DFlash2草稿模型。\n\n权重采用自定义KananaOpenLicense，而不是Apache、MIT等通用开源许可证，因此应写成开放权重，不能自动等同“完整开源”。模型当前也未由Hugging Face inference provider托管，部署者需要自行评估自定义代码、运行环境、许可条件和安全隔离。\n\nKakao公布的评测显示其在部分韩语OCR、音频理解和转写任务上较强，但通用视觉数学、多轮工具调用和若干推理任务并非全面领先。模型卡说明主要分数由Kakao在同一环境测量，带标记的对手成绩可能来自各自论文或开发者，不能视作完全独立统一评测。\n\n模型仅重点评测韩语和英语，量化版没有单独安全评测，也不适合未经验证地用于医疗、法律、身份认证等高风险用途。边缘或本地部署团队还需实测显存、延迟、长音频稳定性、说话人分离和工具调用错误率。\n\n## 量仔观察\n\n这次发布对韩语产品、会议转写、边缘多模态和语音Agent团队有实际价值，也补充了亚太开放权重供给。证据来自完整模型卡，但性能仍主要为厂商自测。读者可先核查许可并在真实韩英数据上评估；下一观察点是独立安全评测、量化版质量以及社区部署和多轮工具调用结果。",
+      "category": "ai",
+      "tags": ["Kakao", "多模态", "开放权重", "语音识别"],
+      "source_name": "Kakao Model Card",
+      "source_url": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "轻量韩英文本、图像、音频统一模型已提供权重和完整模型卡，对本地多模态部署可行动；自定义许可与厂商自测限制了成熟度。"
+    },
+    {
+      "slug": "20261213-inkling-2-mini-base-open-weights",
+      "title": "Thinking Machines Lab开放Inkling 2 Mini Base预训练基础权重",
+      "summary": "Thinking Machines Lab发布Inkling 2 Mini Base的后训练前检查点：总参数264亿、每token激活54亿，支持文本和图像输入、最长512K训练上下文，单检查点约20GB。它没有安全后训练或助手行为，只适合研究与微调。",
+      "content": "2026-12-11，Thinking Machines Lab发布Inkling 2 Mini Base开放权重。这是Inkling 2 Mini进入指令微调、强化学习和安全后训练之前的基础检查点，输入支持文本与图像，输出为文本。官方以Apache 2.0许可提供下载，并允许在Tinker上进行LoRA微调和原始补全采样。\n\n模型总参数为264亿，每个token激活约54亿。架构是24层稀疏混合专家解码器，其中间12层循环三次，形成48次层应用；每层从128个专家中路由8个。训练上下文最长512K，模型以NVFP4与MXFP8混合精度发布。\n\n单一检查点约20GB，官方建议至少32GB显存，可在DGX Spark或其他兼容平台运行。参数规模和低精度让本地研究更可行，但实际显存还取决于KV缓存、上下文长度、推理框架和并发，不能只按权重文件大小估算。\n\n官方没有为基础检查点发布独立基准套件，也明确不能借用后训练版Inkling 2 Mini的成绩。基础模型只是下一个token预测器，不具开箱即用的指令跟随或聊天模板；研究者需要自行设计提示、微调和评测，生产团队不应把它当作现成助手。\n\n安全边界更为重要：该检查点没有拒答、反迎合或日常交互安全训练，可能延续预训练数据中的敏感或有害模式。官方评估其危险能力低于前沿阈值，但这仍是提供方判断；面向用户部署前必须完成用例安全评估、对齐、应用层防护和监督。\n\n## 量仔观察\n\n开放原始基座对后训练、可解释性和模型人格研究价值高，因为它让研究者比较训练前后行为，而非只看助手成品。证据来自官方模型卡，架构和限制清楚，但缺独立基准。读者可用于受控研究，不宜直接生产上线；下一观察点是社区复现、微调成本、基座安全评测和训练数据透明度。",
+      "category": "ai",
+      "tags": ["基础模型", "开放权重", "后训练", "模型安全"],
+      "source_name": "Thinking Machines Lab",
+      "source_url": "https://thinkingmachines.ai/model-card/inkling-2-mini-base/",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "原始基座权重、架构、精度和硬件要求均已公开，对后训练与可解释性研究有明确价值；无独立基准且未安全后训练，不适合直接部署。"
+    },
+    {
+      "slug": "20261213-sqisign2d-sign-26-new-findings",
+      "title": "ngcc.dev为SQIsign2D-push1/2新增三项证明、互操作与可用性发现",
+      "summary": "独立分析站ngcc.dev为NGCC签名候选SQIsign2D-push1/2新增sign-26-9/10/11，分别涉及验证谓词与证明条件不一致、规范矩阵规则错误及诚实签名偶发崩溃或不返回。报告没有展示诚实公钥伪造、密钥恢复或密码学攻破。",
+      "content": "2026-12-12，独立分析站ngcc.dev为NGCC签名候选SQIsign2D-push1/2（sign-26，Level 1至4）新增sign-26-9、sign-26-10和sign-26-11。报告对应官方归档`SQIsign2D-push12.zip`，记录的SHA-256为`98b7e4ffddfe31b5fb0f448345b49228c8d8a7c87078688ba1656b28631448c5`；本次未见候选作者回应。\n\nsign-26-9被标为Medium、Implementation、Proof gap。报告称提交的验证器漏掉Algorithm 28条件(a)，使特殊可靠性定理没有覆盖实际接受谓词。构造的E0转录在四个等级各4/4被原验证器接受，加入规范检查后被拒绝，同时309个诚实签名仍通过；但不同挑战的转录只提取出标量，没有展示诚实公钥下伪造或密钥恢复。\n\nsign-26-10被标为Low、Design、Confirmed。报告认为印刷版Algorithm 28选择了错误的kernel generator；按规范文字实现的独立验证器在309个诚实签名中拒绝77个，分布为Level 1的50/200、Level 2的14/45、Level 3的6/40、Level 4的7/24。提交的签名器和验证器彼此一致，因此这是规范互操作问题，报告没有给出密码安全后果。\n\nsign-26-11被标为Low、Implementation、Confirmed。诚实签名在辅助degree为负或过小时可能触发SIGFPE或长期不返回。Level 2的1730次尝试中66次失败，其中12次SIGFPE、54次超过30秒；Level 1为8/4863，Level 3为2/4387，Level 4的40次样本未失败。结果被界定为可用性问题，没有错误签名或信息披露。\n\n三项发现的Credit分别记录Bhabani Sankar Das与Markku-Juhani O. Saarinen，并注明AI assistance。ngcc.dev的Severity、Status与Layer是该独立站分类，不是商用密码标准研究院ICCS官方评审；Confirmed也不表示本站复现。报告提出的修复只是分析方建议，不能写成作者已修复或复测通过。\n\n## 量仔观察\n\n对候选设计者、实现者和评审方，三项结果分别要求对齐证明与真实谓词、统一规范与代码、处理签名失败重试。证据包含完整报告和对照实验，但没有端到端攻破，故不应淘汰式解读。下一个观察点是作者公开回应、修订包、对sign-26-9/10/11的独立复测，以及修复对性能和分布的影响。",
+      "category": "ngcc",
+      "tags": ["NGCC", "SQIsign2D-push1/2", "sign-26-9", "互操作"],
+      "source_name": "ngcc.dev",
+      "source_url": "https://ngcc.dev/reports/sign-26.html",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "三个稳定finding均有完整报告和对照实验，影响证明适用边界、规范互操作及诚实签名可用性；未展示伪造、密钥恢复或密码学攻破。"
+    },
+    {
+      "slug": "20261213-pricerite-member-platform-breach",
+      "title": "香港私隐公署初查实惠第三方平台事件或涉近134万会员",
+      "summary": "香港电台引述私隐专员公署称，实惠集团第三方会员平台事件初步可能影响近134万名会员，涉及姓名、电邮和会员编号，另有18人的电话与地址可能受影响；机构已停用API、关闭相关平台并通知受影响者，最终范围仍待调查。",
+      "content": "2026-12-12，香港电台引述香港个人资料私隐专员公署披露：实惠集团于2026-11-09发现第三方会员平台疑遭入侵，11月18日通报公署。初步可能影响近134万名会员的姓名、电邮和会员编号，另有18人的电话及地址可能受影响，部分账户资料曾被未授权更改。\n\n机构已通知受影响者、停用所有API并关闭相关平台。由于目前是公署初步资料，不能把近134万写成最终确认泄露人数，也不能推断攻击根因。会员应通过官方渠道重设凭据、检查账户异常，并警惕借事件发起的钓鱼。",
+      "category": "flash",
+      "tags": ["security", "数据泄露", "香港", "事件响应"],
+      "source_name": "香港电台",
+      "source_url": "https://news.rthk.hk/rthk/ch/component/k2/1881284-20261212.htm?spTabChangeable=0",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "披露规模大且出现未授权账户改动，受影响者需要及时检查账户；核心范围来自原创报道对监管机构的直接引述，仍属初步调查。"
+    },
+    {
+      "slug": "20261213-philip-dental-booking-data-breach",
+      "title": "菲腊牙科网上预约系统未授权访问或影响约3.2万人",
+      "summary": "香港私隐专员公署披露，菲腊牙科医院网上预约系统遭未授权访问，初步可能影响逾2万名病人及逾1万名紧急联系人；病人数据含姓名、出生日期和身份证明文件号码首五字符等。医院已停用预约系统并调查。",
+      "content": "2026-12-12，香港电台引述香港个人资料私隐专员公署称，菲腊牙科医院于12月8日通报网上预约系统遭未授权访问。初步可能影响逾2万名病人和逾1万名紧急联系人；病人资料包括姓名、出生日期、身份证明文件号码首五字符、电话和电邮。\n\n医院已通知受影响者、暂停网上预约系统，并与供应商调查原因、范围和涉及字段。公署已启动循规审查，最终人数与根因尚未确认。相关人员应警惕冒充医院的来电和邮件，不向未经核验渠道补交身份资料。",
+      "category": "flash",
+      "tags": ["security", "医疗数据", "香港", "数据泄露"],
+      "source_name": "香港电台",
+      "source_url": "https://news.rthk.hk/rthk/ch/component/k2/1881296-20261212.htm",
+      "cover_image": null,
+      "published_at": "2026-12-13T08:25:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "涉及医疗预约和身份字段，受影响者有防钓鱼行动价值；规模与字段来自监管机构初步口径，尚无完整机构事故报告。"
+    }
+  ]
+}
