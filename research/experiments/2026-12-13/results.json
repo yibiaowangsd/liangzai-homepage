@@ -1,0 +1,474 @@
+{
+  "zlib": "1.3.2",
+  "metadata_counts": {
+    "127": 12,
+    "31": 12,
+    "7": 6
+  },
+  "runs": [
+    {
+      "id": "QRUOV-1q127L3-aes",
+      "trial": 1,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L3-aes",
+      "trial": 2,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L3-aes",
+      "trial": 3,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L3-aes",
+      "trial": 4,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L3-shake",
+      "trial": 1,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L3-shake",
+      "trial": 2,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L3-shake",
+      "trial": 3,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L3-shake",
+      "trial": 4,
+      "pk": 24256,
+      "sig": 200,
+      "zlib9": 24272,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-aes",
+      "trial": 1,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-aes",
+      "trial": 2,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-aes",
+      "trial": 3,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-aes",
+      "trial": 4,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-shake",
+      "trial": 1,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-shake",
+      "trial": 2,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-shake",
+      "trial": 3,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-1q127L10-shake",
+      "trial": 4,
+      "pk": 11041,
+      "sig": 541,
+      "zlib9": 11052,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-aes",
+      "trial": 1,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-aes",
+      "trial": 2,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-aes",
+      "trial": 3,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-aes",
+      "trial": 4,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-shake",
+      "trial": 1,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-shake",
+      "trial": 2,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-shake",
+      "trial": 3,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L3-shake",
+      "trial": 4,
+      "pk": 71884,
+      "sig": 292,
+      "zlib9": 71915,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-aes",
+      "trial": 1,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-aes",
+      "trial": 2,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-aes",
+      "trial": 3,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-aes",
+      "trial": 4,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-shake",
+      "trial": 1,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-shake",
+      "trial": 2,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-shake",
+      "trial": 3,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-3q127L10-shake",
+      "trial": 4,
+      "pk": 35454,
+      "sig": 821,
+      "zlib9": 35475,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-aes",
+      "trial": 1,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-aes",
+      "trial": 2,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-aes",
+      "trial": 3,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-aes",
+      "trial": 4,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-shake",
+      "trial": 1,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-shake",
+      "trial": 2,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-shake",
+      "trial": 3,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L3-shake",
+      "trial": 4,
+      "pk": 173660,
+      "sig": 392,
+      "zlib9": 173721,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-aes",
+      "trial": 1,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-aes",
+      "trial": 2,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-aes",
+      "trial": 3,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-aes",
+      "trial": 4,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-shake",
+      "trial": 1,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-shake",
+      "trial": 2,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-shake",
+      "trial": 3,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    },
+    {
+      "id": "QRUOV-5q127L10-shake",
+      "trial": 4,
+      "pk": 63541,
+      "sig": 1039,
+      "zlib9": 63567,
+      "valid": true,
+      "different_message_rejected": true
+    }
+  ],
+  "model": [
+    {
+      "category": 1,
+      "cold": [
+        24456,
+        11582
+      ],
+      "last_l10_win": 38,
+      "first_l3_win": 39,
+      "miss_tie": 0.025804010594021945
+    },
+    {
+      "category": 3,
+      "cold": [
+        72176,
+        36275
+      ],
+      "last_l10_win": 68,
+      "first_l3_win": 69,
+      "miss_tie": 0.014520999176502881
+    },
+    {
+      "category": 5,
+      "cold": [
+        174052,
+        64580
+      ],
+      "last_l10_win": 170,
+      "first_l3_win": 171,
+      "miss_tie": 0.0058754620001997835
+    }
+  ]
+}
