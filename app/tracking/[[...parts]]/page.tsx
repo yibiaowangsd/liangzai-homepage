@@ -100,6 +100,9 @@ export default async function TrackingRoute({ params, searchParams }: Props) {
       {searching ? <section className="tracking-results" aria-labelledby="tracking-result-title">
         <h2 id="tracking-result-title">{query ? "找到 " + matches.length + " 个页面" : "输入关键词开始搜索"}</h2>
         {query && !matches.length && <p>试试算法名、标准编号或组件名，例如 ML-KEM、RFC 9954 或 OpenSSL。</p>}
+        {query && <p className="tracking-related-search">
+          <Link href={"/research?" + new URLSearchParams({ q: query }) + "#research-archive"} prefetch={false}>在研究札记中查找“{query}”</Link>
+        </p>}
         <ul>{matches.map(item => <li key={item.path}>
           <Link href={trackingHref(item.path)}>{item.title}</Link>
           <span className="meta">{sections.find(section => section.path === sectionPath(item.path))?.name}</span>

@@ -555,3 +555,7 @@
   .tracking-content .kind-col { display: none; }
   .tracking-content .kind-inline { display: inline-block; margin-inline-start: 5px; color: var(--milk-dim); }
 }
+
+.tracking-results .tracking-related-search { margin: 10px 0 22px; font-size: .95rem; }
+.tracking-results .tracking-related-search a { display: inline-flex; align-items: center; padding-block: 7px; min-height: 40px; }
+.tracking-reading-body :target { border-color: var(--milk-accent); }

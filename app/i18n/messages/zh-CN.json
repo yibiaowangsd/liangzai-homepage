@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "量仔", "tagline": "前沿新闻与技术实践", "home": "量仔首页", "skip": "跳到主要内容" },
     "nav": { "label": "主导航", "home": "首页" },
+    "directory": {"title": "作品地图", "read": "前沿阅读", "lab": "密码实践", "tools": "日常工具", "play": "好奇游乐场", "story": "角色与故事"},
     "homeStyles": {"button": "风格", "label": "首页风格", "original": "原版", "town": "奶家小镇", "paper": "晨间小报", "radio": "奶家电台", "origami": "立体折纸"},
     "settings": {
       "shakespeare": "莎士比亚剧场",
@@ -54,6 +55,7 @@
     }
   },
   "home": {
+    "opening": {"headline": "抗量子密码，", "intro": "我是 Yibiao，研究抗量子密码和安全协议。来和量仔一起读简报、跑实验，或找奶蛙领一张自己的证书。", "news": "读今天的简报", "tryIt": "选择算法，带着这组参数进入实验室", "algorithm": "算法", "publicKey": "公钥", "output": "密文或签名", "experiment": "18 组 NIST 参数可选。试着改一个字节，再看解封装或验签的结果。", "schedule": "从早上 {time} 开始"},
     "metadata": {
       "title": "量仔 · 前沿新闻与技术简报", "siteName": "Yibiao · 量仔",
       "description": "每日追踪后量子密码、抗量子迁移与协议、标准动态、网络安全、AI 前沿和 NGCC 公钥征集。阅读专题解读与快讯，查阅原始来源，也可进入密码实验室验证真实算法。",

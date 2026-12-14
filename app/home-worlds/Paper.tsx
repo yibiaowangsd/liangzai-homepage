@@ -1,16 +1,39 @@
 /* eslint-disable @next/next/no-img-element -- local editorial cutouts have known sizes */
 import Link from "next/link";
 import StoryImage from "../news/StoryImage";
-import { coreCategories, formatEditionDate, getFeaturedNews } from "../news/news-api";
+import { categoryLabels, coreCategories, formatEditionDate, getFeaturedNews, type NewsItem } from "../news/news-api";
 import { newsListingHref, newsStoryHref } from "../news/navigation";
 import { isEditionDate } from "../news/calendar";
+import PrintEdition from "./PrintEdition";
 import "./Paper.css";
+
+function PaperWire({ items, editionHref, offset = 0 }: { items: NewsItem[]; editionHref: string; offset?: number }) {
+  return (
+    <ol className="paper-wire" start={offset + 1}>
+      {items.map((item, index) => (
+        <li key={item.slug}>
+          <span aria-hidden="true">{String(offset + index + 1).padStart(2, "0")}</span>
+          <div>
+            <p><strong>{categoryLabels[item.category] || "短讯"}</strong>{item.source_name && ` · ${item.source_name}`}</p>
+            <h3><Link prefetch={false} href={newsStoryHref(item.slug, editionHref)}>{item.title}</Link></h3>
+            {item.summary && (
+              <details>
+                <summary aria-label={`提要 · ${item.title}`}>提要</summary>
+                <p>{item.summary}</p>
+              </details>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default async function Paper() {
   const edition = await getFeaturedNews(coreCategories.length, AbortSignal.timeout(2500)).catch(() => null);
   const date = isEditionDate(edition?.edition_date) ? edition.edition_date : undefined;
   const editionHref = newsListingHref({ page: 1, date });
-  const [lead, ...briefs] = edition?.data.slice(0, 5) ?? [];
+  const [lead, ...briefs] = Array.isArray(edition?.data) ? edition.data : [];
   return (
     <main id="main-content" className="world-paper" lang="zh-CN">
       <div className="paper-sheet">
@@ -27,20 +50,23 @@ export default async function Paper() {
             <Link href={editionHref}>查阅完整简报 <span aria-hidden="true">↗</span></Link>
           </div>
         </header>
-        <nav className="paper-index" aria-label="小报版面">
+        <nav id="paper-index" className="paper-index" aria-label="小报版面">
           <a href="#paper-front">A1 <strong>头版</strong></a>
           <a href="#paper-briefs">A2 <strong>编辑短讯</strong></a>
           <a href="#paper-supplement">B1 <strong>随报附页</strong></a>
           <a href="#paper-weekend">B2 <strong>文娱版</strong></a>
+          {lead && <PrintEdition />}
         </nav>
         <div className="paper-columns">
           <section className="paper-front" id="paper-front" aria-labelledby="paper-front-title">
             <div className="paper-section-name"><h2 id="paper-front-title">本期头版</h2><span>01 / 新闻</span></div>
             {lead ? (
               <article className="paper-lead">
-                <p className="paper-byline">精选<span aria-hidden="true"> · </span>{lead.source_name || "量仔编辑部"}</p>
+                <p className="paper-byline">{categoryLabels[lead.category] || "精选"}<span aria-hidden="true"> · </span>{lead.source_name || "量仔编辑部"}</p>
                 <h3><Link href={newsStoryHref(lead.slug, editionHref)}>{lead.title}</Link></h3>
-                <figure className="paper-cover"><StoryImage item={lead} eager /></figure>
+                <Link prefetch={false} className="paper-cover" href={newsStoryHref(lead.slug, editionHref)} aria-label={`阅读头版 · ${lead.title}`}>
+                  <StoryImage item={lead} eager />
+                </Link>
                 {lead.summary && <p className="paper-lede">{lead.summary}</p>}
                 <Link className="paper-read" href={newsStoryHref(lead.slug, editionHref)}>翻到正文 <span aria-hidden="true">→</span></Link>
               </article>
@@ -56,16 +82,18 @@ export default async function Paper() {
           <section className="paper-briefs" id="paper-briefs" aria-labelledby="paper-briefs-title">
             <div className="paper-section-name"><h2 id="paper-briefs-title">编辑短讯</h2><span>02 / 快读</span></div>
             {briefs.length ? (
-              <ol className="paper-wire">{briefs.map((item, index) => (
-                <li key={item.slug}>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                  <div>{item.source_name && <p>{item.source_name}</p>}
-                  <h3><Link href={newsStoryHref(item.slug, editionHref)}>{item.title}</Link></h3></div>
-                </li>
-              ))}</ol>
+              <PaperWire items={briefs.slice(0, 4)} editionHref={editionHref} />
             ) : <p className="paper-quiet">更多内容请见完整简报。</p>}
             <Link className="paper-read" href={editionHref}>整版新闻 <span aria-hidden="true">→</span></Link>
+            <Link className="paper-read" href="/news/subscribe">订阅日报</Link>
           </section>
+
+          {briefs.length > 4 && (
+            <section className="paper-continued" aria-labelledby="paper-continued-title">
+              <h2 id="paper-continued-title">短讯续页</h2>
+              <PaperWire items={briefs.slice(4)} editionHref={editionHref} offset={4} />
+            </section>
+          )}
 
           <aside className="paper-side" aria-label="附页和实践">
             <section className="paper-supplement" id="paper-supplement" aria-labelledby="paper-supplement-title">
@@ -73,7 +101,7 @@ export default async function Paper() {
               <img src="/assets/naiwa/mail.webp" alt="" width="760" height="1140" loading="lazy" />
               <p className="paper-byline">奶CA来信 · 证书工作坊</p>
               <h2 id="paper-supplement-title">一张证书，<br />到底写了什么？</h2>
-              <p>跟小量仔读 CSR、看奶CA核对申请，再拆开证书逐字段验签。传统和抗量子路线都能体验。</p>
+              <p>跟量仔读懂申请文件 CSR，看奶蛙核对申请。领到证书后，逐项查看签发人、有效期和公钥，再验证签名。</p>
               <Link className="paper-read" href="/naiwa-certificate">打开证书附页 <span aria-hidden="true">↗</span></Link>
             </section>
             <section className="paper-notebook" aria-labelledby="paper-notebook-title">
@@ -99,7 +127,7 @@ export default async function Paper() {
             </Link>
           </div>
         </section>
-        <p className="paper-colophon"><span>量仔编辑部 · 线上刊印</span><Link href="/about">认识编辑部 <span aria-hidden="true">↗</span></Link></p>
+        <p className="paper-colophon"><span>量仔编辑部 · 线上刊印</span><a href="#paper-index">回到版面索引</a><Link href="/about">认识编辑部 <span aria-hidden="true">↗</span></Link></p>
       </div>
     </main>
   );

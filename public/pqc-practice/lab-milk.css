@@ -1,7 +1,4 @@
-/* Laboratory frame in the shared milk language (/theme/milk.css).
- * Only the frame changes: heading, panels' rounding, buttons and the footer.
- * Workbench layout, data flow and the WASM runtimes are untouched; the
- * workbench keeps the system sans so code, keys and numbers stay legible. */
+/* Laboratory frame and guided steps in the shared milk language (/theme/milk.css). */
 
 /* Heading: the noon chapter of the day, with Naiwa holding the key */
 html body .main { padding-bottom: 0; }
@@ -44,3 +41,50 @@ html body .milk-footer { margin-top: clamp(64px, 7vw, 112px); }
 /* Morning field behind the heading: one full-width layer on the body, since the heading itself sits inside the padded .main. */
 html:root body:not(.lab-no-morning) { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-butter) 11%, var(--milk-card)), var(--milk-paper)) 0 72px / 100% 340px no-repeat, var(--milk-paper); }
 html:root[data-theme="midnight"] body:not(.lab-no-morning) { background: linear-gradient(180deg, color-mix(in srgb, var(--milk-cobalt) 20%, var(--milk-card)), var(--milk-paper)) 0 72px / 100% 340px no-repeat, var(--milk-paper); }
+
+/* Keep sequential operations together when Alice and Bob stack on mobile. */
+html body .journey .guide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 16px;
+  border-radius: var(--milk-radius);
+}
+#guide-action { width: auto; min-height: 44px; margin: 0; padding-inline: 22px; }
+#guide-action[aria-disabled="true"] { cursor: wait; }
+#flow-title, #manual-result { scroll-margin-top: calc(var(--site-header-height, 72px) + 20px); }
+#link-feedback { margin: 8px 0; color: var(--milk-accent); font-size: 14px; }
+#link-feedback:empty { display: none; }
+html body .dialogue :is(.primary,.send-button):disabled {
+  background: var(--lab-soft);
+  color: var(--muted);
+  border-color: var(--line);
+  box-shadow: none;
+}
+html body .dialogue .is-next:enabled { box-shadow: 0 0 0 4px var(--theme-accent-soft); }
+html body .material.invalid { border-color: var(--theme-danger); }
+html body .material.invalid .byte-count {
+  color: var(--theme-danger);
+  max-width: 100%;
+  white-space: normal;
+}
+.sidebar-body .ready-filter { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 40px; cursor: pointer; }
+.ready-filter input { width: 17px; height: 17px; accent-color: var(--milk-accent); }
+.ready-filter + #library-list { margin-top: 2px; }
+html[data-pixel="on"] .journey :is(.guide, #guide-action) { border-radius: 0; }
+@media (max-width: 900px) {
+  .practice-layout .library-sidebar { max-height: clamp(400px, 65dvh, 500px); }
+  .practice-layout .sidebar-shortcuts button { min-height: 44px; width: auto; padding-inline: 12px; font-size: 14px; }
+  .practice-layout.is-collapsed .library-sidebar { flex-wrap: wrap; row-gap: 8px; min-height: 0; }
+  .practice-layout.is-collapsed .sidebar-top { flex: 1 0 100px; }
+  .practice-layout.is-collapsed .sidebar-top .eyebrow { display: none; }
+  .practice-layout.is-collapsed .sidebar-top h2 { font-size: 16px; }
+}
+@container laboratory (max-width: 610px) {
+  html body .journey .guide { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  #guide-action { grid-column: 1 / -1; width: 100%; }
+  html body .step-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  html body .step-list li { flex-direction: column; gap: 6px; text-align: center; font-size: 12px; }
+  html body .step-list li:not(:last-child)::after { display: none; }
+}

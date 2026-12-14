@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 690 427">
+ <defs>
+  <path id="spark" fill="#ffe5a0" d="M0-7Q.6-.9 6 0 .7.6 0 7-.6.6-6 0-.5-.5 0-7"/>
+  <path id="dust" stroke="#fffdf6" stroke-linecap="round" stroke-width="2" d="M41 31h0m67 12h0m5 7h0m93 15h0m-42 39h0m-62 31h0m126 6h0m70-42h0m45 31h0m-156 35h0m-146 17h0m13 2h0m291-137h0m-62-39h0m-44 93h0m-200-9h0"/>
+ </defs>
+ <use xlink:href="#dust" opacity=".38"/><use xlink:href="#dust" opacity=".53" transform="translate(346 201) rotate(5)"/><use xlink:href="#dust" opacity=".33" transform="translate(2 215)"/><use xlink:href="#dust" opacity=".41" transform="translate(341 1)"/>
+ <use xlink:href="#spark" x="84" y="86"/><use xlink:href="#spark" x="584" y="158"/>
+ <use xlink:href="#spark" transform="translate(310 281) scale(.7)"/><use xlink:href="#spark" transform="translate(468 360) scale(.8)"/>
+</svg>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { roomArt } from "./room-art";
 import Surprise from "./Surprise";
 import { rooms } from "./rooms";
 import styles from "./play.module.css";
@@ -10,45 +10,14 @@ export const metadata: Metadata = {
   description: "这里有一只等你来玩的站宠、每天不同的星阵谜题，以及可以寄出去的像素明信片。",
 };
 
-const art: Record<(typeof rooms)[number]["key"], ReactNode> = {
-  pet: <svg viewBox="0 0 320 144" aria-hidden="true">
-    <path d="M28 117h264" stroke="#b45f86" strokeDasharray="3 5" />
-    <ellipse cx="160" cy="115" rx="61" ry="8" fill="#cf7197"/>
-    <path d="M198 91c26-23 39-18 34-4-4 10-11 16-24 17M143 53q-12-22 0-29 5 13 15 19m14-4q9-17 21-16-2 18-13 27" fill="#83baa6" stroke="#354a46" strokeWidth="3.5" strokeLinejoin="round" />
-    <path d="M109 78c6-25 24-39 49-39 29 0 49 17 55 40 7 26-10 35-53 35s-57-11-51-36Z" fill="#b7dbc5" stroke="#354a46" strokeWidth="3.5"/>
-    <ellipse cx="161" cy="97" rx="25" ry="15" fill="#f9e8ac"/>
-    <path d="m161 87 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#e69855"/>
-    <circle cx="139" cy="73" r="4" fill="#354a46"/><circle cx="182" cy="73" r="4" fill="#354a46"/>
-    <ellipse cx="129" cy="81" rx="7" ry="4" fill="#f4a093"/><ellipse cx="192" cy="81" rx="7" ry="4" fill="#f4a093"/>
-    <path d="M153 77q4 5 8 1 4 4 8-2" fill="none" stroke="#354a46" strokeWidth="2.8" strokeLinecap="round"/>
-    <path d="M242 31v20m-10-10h20M79 67v14m-7-7h14" fill="none" stroke="#8c3865" strokeWidth="2"/>
-  </svg>,
-  puzzle: <svg viewBox="0 0 320 144" aria-hidden="true">
-    <rect x="104" y="18" width="112" height="108" rx="16" fill="#192615" stroke="#557539" strokeWidth="2"/>
-    {[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i => <rect key={i} x={118+i%4*22} y={31+Math.floor(i/4)*22} width="17" height="17" rx="4" fill={[1,4,6,7,9,12,14].includes(i) ? "#e7fc83" : "#34482b"} />)}
-    <path d="m62 51 2 8 8 2-8 2-2 8-2-8-8-2 8-2Zm191 38 2 8 8 2-8 2-2 8-2-8-8-2 8-2Zm-5-58 0 16m-8-8h16" fill="#6a8b3d" stroke="#6a8b3d" strokeWidth="1.5"/>
-  </svg>,
-  pixel: <svg viewBox="0 0 320 144" aria-hidden="true">
-    <g transform="rotate(-8 159 70)"><rect x="90" y="25" width="145" height="93" rx="5" fill="#5552a7" opacity=".3" transform="translate(5 7)"/>
-    <rect x="90" y="25" width="145" height="93" rx="5" fill="#fff5e5" stroke="#382958" strokeWidth="2"/>
-    <rect x="99" y="35" width="79" height="73" fill="#5249a3"/>
-    <path d="M99 81h12V70h12v-9h11v10h9v-8h12v12h11v17h12v16H99z" fill="#a692eb"/>
-    <path d="M99 96h14V86h13v10h12v12H99z" fill="#e571bc"/>
-    <path d="M121 43h14v14h-14zm33 5h5v5h-5zm12 8h4v4h-4z" fill="#fff3a0"/>
-    <path d="M190 69h32m-32 10h25m-25 10h32m-32 10h17" stroke="#a89ac7" strokeWidth="2" />
-    <rect x="205" y="36" width="19" height="20" fill="#fd9db3" stroke="#8c5273" strokeDasharray="1 2"/>
-    </g><path d="M61 58v15m-7-8h15m184 16v12m-6-6h12" stroke="#54488f" strokeWidth="2"/>
-  </svg>,
-};
-
 export default function Page() {
   return <main className={styles.page} id="main-content">
     <div className={styles.wrap}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.kicker}><i /> THE PLAYROOM / 随时开放</p>
+          <p className={styles.kicker}><Link href="/sidequests">小工具</Link> / THE PLAYROOM</p>
           <h1>好奇<span>游乐场</span></h1>
-          <p className={styles.intro}>陪一只小动物，解一道谜题，再寄一张自己画的明信片。今天想先玩什么？</p>
+          <p className={styles.intro}>找团团捉星星，点亮今天的星阵，或去邮局画一张明信片。</p>
           <Surprise />
         </div>
         <svg viewBox="0 0 430 298" className={styles.heroArt} aria-hidden="true">
@@ -81,14 +50,13 @@ export default function Page() {
       </header>
       <section className={styles.rooms} aria-label="游乐项目">
         {rooms.map(room => <Link key={room.key} href={room.href} data-tone={room.tone} className={styles.card}>
-          <div className={styles.cardArt}>{art[room.key]}</div>
+          <div className={styles.cardArt}>{roomArt[room.key]}</div>
           <div className={styles.cardBody}><p>{room.type}</p><h2>{room.title}</h2><span>{room.note}</span></div>
         </Link>)}
       </section>
       <footer className={styles.foot}>
-        <p>不必注册。宠物和每日谜题进度留在这台浏览器；明信片画完记得下载或复制链接。</p>
-        <p>从 <a href="https://poki.com/" target="_blank" rel="noreferrer">Poki</a> 的打开即玩、<a href="https://support.chess.com/en/articles/8708990-how-does-the-daily-puzzle-work" target="_blank" rel="noreferrer">Chess.com</a> 的每日谜题和 <a href="https://www.piskelapp.com/" target="_blank" rel="noreferrer">Piskel</a> 的浏览器像素画获得灵感；玩法和画面为本站实现。</p>
-        <Link href="/sidequests">找点实用的：小工具</Link>
+        <p>宠物和每日谜题的进度保存在当前浏览器。明信片画完记得下载或复制链接。</p>
+        <details><summary>创作灵感</summary><p>从 <a href="https://poki.com/" target="_blank" rel="noreferrer">Poki</a> 的打开即玩、<a href="https://support.chess.com/en/articles/8708990-how-does-the-daily-puzzle-work" target="_blank" rel="noreferrer">Chess.com</a> 的每日谜题和 <a href="https://www.piskelapp.com/" target="_blank" rel="noreferrer">Piskel</a> 的浏览器像素画获得灵感。玩法和画面为本站实现。</p></details>
       </footer>
     </div>
   </main>;

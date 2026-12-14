@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
-import { blank, decodePicture, encodePicture, palettes, side, stroke, templates } from './pixels';
+import { blank, decodePicture, encodePicture, fillRegion, palettes, side, stroke, templates } from './pixels';
 import type { PaletteId, Picture, Point } from './pixels';
 import styles from './postcard.module.css';
 
@@ -11,12 +11,28 @@ type Timeline = { past: Picture[]; next: Picture[] };
 const initial = templates[0].picture;
 const limit = 48;
 const clamp = (value: number) => Math.min(side - 1, Math.max(0, value));
-const hint = '方向键移动；空格或回车涂色；按 Delete 擦除。也可用鼠标或手指划过画板。';
+const hint = '方向键移动，空格或回车上色，Delete 擦除单格。按 Ctrl / ⌘ + Z 撤销。';
+
+function Preview({ picture }: { picture: Picture }) {
+  const inks = palettes.find(item => item.id === picture.palette)!.inks;
+  // A single path per ink keeps the preview small and the template its only source.
+  const paths = inks.map(() => '');
+  picture.cells.forEach((ink, i) => {
+    if (ink !== 0) paths[ink] += `M${i % side} ${Math.floor(i / side)}h1v1h-1z`;
+  });
+  return <svg aria-hidden="true" viewBox={`0 0 ${side} ${side}`} shapeRendering="crispEdges">
+    <rect width={side} height={side} fill={inks[0]} />
+    {paths.map((d, i) => d ? <path key={i} d={d} fill={inks[i]} /> : null)}
+  </svg>;
+}
+
+const previews = templates.map(({ picture, name }) => <Preview key={name} picture={picture} />);
 
 export default function Postcard() {
   const [picture, setPicture] = useState(initial);
   const latest = useRef(initial);
   const [timeline, setTimeline] = useState<Timeline>({ past: [], next: [] });
+  const [fill, setFill] = useState(false);
   const [brush, setBrush] = useState(3);
   const [cursor, setCursor] = useState<Point>({ x: 7, y: 7 });
   const [message, setMessage] = useState('');
@@ -48,6 +64,7 @@ export default function Postcard() {
         return;
       }
       revision.current++;
+      dragging.current = null;
       paint(decoded);
       setTimeline({ past: [], next: [] });
       setShareText('');
@@ -59,6 +76,7 @@ export default function Postcard() {
   }, []);
 
   function replace(next: Picture) {
+    if (dragging.current) return;
     const current = latest.current;
     if (next === current) return;
     changed();
@@ -66,6 +84,7 @@ export default function Postcard() {
     setTimeline(history => ({ past: [...history.past.slice(1 - limit), current], next: [] }));
   }
   function moveHistory(redo: boolean) {
+    if (dragging.current) return;
     const from = redo ? timeline.next : timeline.past;
     const prior = from.at(-1);
     if (!prior) return;
@@ -101,7 +120,8 @@ export default function Postcard() {
       case 'Backspace': {
         event.preventDefault();
         const now = latest.current;
-        const cells = stroke(now.cells, cursor, cursor, ['Delete', 'Backspace'].includes(event.key) ? 0 : brush);
+        const erase = ['Delete', 'Backspace'].includes(event.key);
+        const cells = fill && !erase ? fillRegion(now.cells, cursor, brush) : stroke(now.cells, cursor, cursor, erase ? 0 : brush);
         if (cells !== now.cells) replace({ ...now, cells });
         return;
       }
@@ -124,9 +144,16 @@ export default function Postcard() {
   }
   function pointerStart(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || dragging.current) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
     if (event.pointerType === 'mouse') grid.current?.focus({ preventScroll: true });
     const start = point(event);
+    if (fill) {
+      const now = latest.current;
+      const cells = fillRegion(now.cells, start, brush);
+      if (cells !== now.cells) replace({ ...now, cells });
+      setCursor(start);
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
     dragging.current = { source: latest.current, last: start, pointer: event.pointerId, ink: brush };
     changed();
     draw(start, start, brush);
@@ -172,6 +199,7 @@ export default function Postcard() {
   }
   function save() {
     const snapshot = latest.current;
+    const token = ++revision.current;
     const inks = (palettes.find(item => item.id === snapshot.palette) ?? palettes[0]).inks;
     const canvas = document.createElement('canvas');
     canvas.width = 640;
@@ -193,7 +221,7 @@ export default function Postcard() {
     ctx.fillText('WANGYIBIAO.COM', 576, 613);
     if (typeof canvas.toBlob !== 'function') { setMessage('此浏览器无法导出 PNG，可以复制明信片链接。'); return; }
     canvas.toBlob(blob => {
-      if (!blob) { setMessage('没能生成 PNG，可以复制明信片链接。'); return; }
+      if (!blob) { if (token === revision.current) setMessage('没能生成 PNG，可以复制明信片链接。'); return; }
       const link = document.createElement('a');
       const url = URL.createObjectURL(blob);
       link.href = url;
@@ -202,7 +230,7 @@ export default function Postcard() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 15_000);
-      setMessage('PNG 已生成。请在浏览器的下载记录中查看。');
+      if (token === revision.current) setMessage('PNG 已生成。请在浏览器的下载记录中查看。');
     }, 'image/png');
   }
 
@@ -213,7 +241,7 @@ export default function Postcard() {
         <div>
           <p className={styles.kicker}>量仔邮局 <span aria-hidden="true">·</span> PIXEL POST</p>
           <h1>像素明信片<span aria-hidden="true">.</span></h1>
-          <p className={styles.lede}>把今天的小心情，塞进一张十六格见方的邮票。</p>
+          <p className={styles.lede}>把今天的心情画进一枚邮票。</p>
         </div>
         <div className={styles.postmark} aria-hidden="true"><b>LOCAL</b><span>★ ★ ★</span><b>16 × 16</b></div>
       </header>
@@ -229,7 +257,13 @@ export default function Postcard() {
               {index === 0 ? <span aria-hidden="true">×</span> : null}
             </button>)}
           </div>
-          <p className={styles.brush}>当前：{brush === 0 ? '橡皮' : palette.names[brush]}</p>
+          <p className={styles.brush}>当前选中{brush === 0 ? '橡皮' : palette.names[brush]} · {fill ? '点一下，替换上下左右相连的同色区域' : '在画板上点按或拖动'}</p>
+          </div>
+          <div className={styles.options} role="group" aria-label="绘画工具">
+            <button type="button" aria-pressed={!fill} onClick={() => setFill(false)}>画笔</button>
+            <button type="button" aria-pressed={fill} onClick={() => setFill(true)}>填充</button>
+            <button type="button" disabled={timeline.past.length === 0} onClick={() => moveHistory(false)}>撤销</button>
+            <button type="button" disabled={timeline.next.length === 0} onClick={() => moveHistory(true)}>重做</button>
           </div>
           <div className={styles.stamp}>
             <div ref={grid} className={styles.grid} tabIndex={0} role="grid" aria-label="16 × 16 像素画板"
@@ -264,13 +298,11 @@ export default function Postcard() {
           <div className={styles.controlSection}>
             <p className={styles.kicker}>02 / FIRST DRAFT</p>
             <h2>从一段风景开始</h2>
-            <div className={styles.options} aria-label="明信片底稿">
-              {templates.map(item => <button type="button" key={item.name} onClick={() => replace({ ...item.picture })}>{item.name}</button>)}
+            <div className={styles.options + ' ' + styles.templates} role="group" aria-label="明信片底稿">
+              {templates.map((item, i) => <button type="button" key={item.name} onClick={() => replace(item.picture)}>{previews[i]}{item.name}</button>)}
             </div>
-            <div className={styles.options} aria-label="画板历史">
-              <button type="button" disabled={timeline.past.length === 0} onClick={() => moveHistory(false)}>撤销</button>
-              <button type="button" disabled={timeline.next.length === 0} onClick={() => moveHistory(true)}>重做</button>
-              <button type="button" onClick={() => replace({ ...latest.current, cells: blank() })}>清空画板</button>
+            <div className={styles.options}>
+              <button type="button" disabled={!picture.cells.some(Boolean)} onClick={() => replace({ ...latest.current, cells: blank() })}>清空画板</button>
             </div>
           </div>
           <div className={styles.controlSection}>
@@ -280,7 +312,7 @@ export default function Postcard() {
               <button type="button" onClick={save}>下载 PNG</button>
               <button type="button" onClick={() => { void share(); }}>复制明信片链接</button>
             </div>
-            <p className={styles.privacy}>不上传画作。链接把画面本身装在网址里，拿到链接的人就能看到；离开前请下载或复制留存。</p>
+            <p className={styles.privacy}>画面直接保存在链接里，拿到链接的人都能看见。离开前请下载或复制留存。</p>
             <p role="status" className={styles.status}>{message}</p>
             {shareText && <input className={styles.manual} ref={shareField} aria-label="手动复制明信片链接" value={shareText} readOnly onFocus={event => event.currentTarget.select()} />}
           </div>

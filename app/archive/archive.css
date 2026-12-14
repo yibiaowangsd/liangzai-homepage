@@ -69,3 +69,18 @@
   .ar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ar-portrait { max-height: 520px; }
 }
+
+.ar-page .ar-actions .milk-button::after { content: none; }
+@media (max-width: 520px) {
+  .ar-hero { gap: 24px; padding-block: 32px; }
+  .ar-portrait { border-radius: 22px; max-width: 350px; }
+  .ar-portrait figcaption { padding: 12px 16px; font-size: 10px; }
+  .ar-actions { gap: 4px 20px; }
+  .ar-actions .milk-button { flex-basis: 100%; }
+  .ar-bio dl div { grid-template-columns: 3.2em minmax(0, 1fr); }
+  .ar-bio dd { line-height: 1.65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-portrait:hover img { transform: none; }
+}
+[data-motion="paused"] .ar-portrait:hover img { transform: none; }

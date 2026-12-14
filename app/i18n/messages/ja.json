@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "リャンザイ", "tagline": "技術ニュースと実践", "home": "リャンザイのホーム", "skip": "メインコンテンツへ移動" },
     "nav": { "label": "メインナビゲーション", "home": "ホーム" },
+    "directory": {"title": "作品一覧", "read": "読む", "lab": "暗号実験", "tools": "ツール", "play": "遊び場", "story": "物語"},
     "homeStyles": {"button": "スタイル", "label": "ホームのスタイル", "original": "オリジナル", "town": "ミルクタウン", "paper": "朝刊", "radio": "ミルク FM", "origami": "飛び出す絵本"},
     "settings": {
       "shakespeare": "シェイクスピア劇場",
@@ -54,6 +55,7 @@
     }
   },
   "home": {
+    "opening": {"headline": "耐量子暗号の朝は", "intro": "Yibiao です。耐量子暗号と安全な通信プロトコルを研究しています。ニュースを読んだり、実験したり、ナイワに証明書を発行してもらいましょう。", "news": "今日のニュース", "tryIt": "アルゴリズムを選んで実験室で試す", "algorithm": "アルゴリズム", "publicKey": "公開鍵", "output": "暗号文または署名", "experiment": "NIST のパラメータは18通り。1バイト変えて、カプセル化解除や署名検証の結果を比べてみましょう。", "schedule": "毎朝 {time} から"},
     "metadata": {
       "title": "リャンザイ · 技術ニュースとブリーフィング", "siteName": "Yibiao · リャンザイ",
       "description": "耐量子アルゴリズム、耐量子移行とプロトコル、標準化、サイバーセキュリティ、AI、NGCC の公開鍵暗号公募を毎日追います。一次資料を読み、暗号ラボで実際のアルゴリズムを試せます。",

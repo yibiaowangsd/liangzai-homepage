@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "Liangzai", "tagline": "Tech news and hands-on experiments", "home": "Liangzai home", "skip": "Skip to main content" },
     "nav": { "label": "Main navigation", "home": "Home" },
+    "directory": {"title": "Project index", "read": "Reading", "lab": "Crypto lab", "tools": "Tools", "play": "Playground", "story": "Stories"},
     "homeStyles": {"button": "Style", "label": "Homepage styles", "original": "Original", "town": "Milk Town", "paper": "Morning Gazette", "radio": "Milk FM", "origami": "Pop-up Book"},
     "settings": {
       "shakespeare": "Shakespeare Theatre",
@@ -54,6 +55,7 @@
     }
   },
   "home": {
+    "opening": {"headline": "Post-quantum reads", "intro": "I’m Yibiao. I work on post-quantum cryptography and secure protocols. Read the briefing, run an experiment or get your own certificate from Naiwa.", "news": "Read today’s briefing", "tryIt": "Choose an algorithm to try these parameters", "algorithm": "Algorithm", "publicKey": "Public key", "output": "Ciphertext or signature", "experiment": "Try one of 18 NIST parameter sets. Change one byte and see what happens during decapsulation or verification.", "schedule": "Every day at {time}"},
     "metadata": {
       "title": "Liangzai · Tech News and Briefings", "siteName": "Yibiao · Liangzai",
       "description": "Follow daily news on post-quantum algorithms, quantum-safe migration and protocols, standards, cybersecurity, AI and the NGCC public-key call. Read the original sources and run real algorithms in the crypto lab.",

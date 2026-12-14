@@ -58,6 +58,25 @@ export function stroke(cells: number[], from: Point, to: Point, ink: number) {
   }
 }
 
+// Keep diagonally touching regions separate. Recoloring also marks visited cells.
+export function fillRegion(cells: number[], point: Point, ink: number) {
+  const start = point.y * side + point.x;
+  const previous = cells[start];
+  if (previous === ink) return cells;
+  const next = cells.slice();
+  const pending = [start];
+  while (pending.length) {
+    const i = pending.pop()!;
+    if (next[i] !== previous) continue;
+    next[i] = ink;
+    if (i >= side) pending.push(i - side);
+    if (i < area - side) pending.push(i + side);
+    if (i % side > 0) pending.push(i - 1);
+    if (i % side < side - 1) pending.push(i + 1);
+  }
+  return next;
+}
+
 function art(rows: string[]): number[] {
   if (rows.length !== side || rows.some(row => !/^[0-7]{16}$/.test(row))) throw new Error('Invalid template');
   return rows.join('').split('').map(Number);

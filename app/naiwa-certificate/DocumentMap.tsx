@@ -33,7 +33,14 @@ export default function DocumentMap<K extends string>({ label, kind, fields, chi
   }
   return <>
     <figure className={"nc-doc nc-doc-" + kind} aria-label={label}>{children(spot)}</figure>
-    <dialog className="nc-magnifier" ref={dialog} aria-labelledby={title}>
+    <dialog className="nc-magnifier" ref={dialog} aria-labelledby={title}
+      onKeyDown={event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          setIndex(i => Math.max(0, Math.min(keys.length - 1, i + (event.key === "ArrowRight" ? 1 : -1))));
+        }
+      }}>
       <div className="nc-magnifier-bar"><span>{label} · {index + 1} / {keys.length}</span>
         <button type="button" onClick={() => dialog.current?.close()} aria-label="关闭字段讲解">关闭 ×</button></div>
       <div className="nc-magnifier-body" aria-live="polite" aria-atomic="true" key={keys[index]}>

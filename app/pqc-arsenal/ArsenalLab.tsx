@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import {
   gsap,
@@ -492,13 +493,22 @@ const latticePoints = Array.from({ length: 25 }, (_, index) => ({
   y: Math.floor(index / 5),
 }));
 
-export default function ArsenalLab() {
+const normalizeQuery = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[\s_‐‑–—-]+/gu, "");
+
+export default function ArsenalLab({ algorithm, variant }: { algorithm?: string; variant?: string }) {
+  const initial = weapons.find(item => item.id === algorithm) ?? weapons[0];
+  const requestedLevel = initial.levels.findIndex(level => level.name.split("-").at(-1) === variant);
   const root = useRef<HTMLElement>(null);
   const { enabled } = useExperience();
   usePageMotion(root);
   const [catalogQuery, setCatalogQuery] = useState("");
-  const [selected, setSelected] = useState<WeaponId>("ml-kem");
-  const [levelIndex, setLevelIndex] = useState(1);
+  const [selected, setSelected] = useState<WeaponId>(initial.id);
+  const [levelIndex, setLevelIndex] = useState(requestedLevel >= 0 ? requestedLevel : initial.id === "fn-dsa" ? 0 : 1);
+  const query = normalizeQuery(catalogQuery);
+  const visible = weapons.filter(item =>
+    [item.name, item.code, item.role, item.principle, item.simple, item.scene, ...item.levels.map(level => level.name)]
+      .some(text => normalizeQuery(text).includes(query)),
+  );
   const [demo, setDemo] = useState<"kem" | "sign">("kem");
   const [legacy, setLegacy] = useState<LegacyId>("rsa");
   const [attackStep, setAttackStep] = useState(0);
@@ -510,6 +520,7 @@ export default function ArsenalLab() {
   );
   const activeLevel =
     weapon.levels[Math.min(levelIndex, weapon.levels.length - 1)];
+  const parameter = activeLevel.name.split("-").at(-1);
   const legacySystem = legacySystems[legacy];
   function chooseWeapon(id: WeaponId) {
     setSelected(id);
@@ -576,12 +587,12 @@ export default function ArsenalLab() {
             密码<em>图鉴</em>
           </h1>
           <p className="arsenal-lead" data-intro>
-            从 Shor 如何拆掉 RSA / ECC，
+            从 Shor 算法对 RSA、ECC 的影响，
             <br />
-            一路走到后量子武器的数学内核。
+            读到密钥封装与数字签名的工作原理。
           </p>
           <a className="milk-button" data-intro data-magnetic href="#weapons">
-            探索四种守护之力
+            比较四种算法
           </a>
           <a className="arsenal-practice-link" data-intro href="/pqc-practice">
             已了解原理？进入密码实验室
@@ -591,14 +602,14 @@ export default function ArsenalLab() {
       </header>
 
       <section className="algorithm-directory" aria-labelledby="directory-title">
-        <div className="algorithm-directory-heading"><div><p className="arsenal-eyebrow">四种算法 / 从这里开始</p><h2 id="directory-title">先选问题，再看原理</h2></div><label>查找算法<input type="search" value={catalogQuery} onChange={(event) => setCatalogQuery(event.target.value)} placeholder="名称、用途或数学原理" /></label></div>
+        <div className="algorithm-directory-heading"><div><p className="arsenal-eyebrow">四种算法 / 从这里开始</p><h2 id="directory-title">先选问题，再看原理</h2></div><label>查找算法<input type="search" value={catalogQuery} onChange={(event) => setCatalogQuery(event.target.value)} placeholder="算法、参数集、标准号或用途" /></label></div>
         <div className="algorithm-directory-grid">
-          {weapons.filter((item) => `${item.name} ${item.role} ${item.principle} ${item.simple}`.toLowerCase().includes(catalogQuery.trim().toLowerCase())).map((item) => {
+          {visible.map((item) => {
             const visual = heroWeapons.find((entry) => entry.name === item.name);
             return <article key={item.id}><img src={visual?.image} alt={visual ? `${item.name} · ${visual.note}` : item.name} width="768" height="768" loading="lazy" /><div><span>{item.role}</span><h3>{item.name}</h3><p>{item.simple}</p><small>{item.status} · {item.id === "fn-dsa" ? "原理参考，未接入本地运行" : "可在浏览器运行"}</small><a href="#weapons" onClick={() => chooseWeapon(item.id)}>查看原理与参数</a>{item.id !== "fn-dsa" && <a href={`/pqc-practice/index.html?algorithm=${item.id}`}>进入实验室选择 {item.name}</a>}</div></article>;
           })}
         </div>
-        {!weapons.some((item) => `${item.name} ${item.role} ${item.principle} ${item.simple}`.toLowerCase().includes(catalogQuery.trim().toLowerCase())) && <p role="status" className="algorithm-empty">没有匹配的算法。试试 ML-KEM、签名或哈希。</p>}
+        {!visible.length && <p role="status" className="algorithm-empty">没有匹配的算法。试试 ML-KEM、签名或哈希。</p>}
       </section>
 
       <section id="break" className="arsenal-section break-section">
@@ -697,12 +708,14 @@ export default function ArsenalLab() {
         <div className="job-switch" role="group" aria-label="密码任务演示">
           <button
             className={demo === "kem" ? "active" : ""}
+            aria-pressed={demo === "kem"}
             onClick={() => setDemo("kem")}
           >
             任务 A：得到同一把钥匙
           </button>
           <button
             className={demo === "sign" ? "active" : ""}
+            aria-pressed={demo === "sign"}
             onClick={() => setDemo("sign")}
           >
             任务 B：确认是谁发的
@@ -712,7 +725,7 @@ export default function ArsenalLab() {
           <div className="demo-person">
             <span>甲</span>
             <small>
-              {demo === "kem" ? "生成封装 / 解封装密钥" : "持有签名私钥"}
+              {demo === "kem" ? "使用乙的公钥封装" : "持有签名私钥"}
             </small>
           </div>
           <div className="demo-channel">
@@ -730,7 +743,7 @@ export default function ArsenalLab() {
           </div>
           <div className="demo-person">
             <span>乙</span>
-            <small>{demo === "kem" ? "解封得到共享秘密" : "用公钥验证"}</small>
+            <small>{demo === "kem" ? "用自己的私钥解封装" : "用公钥验证"}</small>
           </div>
           <div className="demo-result">
             {demo === "kem"
@@ -843,7 +856,18 @@ export default function ArsenalLab() {
             <button
               key={item.id}
               role="tab"
+              id={`algorithm-${item.id}`}
+              aria-controls="algorithm-panel"
+              tabIndex={selected === item.id ? 0 : -1}
               aria-selected={selected === item.id}
+              onKeyDown={event => {
+                const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: weapons.length - 1 };
+                if (!Object.hasOwn(next, event.key)) return;
+                event.preventDefault();
+                const id = weapons[(next[event.key as keyof typeof next] + weapons.length) % weapons.length].id;
+                chooseWeapon(id);
+                document.getElementById(`algorithm-${id}`)?.focus();
+              }}
               className={selected === item.id ? "active" : ""}
               onClick={() => chooseWeapon(item.id)}
             >
@@ -853,7 +877,7 @@ export default function ArsenalLab() {
             </button>
           ))}
         </div>
-        <article className={`weapon-console accent-${weapon.accent}`}>
+        <article id="algorithm-panel" role="tabpanel" aria-labelledby={`algorithm-${selected}`} className={`weapon-console accent-${weapon.accent}`}>
           <div className="weapon-identity">
             <div className={`weapon-glyph ${weapon.shape}`} aria-hidden="true">
               <i />
@@ -941,9 +965,10 @@ export default function ArsenalLab() {
           </div>
           <div className="parameter-bench">
             <div className="bench-control">
-              <label htmlFor="security-level">装备规格</label>
+              <label htmlFor="security-level">参数集</label>
               <input
                 id="security-level"
+                aria-valuetext={activeLevel.name}
                 type="range"
                 min="0"
                 max={weapon.levels.length - 1}
@@ -952,14 +977,15 @@ export default function ArsenalLab() {
                 onChange={(event) => setLevelIndex(Number(event.target.value))}
               />
               <div>
-                {weapon.levels.map((level) => (
-                  <span key={level.name}>
-                    {level.name.replace(/^(ML-|SLH-|FN-)/, "")}
-                  </span>
+                {weapon.levels.map((level, index) => (
+                  <button type="button" key={level.name} aria-label={level.name}
+                    aria-pressed={activeLevel === level} onClick={() => setLevelIndex(index)}>
+                    {level.name.split("-").at(-1)}
+                  </button>
                 ))}
               </div>
             </div>
-            <div className="bench-readout">
+            <div className="bench-readout" aria-live="polite">
               <p>
                 <span>型号</span>
                 <strong>{activeLevel.name}</strong>
@@ -976,6 +1002,13 @@ export default function ArsenalLab() {
                 <span>{activeLevel.payloadLabel}</span>
                 <strong>{activeLevel.payload}</strong>
               </p>
+            </div>
+            <div className="bench-actions">
+              {selected === "fn-dsa" ? <span>当前仅提供原理和参数对照。</span> :
+                <a className="milk-button" href={`/pqc-practice/index.html?algorithm=${selected}&variant=${parameter}${selected === "slh-dsa" ? "&hash=sha2" : ""}`}>
+                  在实验室运行 {activeLevel.name}{selected === "slh-dsa" && "（SHA2）"}
+                </a>}
+              {activeLevel.name === "ML-DSA-65" && <Link href="/naiwa-certificate?profile=pq">用 ML-DSA-65 申请奶蛙证书</Link>}
             </div>
           </div>
         </article>

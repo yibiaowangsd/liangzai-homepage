@@ -21,6 +21,15 @@ html .newsroom .news-subscribe-link:hover { filter: none; background: var(--milk
 html .newsroom .news-subscribe-link:hover::after { transform: translateX(3px); }
 html .newsroom .news-dossiers-link { margin: 0; font-size: 14px; }
 
+/* Jump directly to a desk, keeping the full edition and the current date. */
+html .newsroom .news-category-menu > nav { max-height: 56dvh; overflow-y: auto; }
+.edition-jumps { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px var(--news-gutter) 0; }
+.edition-jumps a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--milk-rule); border-radius: 999px; background: var(--milk-card); font-size: 14px; text-decoration: none; }
+html[data-pixel="on"] .edition-jumps a { border-radius: 0; }
+.edition-jumps span { color: var(--milk-accent); font-size: 13px; font-variant-numeric: tabular-nums; }
+.edition-jumps a:hover, .newsroom .desk:target .desk-head h3 { color: var(--milk-accent); border-color: currentColor; }
+.newsroom .flash-empty a { color: var(--milk-accent); text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- Front page ---------- */
 html .newsroom .front-page { padding-block: clamp(28px, 3.5vw, 56px); }
 html .newsroom .lead-visual { overflow: hidden; border-radius: var(--milk-radius-l); }
@@ -73,6 +82,9 @@ html .article-page .article-reading-nav > a { border-radius: var(--milk-radius);
 html .article-page .article-reading-nav > a:hover { transform: translateY(-3px); }
 
 @media (max-width: 780px) {
+  .edition-jumps { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
+  .edition-jumps a { flex: none; scroll-snap-align: center; min-height: 44px; }
+  html .newsroom .desk { scroll-margin-top: var(--site-header-height, 72px); }
   html .newsroom .news-toolbar { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   html .newsroom .news-day-controls { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-column: 1; grid-row: 1; }
   html .newsroom .news-day-controls > div { min-width: 0; }

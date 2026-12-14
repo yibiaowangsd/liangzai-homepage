@@ -57,3 +57,16 @@
   .dp-grid .dp-cell { aspect-ratio: 1.45; }
 }
 @media(prefers-reduced-motion: reduce) { .dp-grid .dp-cell { transition: none; } }
+.dp-meter { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin: 0 0 1rem; }
+.dp-meter i { height: 4px; border-radius: 3px; background: #50615c; }
+.dp-meter i[data-lit] { background: var(--dp-bright); }
+.dp-game .dp-actions button { flex: 1; min-height: 44px; }
+.dp-game .dp-share { flex-basis: 100%; }
+.dp-game .dp-grid button { touch-action: manipulation; }
+.dp-game .dp-grid button[data-hint]:focus-visible { outline: 3px solid #f9cb8b; }
+[data-motion="paused"] .dp-grid .dp-cell { transition: none; }
+@media (max-width: 400px) {
+  .dp-game .dp-actions button { padding-inline: .35rem; }
+  .dp-game .dp-board-head { margin-top: .85rem; }
+  .dp-game .dp-grid { gap: .44rem; }
+}

@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "량짜이", "tagline": "기술 뉴스와 실습", "home": "량짜이 홈페이지", "skip": "본문으로 건너뛰기" },
     "nav": { "label": "주 메뉴", "home": "홈" },
+    "directory": {"title": "프로젝트", "read": "읽을거리", "lab": "암호 실험", "tools": "도구", "play": "놀이터", "story": "이야기"},
     "homeStyles": {"button": "스타일", "label": "홈 화면 스타일", "original": "기본", "town": "밀크 마을", "paper": "아침 신문", "radio": "밀크 FM", "origami": "팝업북"},
     "settings": {
       "shakespeare": "셰익스피어 극장",
@@ -54,6 +55,7 @@
     }
   },
   "home": {
+    "opening": {"headline": "양자내성암호", "intro": "저는 양자내성암호와 보안 프로토콜을 연구하는 Yibiao입니다. 브리핑을 읽고 실험을 해보거나 나이와에게 인증서를 받아 보세요.", "news": "오늘의 브리핑", "tryIt": "알고리즘을 골라 이 매개변수로 실험해 보세요", "algorithm": "알고리즘", "publicKey": "공개키", "output": "암호문 또는 서명", "experiment": "NIST 매개변수 18종 중 하나를 골라 한 바이트를 바꿔 보세요. 역캡슐화나 서명 검증 결과가 어떻게 달라질까요?", "schedule": "매일 아침 {time}"},
     "metadata": {
       "title": "량짜이 · 기술 뉴스와 브리핑", "siteName": "Yibiao · 량짜이",
       "description": "양자내성 알고리즘, 전환과 프로토콜, 표준, 사이버 보안, AI, NGCC 공개키 암호 공모를 매일 살펴봅니다. 원문을 읽고 암호 실험실에서 실제 알고리즘을 실행할 수 있습니다.",

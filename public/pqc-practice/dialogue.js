@@ -94,7 +94,11 @@ export function renderDialogue(state) {
     const bytes = materials[id], count = bytes?.length ?? (raw ? measure(raw) : null);
     $('#size-' + id).textContent = expected ? (raw ? (count ?? '?') + ' / ' : '') + (variable ? '≤ ' : '') + expected + ' B' : '— B';
     $('#material-' + id).classList.toggle('has-data', !!bytes);
-    $('#material-' + id).classList.toggle('invalid', input.getAttribute('aria-invalid') === 'true');
+    const invalid = Boolean(raw && expected && !bytes);
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+    $('#material-' + id).classList.toggle('invalid', invalid);
+    if (invalid) $('#size-' + id).textContent = (count == null ? '格式有误 · ' : '长度有误 · ') + $('#size-' + id).textContent;
   }
   Object.keys(routes).forEach(id => drawRoute(id, materials, state));
   const has = id => !!materials[id];
@@ -108,8 +112,8 @@ export function renderDialogue(state) {
   if (state.kem) {
     stage = passed ? 5 : has('kem-bob-cipher') ? 4 : has('kem-cipher') ? 3 : has('kem-alice-public') ? 2 : has('kem-public') ? 1 : 0;
   } else {
-    stage = passed ? 5 : has('verify-signature') || (has('sig-verifier-public') && !has('sig-private')) ? 4
-      : has('signature') ? 3 : has('sig-public') && !has('sig-verifier-public') ? 1 : has('sig-private') ? 2 : 0;
+    stage = passed ? 5 : has('sig-public') && !has('sig-verifier-public') ? 1
+      : has('verify-signature') ? 4 : has('signature') ? 3 : has('sig-private') ? 2 : has('sig-verifier-public') ? 4 : 0;
   }
   const kind = state.kem ? 'kem' : 'sig';
   if (visibleKind !== kind) {
@@ -127,14 +131,14 @@ export function renderDialogue(state) {
     li.querySelector('.step-dot').textContent = index < stage ? '✓' : String(index + 1).padStart(2, '0');
   });
   const guidance = state.kem ? [
-    ['准备 Bob 的密钥', '生成测试密钥对，或在 Bob 端粘贴 / 导入已有的公钥和私钥。'],
+    ['准备 Bob 的密钥', '生成测试密钥对，或在 Bob 端粘贴或导入测试公钥和私钥。'],
     ['把公钥发给 Alice', '点击传输区的“发送公钥”。只有公钥会到达另一端。'],
     ['Alice 可以开始封装', '确认收到的公钥，生成密文和 Alice 的本地共享密钥。'],
     ['把密文送回 Bob', '点击第二条通道的“发送密文”。共享密钥保留在 Alice 端。'],
     [has('kem-private') ? '轮到 Bob 解封装' : '补入 Bob 的本地私钥', has('kem-private') ? '使用本地私钥处理收到的密文，再逐字节比较双方结果。' : '密文已经就绪；粘贴或导入配套私钥后，即可解封装。'],
     ['双方已建立相同的共享密钥', `两端的 ${state.sizes?.ss ?? 32} 字节完全一致。传输区只传送了公钥和密文。`],
   ] : [
-    ['准备 Alice 的密钥', '生成测试密钥对，或在 Alice 端粘贴 / 导入已有的密钥。'],
+    ['准备 Alice 的密钥', '生成测试密钥对，或在 Alice 端粘贴或导入测试密钥。'],
     ['让 Bob 收到公钥', '点击传输区的“发送公钥”，为另一端验签做好准备。'],
     ['Alice 可以签署消息', '填写待签名消息，再使用 Alice 的本地私钥生成签名。'],
     ['把原文和签名一起发送', '点击“发送消息与签名”，把对应的数据放入 Bob 的收件区。'],
@@ -158,12 +162,44 @@ export function renderDialogue(state) {
     $('#' + id).classList.toggle('is-active', current);
     $('#' + id + '-status').textContent = current ? state.busy ? '正在计算' : passed ? '已完成' : '当前步骤' : '等待对方';
   }
-  document.querySelectorAll('.is-next').forEach(button => button.classList.remove('is-next'));
+  // Only clear the active flow. A hash or KEX operation owns its own buttons.
+  document.querySelectorAll('.dialogue .is-next').forEach(button => button.classList.remove('is-next'));
+  const guide = $('#guide-action');
+  let target = $('#manual-result');
+  let label = '查看结果与耗时';
   if (!passed) {
     const next = state.kem ? ['kem-generate', 'kem-send-public', 'kem-encapsulate', 'kem-send-cipher', 'kem-decapsulate']
       : ['sig-generate', 'sig-send-public', 'sign-button', 'sig-send-result', 'verify-button'];
-    $('#' + next[stage]).classList.add('is-next');
+    target = $('#' + next[stage]);
+    target.classList.add('is-next');
+    label = target.textContent.trim();
+    if (state.outcome) {
+      target = $('#manual-result');
+      label = '查看本次结果';
+    } else if (stage === 4 && target.disabled && !state.busy && state.ready) {
+      const missing = state.kem ? 'kem-private' : has('sig-verifier-public') ? 'verify-signature' : 'sig-verifier-public';
+      target = $('#' + missing);
+      label = state.kem ? '补入私钥' : has('sig-verifier-public') ? '补入签名' : '补入公钥';
+      $('#guide-title').textContent = '还需' + label;
+      $('#guide-detail').textContent = '请在对应输入框粘贴或导入配套的测试数据。';
+    }
+    const invalid = document.querySelector(state.kem ? '#kem-flow [aria-invalid=true]' : '#sig-flow [aria-invalid=true]');
+    if (invalid) {
+      target = invalid;
+      label = '检查输入';
+      $('#guide-title').textContent = '有一项输入需要修正';
+      $('#guide-detail').textContent = '请核对标红的字节数，使用 HEX 或 Base64 格式。';
+    } else if (stage === 0 && state.kem && value('kem-private')) {
+      target = $('#kem-public');
+      label = '补入公钥';
+      $('#guide-title').textContent = 'Bob 已有私钥';
+      $('#guide-detail').textContent = '请补入配套公钥，或直接在收件区导入密文。';
+    }
   }
+  guide.dataset.target = target.id;
+  guide.textContent = state.busy ? '计算中…' : label;
+  guide.disabled = !state.ready || !state.sizes || (!state.busy && Boolean(target.disabled));
+  guide.setAttribute('aria-disabled', String(state.busy || guide.disabled));
   for (const id of ['kem-bob-secret', 'kem-alice-secret']) {
     const sharedSize = state.sizes?.ss ?? 32;
     const present = new RegExp(`^[a-f0-9]{${sharedSize * 2}}$`, 'i').test($('#' + id).textContent.trim());

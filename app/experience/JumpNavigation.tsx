@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
+import { projectGroups } from "./project-groups";
 import { searchDestinations } from "./destinations";
 import { normalizeSearchQuery, searchPublishedNews, type NewsSearchResult } from "../../public/assets/news-search.js";
 import { defaultLocale, formatMessage } from "../i18n/locales";
@@ -30,6 +31,10 @@ export default function JumpNavigation({
   const normalizedQuery = normalizeSearchQuery(query);
   const articleResults = news.query === normalizedQuery && normalizedQuery ? news.results : [];
   const destinations = searchDestinations(normalizedQuery, chrome.destinations);
+  const groups = [
+    { id: "home", title: chrome.brand.name, paths: ["/", "/about"] as const },
+    ...projectGroups.map(group => ({ ...group, title: chrome.directory[group.id] })),
+  ];
   const searching = !!normalizedQuery && (news.query !== normalizedQuery || news.status === "loading");
   const searchFailed = news.query === normalizedQuery && news.status === "error";
   const results = [
@@ -70,6 +75,7 @@ export default function JumpNavigation({
   }, [open, normalizedQuery]);
   useEffect(() => {
     const key = (event: globalThis.KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         if (blockedRef.current) return;
         // A news or fusion modal retains ownership of the keyboard.
@@ -105,6 +111,7 @@ export default function JumpNavigation({
   }, [open]);
   // Native dialog traps focus; arrows move between actual links rather than synthetic options.
   function move(event: KeyboardEvent) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     const links = Array.from(
       items.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [],
     );
@@ -152,6 +159,7 @@ export default function JumpNavigation({
             setOpen(false);
           }}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Escape") {
               event.preventDefault();
               setOpen(false);
@@ -208,7 +216,24 @@ export default function JumpNavigation({
             onKeyDown={move}
             aria-busy={searching}
           >
-            {results.map((item, i) => {
+            {!normalizedQuery ? groups.map(({ id, title, paths }) => (
+              <li className="jump-collection" key={id}>
+                <p>{title}</p>
+                <div>
+                  {paths.map(href => {
+                    const { name, description } = chrome.destinations[href];
+                    const props = {
+                      title: description,
+                      onClick: () => setOpen(false),
+                      "aria-current": path === href ? ("page" as const) : undefined,
+                    };
+                    return href === "/pqc-practice"
+                      ? <a key={href} href={href} {...props}>{name}</a>
+                      : <Link key={href} href={href} prefetch={false} {...props}>{name}</Link>;
+                  })}
+                </div>
+              </li>
+            )) : results.map((item, i) => {
               const article = item.kind === "article";
               const content = (
                 <>
@@ -237,13 +262,21 @@ export default function JumpNavigation({
                       {content}
                     </a>
                   ) : (
-                    <Link href={item.href} {...props}>
+                    <Link href={item.href} prefetch={false} {...props}>
                       {content}
                     </Link>
                   )}
                 </li>
               );
             })}
+            {normalizedQuery && (
+              <li className="jump-research">
+                <Link prefetch={false} onClick={() => setOpen(false)}
+                  href={`/research?${new URLSearchParams({ q: normalizedQuery.slice(0, 100) })}#research-archive`}>
+                  {chrome.destinations["/research"].name} · “{normalizedQuery}”
+                </Link>
+              </li>
+            )}
           </ul>
           {normalizedQuery && !searching && !searchFailed && !results.length && (
             <p className="jump-empty">

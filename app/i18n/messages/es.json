@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "Liangzai", "tagline": "Noticias tecnológicas y experimentos prácticos", "home": "Inicio de Liangzai", "skip": "Ir al contenido principal" },
     "nav": { "label": "Navegación principal", "home": "Inicio" },
+    "directory": {"title": "Proyectos", "read": "Lecturas", "lab": "Laboratorio", "tools": "Herramientas", "play": "Juegos", "story": "Historias"},
     "homeStyles": {"button": "Estilo", "label": "Estilo de la página de inicio", "original": "Original", "town": "Pueblo de la Leche", "paper": "Gaceta matutina", "radio": "Radio Leche", "origami": "Libro desplegable"},
     "settings": {
       "shakespeare": "Teatro Shakespeare",
@@ -54,6 +55,7 @@
     }
   },
   "home": {
+    "opening": {"headline": "Criptografía poscuántica", "intro": "Soy Yibiao. Investigo la criptografía poscuántica y los protocolos seguros. Lee el boletín, prueba un algoritmo o pídele un certificado a Naiwa.", "news": "Leer el boletín", "tryIt": "Elige un algoritmo para probar estos parámetros", "algorithm": "Algoritmo", "publicKey": "Clave pública", "output": "Cifrado o firma", "experiment": "Elige uno de los 18 conjuntos de parámetros del NIST. Cambia un byte y observa qué pasa al desencapsular o verificar.", "schedule": "Cada día a las {time}"},
     "metadata": {
       "title": "Liangzai · Noticias y boletines tecnológicos", "siteName": "Yibiao · Liangzai",
       "description": "Sigue cada día los algoritmos poscuánticos, la migración, los protocolos, las normas, la ciberseguridad, la IA y la convocatoria de clave pública del NGCC. Consulta las fuentes y ejecuta algoritmos reales en el laboratorio.",

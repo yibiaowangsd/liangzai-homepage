@@ -14,22 +14,17 @@
   display: block; width: var(--portrait-size); max-width: none; height: auto;
   margin-block: -1px calc(-.16 * var(--portrait-size)); pointer-events: none;
 }
-.v4-thought {
-  position: relative; z-index: 1; max-width: 100%; padding: 4px 9px; margin-bottom: 6px;
-  border-radius: 14px 14px 14px 7px; background: var(--milk-white); color: var(--milk-night);
-  text-align: center; font: 700 clamp(12px, .9vw, 15px)/1.25 var(--font-sans);
-}
-.v4-thought::before, .v4-thought::after {
-  content: ""; position: absolute; top: calc(100% + 2px); left: 38%; width: 5px; height: 5px;
-  border-radius: 50%; background: inherit;
-}
-.v4-thought::after { top: calc(100% + 8px); left: calc(38% + 3px); width: 3px; height: 3px; }
 .v4-visitor-name {
-  padding: 1px 9px; border-radius: 10px; background: var(--milk-butter); color: var(--milk-night);
-  font: 700 12px/1.5 var(--font-sans);
+  padding: 4px 9px; display: inline-flex; gap: 6px; align-items: center; justify-content: center;
+  max-width: max-content; border: 1px solid #c4dcff50; border-radius: 999px;
+  background: #0e205bd9; color: #fff9ec; white-space: nowrap;
+  font: 600 12px/1.4 var(--font-sans); box-shadow: 0 4px 12px #081d5524;
 }
+.v4-thought { color: #ffde8d; font-size: .95em; }
+.v4-thought::before { content: "·"; margin-right: 6px; opacity: .8; }
 .v4-roamers a:focus-visible { outline: 3px solid var(--milk-butter); outline-offset: 3px; }
-.v4-roamers a:is(:hover, :focus-visible) .v4-thought { background: var(--milk-butter); }
+.v4-roamers a:is(:hover, :focus-visible) .v4-visitor-name { background: var(--milk-butter); color: var(--milk-night); }
+.v4-roamers a:is(:hover, :focus-visible) .v4-thought { color: inherit; }
 .v4-roamers li:nth-child(2n) { --stride: clamp(-32px, -1.8vw, -9px); --pace: 17s; }
 .v4-roamers li:nth-child(3n) { --pace: 19s; }
 .v4-roamers [data-member="nai-bo"] { align-self: start; margin-top: 12px; }
@@ -45,20 +40,18 @@
     100% { transform: translate(var(--stride), -3px) rotate(1deg); }
   }
 }
-@media (min-width: 900px) {
-  .v4-roamers li:not([data-member="nai-bo"], [data-member="nai-biao"]) .v4-thought {
-    position: absolute; top: 4%; left: var(--bubble-left, 80%); right: var(--bubble-right, auto); max-width: none; white-space: nowrap;
-  }
-  .v4-roamers :is([data-member="nai-lin"], [data-member="nai-jing"]) {
-    --bubble-left: auto; --bubble-right: 80%;
-  }
-}
 @media (width < 900px) {
   .v4-roamers li { --portrait-size: clamp(49px, min(15vw, 7.8svh), 88px); }
   .v4-roamers li:nth-child(n) { --stride: 7px; }
   .v4-roamers li:nth-child(2n) { --stride: -7px; }
   .v4-roamers :is([data-member="nai-bo"], [data-member="nai-biao"]) { align-self: end; margin-block: 0 10px; }
-  .v4-thought { padding-inline: 6px; }
+  .v4-visitor-name { padding: 3px 6px; gap: 4px; font-size: 12px; }
+  .v4-thought::before { margin-right: 4px; }
+}
+@media (max-width: 380px) {
+  .v4-roamers li:nth-child(n) { --stride: 0px; }
+  .v4-visitor-name { flex-direction: column; line-height: 1.2; gap: 1px; border-radius: 9px; min-width: 60px; }
+  .v4-thought::before { display: none; }
 }
 
 /* Clip the existing reference portraits to their silhouettes, above the display plinths. */

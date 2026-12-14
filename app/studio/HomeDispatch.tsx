@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { newsStoryHref } from "../news/navigation";
+import { newsListingHref, newsStoryHref } from "../news/navigation";
 import StoryImage from "../news/StoryImage";
 import { coreCategories, formatEditionDate, getFeaturedNews } from "../news/news-api";
 import { defaultLocale, formatMessage } from "../i18n/locales";
@@ -19,6 +19,7 @@ export default async function HomeDispatch() {
   if (!items.length) return <div className="mk-dispatch-empty"><p>{copy.unavailable}</p><Link className="milk-link" href="/news">{copy.newsLink}</Link></div>;
   const [lead, ...rest] = items;
   const date = edition?.edition_date;
+  const listing = newsListingHref({ page: 1, date: date || undefined });
   return <div className="mk-dispatch">
     <p className="mk-dispatch-date">
       <span>{copy.latest}</span>
@@ -27,15 +28,15 @@ export default async function HomeDispatch() {
       {copy.articleLanguage && <span>{copy.articleLanguage}</span>}
     </p>
     <article className="mk-lead">
-      <Link href={newsStoryHref(lead.slug, "/news")}>
-        <div className="mk-lead-image"><StoryImage item={lead} eager /></div>
+      <Link prefetch={false} href={newsStoryHref(lead.slug, listing)}>
+        <div className="mk-lead-image"><StoryImage item={lead} /></div>
         <p className="mk-story-meta">{Object.hasOwn(categories, lead.category) ? categories[lead.category] : lead.category} · {lead.source_name || copy.source}</p>
         <h3 lang={defaultLocale}>{lead.title}</h3>
         <p className="mk-lead-summary" lang={defaultLocale}>{lead.summary}</p>
       </Link>
     </article>
     {rest.length > 0 && <ol className="mk-stories">{rest.map(item => <li key={item.slug}>
-      <Link href={newsStoryHref(item.slug, "/news")}>
+      <Link prefetch={false} href={newsStoryHref(item.slug, listing)}>
         <p className="mk-story-meta">{Object.hasOwn(categories, item.category) ? categories[item.category] : item.category} · {item.source_name || copy.source}</p>
         <h3 lang={defaultLocale}>{item.title}</h3>
       </Link>

@@ -11,3 +11,17 @@ export function readTracking(value: string | null): Record<string, TopicTracking
     }));
   } catch { return {}; }
 }
+
+// Store exactly the revision the visitor marked. New versions become unread.
+export function changeReadState(
+  state: TopicTracking,
+  events: { id: string; version: string }[],
+  read: boolean,
+): TopicTracking {
+  const seen = { ...state.seen };
+  for (const event of events) {
+    if (read) seen[event.id] = event.version;
+    else delete seen[event.id];
+  }
+  return { ...state, seen };
+}
