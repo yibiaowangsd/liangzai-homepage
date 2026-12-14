@@ -1,3 +1,4 @@
+import { projectGroups } from "../app/experience/project-groups.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -34,4 +35,12 @@ test("retired observatory links return to the homepage", async () => {
   );
   assert.equal(response.status, 307);
   assert.equal(response.headers.get("location"), "http://localhost/");
+});
+
+test("the project shelves cover every destination except the personal links exactly once", () => {
+  const paths = projectGroups.flatMap(group => group.paths);
+  assert.deepEqual(paths.sort(), destinations.map(item => item.href).filter(href => !["/", "/about"].includes(href)).sort());
+  assert.equal(searchDestinations("ＭＬ‑ＫＥＭ")[0].href, "/pqc-arsenal");
+  assert.equal(searchDestinations("ml_dsa wasm")[0].href, "/pqc-practice");
+  assert.deepEqual(searchDestinations("—"), []);
 });

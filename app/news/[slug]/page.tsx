@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import StoryImage from "../StoryImage";
 import { topicsForStory } from "../../../news/topics.js";
 import { newsListingHref, newsStoryHref, parseNewsContext, type NewsSearchParams } from "../navigation";
-import { nextEditionStory } from "../reading";
+import { editionPosition } from "../reading";
 import { newsEditionDate } from "../../../public/assets/news-search.js";
 import {
   categoryLabels,
@@ -92,8 +92,11 @@ export default async function NewsDetailPage({
   const readingCategory = context.category === item.category ? context.category : undefined;
   const editionHref = newsListingHref({ page: 1, category: readingCategory, date: editionDate || undefined });
   const edition = editionDate ? await getNewsEditions(1, 1, readingCategory, editionDate).catch(() => null) : null;
-  const nextStory = nextEditionStory(edition?.data.find(value => value.date === editionDate), item.slug, readingCategory);
+  const position = editionPosition(edition?.data.find(value => value.date === editionDate), item.slug, readingCategory);
 
+  const previousStory = position?.previous;
+  const nextStory = position?.next;
+  const relatedTopics = topicsForStory(item);
   const tags = parseTags(item.tags);
   const isFlash = item.category === "flash";
   const readingMinutes = Math.max(1, Math.ceil(item.content.replace(/\s/g, "").length / 350));
@@ -140,13 +143,17 @@ export default async function NewsDetailPage({
               {isFlash ? "本条快讯根据已核验的原始资料整理，保留关键事实和必要背景。原始发布日期见正文，页首日期为本站日报日期。" : "正文为原始资料的中文编译，长原文保留主要事实与论证；“量仔观察”是本站的独立总结与分析。原始发布日期见正文，页首日期为本站日报日期。"}
             </p>
           </footer>
-          {topicsForStory(item).length > 0 && <nav className="article-topic-links" aria-label="相关技术档案"><strong>继续追踪这个方向</strong>{topicsForStory(item).map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}</nav>}
+          {relatedTopics.length > 0 && <nav className="article-topic-links" aria-label="相关技术档案"><strong>继续追踪这个方向</strong>{relatedTopics.map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}</nav>}
           <nav className="article-reading-nav" aria-label="本期连续阅读">
             <Link className="article-edition-return" href={editionHref}>
-              <span>返回本期</span>
+              <span>返回本期{position && <b> · {position.number} / {position.total}</b>}</span>
               <small>{editionDate}{readingCategory ? ` · ${categoryLabels[readingCategory]}` : " · 全部新闻"}</small>
             </Link>
-            {nextStory && <Link className="article-next-story" href={newsStoryHref(nextStory.slug, editionHref)}>
+            {previousStory && <Link className="article-previous-story" prefetch={false} href={newsStoryHref(previousStory.slug, editionHref)}>
+              <span>上一篇 · {categoryLabels[previousStory.category] || previousStory.category}</span>
+              <strong>{previousStory.title}</strong>
+            </Link>}
+            {nextStory && <Link className="article-next-story" prefetch={false} href={newsStoryHref(nextStory.slug, editionHref)}>
               <span>下一篇 · {categoryLabels[nextStory.category] || nextStory.category}</span>
               <strong>{nextStory.title}</strong>
             </Link>}

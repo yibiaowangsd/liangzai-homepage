@@ -1,3 +1,4 @@
+import { compactTerm, queryTerms } from "../research/query.ts";
 import chinese from "../i18n/messages/zh-CN.json" with { type: "json" };
 
 /** Shared names and routes for the header, exploration index and jump search. */
@@ -32,7 +33,7 @@ const routes = [
   },
   {
     href: "/pqc-practice",
-    keywords: "wasm 实验 lab 密钥 签名 哈希 验证 sm2 测试",
+    keywords: "wasm 实验 lab 密钥 签名 哈希 验证 sm2 测试 ml-kem ml-dsa slh-dsa aigis",
   },
   {
     href: "/research",
@@ -92,10 +93,11 @@ export const destinations = routes.map(route => ({
 }));
 
 export function searchDestinations(query: string, labels: DestinationLabels = chinese.chrome.destinations) {
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const terms = queryTerms(query);
+  if (query.trim() && !terms.length) return [];
   return destinations.flatMap(item => {
     const { name, description } = labels[item.href];
-    const searchable = `${name} ${description} ${item.name} ${item.description} ${item.keywords}`.toLocaleLowerCase();
+    const searchable = compactTerm(`${name} ${description} ${item.name} ${item.description} ${item.keywords}`);
     return terms.every(term => searchable.includes(term)) ? [{ ...item, name, description }] : [];
   });
 }

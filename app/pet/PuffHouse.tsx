@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import RoomScenery from "./RoomScenery";
 import PuffArt from "./PuffArt";
 import { actions, chooseRoom, doAction, experience, isRoomOpen, readState, rooms, storageKey, type Action, type PetState, type RoomId } from "./state";
 import styles from "./pet.module.css";
@@ -54,6 +55,7 @@ export default function PuffHouse() {
   const [mood, setMood] = useState<Action | "idle">("idle");
   const [animation, setAnimation] = useState(0);
   const [status, setStatus] = useState("");
+  const [invitation, setInvitation] = useState<typeof rooms[number] | null>(null);
   const [storageBlocked, setStorageBlocked] = useState(false);
   const [round, setRound] = useState<{ order: number[]; step: number } | null>(null);
   const gameStart = useRef<HTMLButtonElement>(null);
@@ -71,6 +73,7 @@ export default function PuffHouse() {
     const saved = put(after);
     const unlocked = rooms.find(room => experience(before) < room.threshold && experience(after) >= room.threshold);
     const lines = actionsUI[action].lines;
+    if (unlocked) setInvitation(unlocked);
     setMood(action);
     setAnimation(count => count + 1);
     setStatus(lines[(after.counts[action] - 1) % lines.length] + (unlocked ? ` 解锁房间：${unlocked.name}！` : ""));
@@ -86,6 +89,11 @@ export default function PuffHouse() {
   function stopGame() {
     setRound(null);
     requestAnimationFrame(() => gameStart.current?.focus());
+  }
+
+  function cancelGame() {
+    stopGame();
+    setStatus("先休息，星星下次还在。");
   }
 
   function catchStar(index: number) {
@@ -107,6 +115,7 @@ export default function PuffHouse() {
   function changeRoom(room: RoomId) {
     const before = selectState(getStore());
     if (!isRoomOpen(before, room)) return;
+    setInvitation(null);
     setStorageBlocked(!put(chooseRoom(before, room)));
     setStatus(`来到${rooms.find(item => item.id === room)?.name}。`);
   }
@@ -128,7 +137,10 @@ export default function PuffHouse() {
             <div className={styles.stageTop}>
               <span>团团的家</span><span>房间 · {rooms.find(room => room.id === state.room)?.name}</span>
             </div>
-            <PuffArt key={animation} mood={mood} />
+            <RoomScenery room={state.room} />
+            <button type="button" className={styles.touchPet} aria-label="摸一摸团团，亲密度加一" onClick={() => finish("pet")}>
+              <PuffArt key={animation} mood={mood} />
+            </button>
             <span className={styles.petLabel}>「团团」<small> / 星果收藏家</small></span>
           </div>
 
@@ -141,10 +153,12 @@ export default function PuffHouse() {
               <small>{actionsUI[action].detail}</small>
             </button>)}
           </div>
-          {round && <section className={styles.game} aria-label="捉星星小游戏">
+          {round && <section className={styles.game} aria-label="捉星星小游戏" onKeyDown={event => {
+            if (event.key === "Escape") { event.preventDefault(); cancelGame(); }
+          }}>
             <div>
               <h2>捉星星 <span>{round.step}/3</span></h2>
-              <button type="button" className={styles.cancel} onClick={() => { stopGame(); setStatus("先休息，星星下次还在。"); }}>结束小游戏</button>
+              <button type="button" className={styles.cancel} onClick={cancelGame}>结束小游戏</button>
             </div>
             <p>下一颗：{captions[round.order[round.step]]}。</p>
             <div className={styles.stars}>
@@ -157,7 +171,12 @@ export default function PuffHouse() {
               })}
             </div>
           </section>}
-          <p role="status" className={styles.feedback}>{status || "团团正在口袋里数星星。"}</p>
+          <p role="status" className={styles.feedback}>{status || "轻点团团，看看它的小表情。"}</p>
+          {invitation && !round && isRoomOpen(state, invitation.id) && state.room !== invitation.id &&
+            <button type="button" className={styles.invite} onClick={() => changeRoom(invitation.id)}>
+              <span className={styles.swatch} data-room={invitation.id} aria-hidden="true" />
+              去{invitation.name}看看
+            </button>}
           {storageBlocked && <p className={styles.storage} role="status">此浏览器未允许本地保存，刷新后本次进度可能丢失。</p>}
         </section>
 
@@ -167,6 +186,11 @@ export default function PuffHouse() {
           <progress aria-label="解锁下一间房的亲密度进度" max={progressMax} value={Math.min(score, progressMax)} />
           <p className={styles.next}>{nextRoom ? `再攒 ${nextRoom.threshold - score} 点，开启${nextRoom.name}。` : "四个房间都开门啦！"}</p>
 
+          <dl className={styles.counts}>
+            {actions.map(action => (
+              <div key={action}><dt>{actionsUI[action].label}</dt><dd>{state.counts[action]} <small>次</small></dd></div>
+            ))}
+          </dl>
           <h2>团团的房间</h2>
           <div className={styles.rooms}>
             {rooms.map(room => {

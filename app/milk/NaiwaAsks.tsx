@@ -6,11 +6,11 @@ import type { Messages } from "../i18n/site-language";
 
 /** Naiwa (奶蛙) keeps the questions; every one is answered somewhere on the site. */
 const questions = [
-  { id: "news", href: "/news" },
-  { id: "algorithms", href: "/pqc-arsenal" },
-  { id: "lab", href: "/pqc-practice" },
-  { id: "story", href: "/storybook" },
-  { id: "about", href: "/about" },
+  { id: "news", image: "/assets/naiwa/sit.webp", href: "/news" },
+  { id: "algorithms", image: "/assets/naiwa/peek.webp", href: "/pqc-arsenal" },
+  { id: "lab", image: "/assets/naiwa/key.webp", href: "/pqc-practice" },
+  { id: "story", image: "/assets/naiwa/book.webp", href: "/storybook" },
+  { id: "about", image: "/assets/naiwa/wave.webp", href: "/about" },
 ] as const;
 
 export default function NaiwaAsks({ copy }: { copy: Messages["home"]["naiwa"] }) {
@@ -21,14 +21,14 @@ export default function NaiwaAsks({ copy }: { copy: Messages["home"]["naiwa"] })
   const Answer = current.href === "/pqc-practice" ? "a" : Link;
   return (
     <div className="mk-naiwa">
-      <div className="mk-bubble" key={index}>
-        <p aria-live="polite">{ask}</p>
+      <div className="mk-bubble" aria-live="polite" aria-atomic="true">
+        <p>{ask}</p>
         <Answer href={current.href}>{answer}</Answer>
       </div>
       <button type="button" className="mk-naiwa-figure" data-bounce={bounce % 2 ? "a" : "b"}
         aria-label={copy.action}
         onClick={() => { setIndex((index + 1) % questions.length); setBounce(bounce + 1); }}>
-        <img src="/assets/naiwa/sit.webp" width="820" height="1230" alt={copy.alt} fetchPriority="high" />
+        <img src={current.image} width="820" height="1230" alt={index === 0 ? copy.alt : ""} fetchPriority="high" />
       </button>
       <p className="mk-naiwa-hint" aria-hidden="true">{copy.hint}</p>
     </div>

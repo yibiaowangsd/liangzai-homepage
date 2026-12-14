@@ -1,4 +1,5 @@
-import { renderDialogue, animateTransfer, resetTransfers } from './dialogue.js?v=20261002-usability';
+import { readSelection, experimentLink, searchKey } from './lab-selection.js';
+import { renderDialogue, animateTransfer, resetTransfers } from './dialogue.js?v=20261002-usability-20261214';
 import { copyText, missingBrowserFeatures } from './browser-compat.js';
 import { ngccModule } from './ngcc-runtime.js';
 import { candidateModule, setCandidateProvider, showCandidateWork, stopCandidateWork } from './candidate-workbench.js';
@@ -48,18 +49,22 @@ let expandedLibrary = 'nist';
 function renderSidebar() {
   const selectedLibrary = $('#library').value;
   const selectedFamily = $('#family').value;
-  const query = $('#sidebar-search').value.trim().toLocaleLowerCase();
+  const query = searchKey($('#sidebar-search').value);
   const root = $('#library-list');
-  const previousScroll = root.scrollTop;
+  const previousScroll = query ? 0 : root.scrollTop;
+  const runnableOnly = $('#runnable-only').checked;
+  const nistChoice = id => ({
+    id, name: NAMES[id], ready: true, keywords: [FIPS[id][0], ...VARIANTS[id].map(v => NAMES[id] + v)],
+  });
   const libraries = [
     { id: 'nist', label: 'NIST 标准算法', count: '3 种算法', groups: [
-      ['kem', '密钥封装 · FIPS 203', ['mlkem'].map(id => ({ id, name: NAMES[id], ready: true }))],
-      ['sig', '数字签名 · FIPS 204 / 205', ['mldsa', 'slhdsa'].map(id => ({ id, name: NAMES[id], ready: true }))],
+      ['kem', '密钥封装 · FIPS 203', ['mlkem'].map(nistChoice)],
+      ['sig', '数字签名 · FIPS 204 / 205', ['mldsa', 'slhdsa'].map(nistChoice)],
     ] },
     { id: 'ngcc', label: '2026 国内征集', count: '119 个候选', groups: catalog
       ? Object.entries(CATEGORIES).map(([type, title]) => [type, title,
         catalog.filter(candidate => candidate.type === type).map(candidate => ({
-          id: candidate.id, name: candidate.name,
+          id: candidate.id, name: candidate.name, keywords: candidate.parameters.map(p => p.label),
           ready: candidate.parameters.some((_, index) =>
             ngccModule(candidate.id, index) || candidateModule(candidate, index)),
         }))]) : [] },
@@ -99,7 +104,8 @@ function renderSidebar() {
     let visible = 0;
     for (const [, title, algorithms] of library.groups) {
       const matches = algorithms.filter(algorithm =>
-        `${algorithm.name} ${algorithm.id}`.toLocaleLowerCase().includes(query));
+        (!runnableOnly || algorithm.ready) &&
+        [algorithm.name, algorithm.id, title.split(' · ')[0], ...algorithm.keywords].some(text => searchKey(text).includes(query)));
       if (!matches.length) continue;
       visible += matches.length;
       const group = document.createElement('details');
@@ -123,18 +129,26 @@ function renderSidebar() {
         state.textContent = `${algorithm.ready ? '● 可运行' : '○ 资料'} · ${algorithm.id}`;
         choice.append(name, state);
         choice.addEventListener('click', () => {
-          if (busy || $('#family').value === algorithm.id) return;
-          $('#family').value = algorithm.id;
-          $('#family').dispatchEvent(new Event('change'));
+          if (busy) return;
+          if ($('#family').value !== algorithm.id) {
+            $('#family').value = algorithm.id;
+            $('#family').dispatchEvent(new Event('change'));
+          }
+          if (window.matchMedia('(max-width: 900px)').matches) {
+            setSidebarCollapsed(true);
+            $('#flow-title').focus({ preventScroll: true });
+            $('#flow-title').scrollIntoView({ block: 'start' });
+            return;
+          }
           root.querySelector('[aria-current="true"][data-select-family]')?.focus({ preventScroll: true });
         });
         group.append(choice);
       }
       content.append(group);
     }
-    if (query && !visible) {
+    if (!visible && (catalog || library.id === 'nist')) {
       const empty = document.createElement('p');
-      empty.className = 'sidebar-empty'; empty.textContent = '没有匹配的算法';
+      empty.className = 'sidebar-empty'; empty.textContent = '当前算法库中没有匹配项，请调整筛选或切换算法库。';
       content.append(empty);
     }
     section.append(content);
@@ -158,6 +172,7 @@ function setSidebarCollapsed(collapsed, focusSearch = false) {
 // Start mobile sessions at the workspace; an explicit toggle always wins after load.
 if (window.matchMedia('(max-width: 900px)').matches) setSidebarCollapsed(true);
 $('#sidebar-search').addEventListener('input', renderSidebar);
+$('#runnable-only').addEventListener('change', renderSidebar);
 $('#sidebar-toggle').addEventListener('click', () => {
   setSidebarCollapsed(!$('#practice-layout').classList.contains('is-collapsed'), true);
 });
@@ -210,7 +225,7 @@ function startWorker() {
     worker.onmessage = ({ data }) => {
       if (data.type === 'ready') {
         ready = true;
-        if (isRunnable()) { runtime('本地运行', 'ready'); configureVariant(); }
+        if (isRunnable()) { runtime(isNgcc() ? '征集实现 · 本地运行' : '本地运行', 'ready'); configureVariant(); }
       } else if (data.type === 'error' && !ready && !active) {
         runtime('加载失败', 'error'); status(data.message, 'error');
       } else if ((data.type === 'result' || data.type === 'error') && data.requestId === active?.requestId) {
@@ -287,6 +302,7 @@ function resetKem() {
 function resetSig() { actionTime = null; $('#signature').value = ''; $('#verify-signature').value = ''; $('#verify-message').value = ''; result(); }
 function resetFields({ blankMessage = false } = {}) {
   resetSerial++;
+  $('#link-feedback').textContent = '';
   resetTransfers();
   document.querySelectorAll('[data-field]').forEach(input => { input.value = ''; input.removeAttribute('aria-invalid'); });
   document.querySelectorAll('[data-import]').forEach(input => { input.value = ''; });
@@ -302,6 +318,7 @@ function showSizes() {
   $('#fact-two-label').textContent = isKem() ? '共享密钥逐字节比较' : '签名验证结果';
 }
 async function configureVariant() {
+  updateAtlasLink();
   if (!isRunnable() || !ready) return;
   sizes = null; resetFields();
   try {
@@ -318,6 +335,7 @@ async function configureVariant() {
 async function operation(type, payload, onSuccess) {
   if (!isRunnable() || !ready || busy || !sizes) return;
   try {
+    if (type === 'decapsulate' || type === 'verify') result('正在核对本次输入…');
     const pending = request(type, payload);
     setBusy(true);
     status(`正在执行 ${name()} ${({ generate: '密钥生成', encapsulate: '封装', decapsulate: '解封装', sign: '签名', verify: '验签' })[type]}…`);
@@ -356,9 +374,16 @@ async function loadCatalog() {
     } catch { reportIndex = { unavailable: true }; }
   }
 }
-function configureCatalogParameters() {
+function configureCatalogParameters(variant = '') {
   const candidate = catalog.find(item => item.id === $('#family').value);
-  $('#variant').replaceChildren(...candidate.parameters.map((item, index) => new Option(item.label, String(index))));
+  const available = index => ngccModule(candidate.id, index) || candidateModule(candidate, index);
+  $('#variant').replaceChildren(...candidate.parameters.map((item, index) =>
+    new Option(`${item.label} · ${available(index) ? '可运行' : '仅资料'}`, String(index))));
+  // Prefer a working parameter on first visit. Explicit links may point to
+  // documentation-only instances, which must remain individually accessible.
+  const preferred = candidate.parameters.findIndex((_, index) => String(index) === variant);
+  const firstReady = candidate.parameters.findIndex((_, index) => available(index));
+  $('#variant').selectedIndex = preferred >= 0 ? preferred : Math.max(0, firstReady);
 }
 function showReports(candidate) {
   const topic = ['kem-01', 'sign-01'].includes(candidate.id) ? 'aigis-plus' : candidate.id === 'kem-38' ? 'uvw-kem' : '';
@@ -401,6 +426,20 @@ function showReports(candidate) {
   }
   list.replaceChildren(ul);
 }
+function updateAtlasLink() {
+  const link = $('#atlas-link');
+  if (isNgcc()) {
+    link.href = '/pqc-arsenal';
+    link.textContent = '返回密码图鉴';
+    return;
+  }
+  const family = $('#family').value;
+  const variant = $('#variant').value;
+  const represented = family !== 'slhdsa' || variant.endsWith('s');
+  const algorithm = NAMES[family].toLowerCase();
+  link.href = `/pqc-arsenal?algorithm=${algorithm}${represented ? '&variant=' + variant : ''}#weapons`;
+  link.textContent = `读 ${NAMES[family]} 原理`;
+}
 function showNistReports() {
   showTopicLink({ mlkem: 'ml-kem', mldsa: 'ml-dsa', slhdsa: 'slh-dsa' }[$('#family').value], false);
   const [label, url] = FIPS[$('#family').value];
@@ -418,6 +457,7 @@ function showCatalog() {
   const candidate = catalog?.find(item => item.id === $('#family').value);
   const parameter = candidate?.parameters[Number($('#variant').value)];
   if (!candidate || !parameter) return;
+  $('#copy-experiment').disabled = false;
   sizes = null; resetFields();
   const special = candidate.type === 'kex' || candidate.type === 'hash';
   const runnable = special ? Boolean(candidateModule(candidate, Number($('#variant').value))) : isRunnable();
@@ -454,9 +494,11 @@ function showCatalog() {
   if (runnable && !special) configureVariant();
   else if (runnable) status(`${candidate.name} / ${parameter.label}：已接入，可在下方本地运行。`);
 }
-async function switchLibrary() {
+async function switchLibrary(selection = {}) {
   sizes = null; resetFields(); stopCandidateWork();
   const directory = isNgcc();
+  $('#copy-experiment').disabled = directory;
+  if (directory) updateAtlasLink();
   $('#catalog-detail').classList.toggle('hidden', !directory);
   $('#report-panel').classList.add('hidden');
   $('#candidate-workbench').classList.add('hidden');
@@ -480,7 +522,10 @@ async function switchLibrary() {
           `${item.parameters.some((_, index) => ngccModule(item.id, index) || candidateModule(item, index)) ? '● ' : ''}${item.name} (${item.id})`, item.id)));
         return group;
       }));
-      configureCatalogParameters(); showCatalog(); renderSidebar();
+      if (catalog.some(candidate => candidate.id === selection.family)) $('#family').value = selection.family;
+      configureCatalogParameters(selection.variant);
+      showCatalog();
+      renderSidebar();
     } catch (error) { status(error.message, 'error'); runtime('候选目录加载失败', 'error'); }
   } else {
     $('#family').replaceChildren(...[
@@ -547,7 +592,7 @@ for (const [button, prefix] of [['kem-generate', 'kem'], ['sig-generate', 'sig']
 }
 for (const [button, from, to, clear] of [
   ['kem-send-public', 'kem-public', 'kem-alice-public', resetKem],
-  ['kem-send-cipher', 'kem-cipher', 'kem-bob-cipher', () => result()],
+  ['kem-send-cipher', 'kem-cipher', 'kem-bob-cipher', () => { $('#kem-bob-secret').textContent = '等待解封装'; result(); }],
   ['sig-send-public', 'sig-public', 'sig-verifier-public', () => result()],
 ]) {
   $(`#${button}`).addEventListener('click', () => attempt(() => {
@@ -577,7 +622,7 @@ $('#kem-decapsulate').addEventListener('click', () => attempt(() => {
   const publicKey = $('#kem-alice-public').value.trim() ? read('kem-alice-public') : null;
   operation('decapsulate', { privateKey, ciphertext, publicKey }, output => {
     $('#kem-bob-secret').textContent = hex(output.sharedSecret);
-    $('#fact-one').textContent = isNgcc() ? '通过双方共享密钥比对' : output.pairMatches === null
+    $('#fact-one').textContent = isNgcc() ? '未单独检查' : output.pairMatches === null
       ? '未提供甲方公钥' : output.pairMatches ? '关联一致' : '关联不一致';
     $('#fact-one').className = output.pairMatches === false ? 'bad' : output.pairMatches ? 'good' : '';
     if (aliceSecret) {
@@ -659,11 +704,12 @@ document.querySelectorAll('[data-copy]').forEach(button => button.addEventListen
   catch { status('复制失败：请检查浏览器剪贴板权限。', 'error'); }
 }));
 const missing = missingBrowserFeatures();
-const algorithmLinks = { 'ml-kem': 'mlkem', 'ml-dsa': 'mldsa', 'slh-dsa': 'slhdsa' };
-const requestedAlgorithm = new URL(location.href).searchParams.get('algorithm');
-if (Object.hasOwn(algorithmLinks, requestedAlgorithm)) {
-  $('#family').value = algorithmLinks[requestedAlgorithm];
+const requested = readSelection(location.search);
+if (requested.family && !requested.candidate) {
+  $('#family').value = requested.family;
   $('#family').dispatchEvent(new Event('change'));
+  if (VARIANTS[requested.family].includes(requested.variant)) $('#variant').value = requested.variant;
+  if (HASHES[requested.family].includes(requested.hash)) $('#hash').value = requested.hash;
 }
 if (missing.length) {
   runtime('浏览器环境不可用', 'error');
@@ -671,15 +717,34 @@ if (missing.length) {
 } else startWorker();
 renderSidebar();
 showNistReports();
-if (/^(kem|sign|kex|hash)-\d\d$/.test(requestedAlgorithm || '')) {
-  void (async () => {
-    $('#library').value = 'ngcc';
-    await switchLibrary();
-    if (!isNgcc() || !catalog?.some(candidate => candidate.id === requestedAlgorithm)) return;
-    $('#family').value = requestedAlgorithm;
-    $('#family').dispatchEvent(new Event('change'));
-  })();
+if (requested.candidate) {
+  expandedLibrary = 'ngcc';
+  $('#library').value = 'ngcc';
+  // Choose the linked candidate before configuring the worker. Configuring
+  // the first catalog entry first would race with the requested parameters.
+  void switchLibrary(requested);
 }
+
+$('#copy-experiment').addEventListener('click', async () => {
+  if (!$('#family').value || !$('#variant').value) return;
+  const path = experimentLink({ family: $('#family').value, variant: $('#variant').value, hash: $('#hash').value });
+  try {
+    await copyText(new URL(path, location.origin).href);
+    $('#link-feedback').textContent = '已复制实验链接，仅含算法和参数。';
+  } catch {
+    $('#link-feedback').textContent = '复制失败，请检查剪贴板权限。';
+  }
+});
+$('#guide-action').addEventListener('click', () => {
+  const action = $('#guide-action');
+  if (busy || !ready || !sizes || !isRunnable()) return;
+  const target = document.getElementById(action.dataset.target);
+  if (target?.matches('button')) target.click();
+  else if (target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center' });
+  }
+});
 
 function showTopicLink(topic, snapshot) {
   const root = $('#report-topic');

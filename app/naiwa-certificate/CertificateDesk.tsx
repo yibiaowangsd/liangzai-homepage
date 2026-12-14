@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FileLink } from "./CredentialDownloads";
 import CredentialDownloads from "./CredentialDownloads";
 import CsrReader, { CsrFormat, type PublicRequestView } from "./CsrReader";
@@ -20,7 +20,8 @@ const go = (stage: Stage, id = "", profile = "") => window.location.assign(route
 
 function saveDraft(draft: Draft) {
   // Only public application material crosses full page navigations.
-  sessionStorage.setItem(storageKey, JSON.stringify(draft));
+  try { sessionStorage.setItem(storageKey, JSON.stringify(draft)); }
+  catch { throw new Error("此标签页暂时无法保存申请进度。请允许站点使用会话存储后重试。"); }
 }
 function message(e: unknown) { return e instanceof Error ? e.message : "本次操作未完成，可以重试。"; }
 async function responseBody(response: Response) {
@@ -87,6 +88,7 @@ function Preparation({ draft }: { draft: Draft }) {
       go("submit");
     } catch (e) { setError(message(e)); }
   }
+  const remaining = items.filter(r => r.privateKeyPem && !downloaded.includes(r.profile)).length;
   if (!draft.name && draft.source === "generate") return <div className="nc-service-form"><CsrFormat /><a href={route("apply")}>去登记昵称和证书类型 →</a></div>;
   return <div className="nc-service-form">
     {items.length === 0 && <CsrFormat />}
@@ -99,8 +101,11 @@ function Preparation({ draft }: { draft: Draft }) {
       : <>{items.map(item => <article className="nc-slip" key={item.profile}><b>{profiles[item.profile].label} · {item.name}</b>
         <div className="nc-pem-actions"><FileLink name={'naiwa-'+item.profile+'.csr.pem'} contents={item.csr}>下载 CSR</FileLink>
           {item.privateKeyPem && <FileLink name={'naiwa-'+item.profile+'-holder-key.pem'} contents={item.privateKeyPem}
-            onDownload={() => setDownloaded(current => [...new Set([...current, item.profile])])}>保存私钥</FileLink>}</div></article>)}
-        <button className="nc-primary" disabled={items.some(r => r.privateKeyPem && !downloaded.includes(r.profile))} onClick={proceed}>下一站 · 核对申请 →</button>
+            onDownload={() => setDownloaded(current => [...new Set([...current, item.profile])])}>{downloaded.includes(item.profile) ? "重新下载私钥" : "保存私钥"}</FileLink>}</div></article>)}
+        {draft.source === "generate" && <p role="status" className="nc-download-progress">
+          {remaining ? `还有 ${remaining} 把私钥需要保存。逐张点击“保存私钥”后即可继续。` : "请确认私钥文件已保存在本机。离开本页后，奶CA无法补发私钥。"}
+        </p>}
+        <button className="nc-primary" disabled={remaining > 0} onClick={proceed}>下一站 · 核对申请 →</button>
         <CsrReader requests={items.map(({ profile, csr, fields }) => ({ profile, csr, fields }))} /></>}
     {error && <p role="alert">{error}</p>}
   </div>;
@@ -125,6 +130,29 @@ function Submission({ draft }: { draft: Draft }) {
     <details><summary>检查要寄出的 CSR 原文</summary><pre>{item.csr}</pre></details></article>)}
     <button className="nc-primary" onClick={submit} disabled={busy}>{busy ? "正在投递…" : "确认投递给奶CA →"}</button>
     {error && <p role="alert">{error}</p>}</div>;
+}
+
+function ReceiptCode({ code }: { code: string }) {
+  const output = useRef<HTMLOutputElement>(null);
+  const [feedback, setFeedback] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setFeedback("领取码已复制。");
+    } catch {
+      const selection = window.getSelection();
+      if (output.current && selection) selection.selectAllChildren(output.current);
+      setFeedback("请手动复制上方领取码。");
+    }
+  }
+  return <div className="nc-receipt-code">
+    <output ref={output} aria-label="领取码">{code}</output>
+    <div className="nc-pem-actions">
+      <button type="button" onClick={copy}>复制领取码</button>
+      <FileLink name={`naiwa-${code.slice(0,10)}-receipt.txt`} contents={code}>下载领取码</FileLink>
+    </div>
+    <span role="status">{feedback}</span>
+  </div>;
 }
 
 function PickupForm() {
@@ -161,7 +189,8 @@ function Issued({ stage, id, preferred }: { stage: Stage; id: string; preferred:
   const cert = credentials.find(c => c.profile === profile) || credentials[0];
   if (stage === "issue") return <div className="nc-service-form">
     <article className="nc-slip"><b>已签发 · {cert.facts.subject}</b><p>CSR 持钥证明已通过，奶CA已签发 {credentials.length} 张持有人证书。</p>
-      <p>签发时间　{receipt.issuedAt.replace("T", " ").slice(0,19)} UTC</p><label>领取码<output>{receipt.id}</output></label></article>
+      <p>签发时间　{receipt.issuedAt.replace("T", " ").slice(0,19)} UTC</p>
+      <strong>领取码</strong><ReceiptCode code={receipt.id} /></article>
     <a className="nc-primary" href={route("collect", id)}>下一站 · 领取证书 →</a></div>;
   if (stage === "collect") return <CredentialDownloads serial={'naiwa-'+id.slice(0,10)} credentials={credentials} onInspect={p => go("fields", id, p)} />;
   return <div className="nc-service-form">
@@ -169,7 +198,12 @@ function Issued({ stage, id, preferred }: { stage: Stage; id: string; preferred:
       <option key={c.profile} value={c.profile}>{profiles[c.profile].algorithm}</option>)}</select></label>}
     {stage === "fields" ? <FieldReader key={cert.profile} credential={cert} onVerify={() => go("verify",id,cert.profile)} />
       : <><article className="nc-slip"><b>{cert.facts.subject} · {profiles[cert.profile].algorithm}</b><p>签发方　{cert.issuer}</p></article>
-        <SignatureCheck key={cert.profile} credential={cert} /><a href={route("souvenir",id)}>去做一张奶蛙纪念图 →</a></>}
+        <SignatureCheck key={cert.profile} credential={cert} />
+        <div className="nc-sidelinks">
+          <a href={route("souvenir",id)}>制作奶蛙纪念图</a>
+          <a href={route("collect", id)}>重新下载证书</a>
+          {cert.profile === "pq" && <a href="/pqc-practice/index.html?algorithm=ml-dsa&variant=65" referrerPolicy="no-referrer">用测试密钥体验 ML-DSA-65</a>}
+        </div></>}
   </div>;
 }
 
@@ -184,8 +218,10 @@ export default function CertificateDesk({ stage = "apply" }: { stage?: Stage }) 
     const params = new URLSearchParams(window.location.search);
     let draft = blank;
     try { draft = JSON.parse(sessionStorage.getItem(storageKey) || "null") || blank; } catch { /* Allow direct receipt links. */ }
-    return { draft, id: params.get("ref") || "", preferred: params.get("profile") || "" };
-  }, [ready]);
+    const preferred = params.get("profile") || "";
+    if (stage === "apply" && preferred === "pq") draft = { ...draft, mode: "pq" };
+    return { draft, id: params.get("ref") || "", preferred };
+  }, [ready, stage]);
   const scene = stages[stage], id = entry?.id || "";
   const step = counter.indexOf(stage);
   return <main id="main-content" className="nc-desk nc-service"><div className="nc-wrap">

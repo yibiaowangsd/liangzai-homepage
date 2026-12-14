@@ -4,7 +4,7 @@ import "./Town.css";
 const places = [
   { id: "news", name: "晨报摊", number: "01", href: "/news", x: 26, y: 35.8, color: "terracotta", hours: "08:10", by: "奶蛙", copy: "街口刚挂出新一期，先挑一条读。" },
   { id: "lab", name: "量仔工坊", number: "02", href: "/pqc-practice", x: 53, y: 26.7, color: "pine", hours: "12:30", by: "量仔", copy: "做一次真正的封装、解封与验签。" },
-  { id: "ca", name: "奶 CA 柜台", number: "03", href: "/naiwa-certificate", x: 79, y: 37.8, color: "honey", hours: "14:00", by: "奶龙", copy: "递交申请、领证，再读懂每个字段。" },
+  { id: "ca", name: "奶蛙证书局", number: "03", href: "/naiwa-certificate", x: 79, y: 37.8, color: "honey", hours: "14:00", by: "奶蛙", copy: "递交申请、领证，再读懂每个字段。" },
   { id: "family", name: "奶家广场", number: "04", href: "/milk-family/naiwa", x: 46.5, y: 64.2, color: "rose", hours: "18:00", by: "奶家", copy: "从奶蛙的小传开始，认识这里的居民。" },
   { id: "research", name: "研究阅览室", number: "05", href: "/research", x: 21.3, y: 73, color: "lilac", hours: "全天", by: "量仔", copy: "翻开实测笔记，查看过程和证据。" },
   { id: "cinema", name: "露天放映厅", number: "06", href: "/storybook", x: 75.5, y: 77.8, color: "navy", hours: "21:30", by: "奶蛙", copy: "落座，翻开十一页的《星际漫游》。" },
@@ -34,13 +34,13 @@ function TownMap() {
       <path d="M907-11c-137 91 14 176 18 268 7 123-214 51-272 173s-25 129-145 193" fill="none" stroke="#617d72" strokeWidth="78" opacity=".25"/>
       <path d="M907-11c-137 91 14 176 18 268 7 123-214 51-272 173s-25 129-145 193" fill="none" stroke="#88a9a1" strokeWidth="64"/>
       <path d="M907-11c-137 91 14 176 18 268 7 123-214 51-272 173s-25 129-145 193" fill="none" stroke="#afc5b6" strokeWidth="48"/>
-      <path d="M907-11c-137 91 14 176 18 268 7 123-214 51-272 173s-25 129-145 193" fill="none" stroke="#d2e3cb" strokeWidth="2" strokeDasharray="18 15 37 12"/>
+      <path d="M907-11c-137 91 14 176 18 268 7 123-214 51-272 173s-25 129-145 193" fill="none" className="town-current" stroke="#d2e3cb" strokeWidth="2" strokeDasharray="18 15 37 12"/>
       <path d="M12 305Q93 280 170 323T356 305Q417 283 450 339t146-19Q659 250 755 282t242 14M450 339Q428 373 469 383t106 59q71 108 169 47t253 54M206 572Q169 477 262 421t207-38M354 305Q385 261 442 229t73-144" fill="none" stroke="#82977a" strokeOpacity=".35" strokeWidth="27" strokeLinecap="round"/>
       <path d="M12 305Q93 280 170 323T356 305Q417 283 450 339t146-19Q659 250 755 282t242 14M450 339Q428 373 469 383t106 59q71 108 169 47t253 54M206 572Q169 477 262 421t207-38M354 305Q385 261 442 229t73-144" fill="none" stroke="#f9efcf" strokeWidth="22" strokeLinecap="round"/>
       <path d="M12 305Q93 280 170 323T356 305Q417 283 450 339t146-19Q659 250 755 282t242 14M450 339Q428 373 469 383t106 59q71 108 169 47t253 54M206 572Q169 477 262 421t207-38M354 305Q385 261 442 229t73-144" fill="none" stroke="#d6b98c" strokeWidth="1.5" strokeDasharray="3 7" strokeLinecap="round"/>
       <path d="m880 277 86 15-5 23-88-14zm-239 174 44 37-12 16-50-37z" fill="#caa579" stroke="#785e43" strokeWidth="2"/>
       <path d="m889 279-4 24m16-20-4 23m17-21-4 23m17-21-4 23m17-21-4 23m17-20-4 23m-299 146-12 17m21-10-12 16m21-8-12 16" fill="none" stroke="#947350" strokeWidth="2"/>
-      {trees.map(([x,y], i) => <use key={x} href="#town-tree" transform={`translate(${x} ${y}) scale(${[.65,.9,1.15,1][i%4]})`} />)}
+      {trees.map(([x,y], i) => <use key={`${x}-${y}`} href="#town-tree" transform={`translate(${x} ${y}) scale(${[.65,.9,1.15,1][i%4]})`} />)}
       {[[874,231],[950,325],[704,348],[666,390],[610,480],[557,560],[812,360]].map(([x,y]) => <use key={x} href="#town-reeds" x={x} y={y}/>)}
       <g transform="translate(260 202)">
         <ellipse cx="11" cy="48" rx="80" ry="22" fill="#596a51" opacity=".21"/>
@@ -81,7 +81,7 @@ function TownMap() {
         <ellipse rx="60" ry="29" fill="none" stroke="#c5ad89" strokeDasharray="4 4"/>
         <ellipse cy="5" rx="37" ry="18" fill="#8ca8a0" stroke="#495b53" strokeWidth="2"/>
         <ellipse cy="1" rx="29" ry="12" fill="#b8d9c8" stroke="#65867d" strokeWidth="1.4"/>
-        <path d="M-3 1v-16c0-5 6-5 6 0V1m-16-8q14-19 22-2m-1-2q8-13 14-1" fill="none" stroke="#e5f2dc" strokeWidth="2.5" strokeLinecap="round"/>
+        <path className="town-fountain" d="M-3 1v-16c0-5 6-5 6 0V1m-16-8q14-19 22-2m-1-2q8-13 14-1" fill="none" stroke="#e5f2dc" strokeWidth="2.5" strokeLinecap="round"/>
         <path d="m-63-19 14-7 4 5-15 7m100-7 15 7-4 4-15-7m-96 31 12 8-4 4-14-8" fill="#b2916e" stroke="#81634c" strokeWidth="1.5"/>
       </g>
       <g transform="translate(214 429)">
@@ -123,17 +123,18 @@ export default function Town() {
         <div className="town-headline"><p>沿着奶溪，认识这条街</p><h1>奶家小镇</h1></div>
         <div className="town-hours"><span>首班简报</span><time dateTime="08:10">08:10</time><span>从报摊开始</span></div>
       </header>
-      <div className="town-intro"><strong>今日宜闲逛</strong><p>点一座房子，找一位居民。这里不必按顺序走。</p><a href="#town-addresses">街坊门牌 <span aria-hidden="true">↓</span></a></div>
+      <div className="town-intro"><strong>今日宜闲逛</strong><p>从报摊读到放映厅，或沿着奶溪随意走走。</p><a href="#town-addresses">街坊门牌 <span aria-hidden="true">↓</span></a></div>
       <figure className="town-map">
         <div className="town-map-surface">
           <TownMap />
           <nav className="town-map-links" aria-label="小镇地图上的六处目的地">
             {places.map(p => <Link key={p.id} className={`town-pin town-${p.color}`} href={p.href} prefetch={false} style={{ left: `${p.x}%`, top: `${p.y}%` }} aria-label={`${p.name}：${p.copy}`}>
-              <span className="town-pin-index" aria-hidden="true">{p.number}</span><span className="town-pin-name">{p.name}</span>
+              <span className="town-sign"><span className="town-pin-index" aria-hidden="true">{p.number}</span>{p.name}</span>
+              <span className="town-tip" aria-hidden="true">{p.copy}</span>
             </Link>)}
           </nav>
         </div>
-        <figcaption><span>图一 · 奶溪两岸</span><span>小镇没有围墙，想去哪就去哪 <span aria-hidden="true">↗</span></span></figcaption>
+        <figcaption><span>图一 · 奶溪两岸</span><span>点击屋顶或招牌即可进门</span></figcaption>
       </figure>
       <section id="town-addresses" className="town-addresses" aria-labelledby="town-addresses-title">
         <div className="town-addresses-intro"><p>STREET DIRECTORY</p><h2 id="town-addresses-title">街坊门牌</h2><p>六处落脚地，一天的不同打开方式。</p></div>
@@ -145,7 +146,7 @@ export default function Town() {
         </Link></li>)}</ol>
       </section>
       <aside className="town-postcard" aria-label="小镇居民留言">
-        <div><p>POSTCARD FROM NAIWA</p><blockquote>「新闻报摊在街口。看完之后，记得来找我。」</blockquote><p>奶蛙 · 寄自奶溪边</p><Link href="/milk-family/naiwa" prefetch={false}>拜访奶蛙 <span aria-hidden="true">↗</span></Link></div>
+        <div><p>POSTCARD FROM NAIWA</p><blockquote>「新闻报摊在街口。看完之后，记得来找我。」</blockquote><p>奶蛙 · 寄自奶溪边</p><div className="town-mail-links"><Link href="/milk-family/naiwa" prefetch={false}>拜访奶蛙</Link><Link href="/pixel-postcard" prefetch={false}>画一张明信片</Link></div></div>
         <img src="/assets/naiwa/mail.webp" width={760} height={1140} loading="lazy" decoding="async" alt="抱着信件的奶蛙"/>
       </aside>
     </main>

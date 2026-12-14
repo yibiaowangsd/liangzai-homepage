@@ -7,7 +7,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toMinutes = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const fromMinutes = (v: number) => { const r = Math.round(v); return `${pad(Math.floor(r / 60) % 24)}:${pad(r % 60)}`; };
 
-/* Client-side choreography for the homepage: hero pointer movement, count-up, pinned day clock, heading reveal, scroll guide. */
+/* Client-side choreography for the homepage: hero pointer movement, pinned day clock and chapter reveals. */
 export default function DayChoreo() {
   const { enabled } = useExperience();
   useEffect(() => {
@@ -80,27 +80,11 @@ export default function DayChoreo() {
         removePointer = () => hero.removeEventListener("pointermove", move);
       }
 
-      // SECTION: proof strip count-up
-      const counters = root.querySelectorAll<HTMLElement>("[data-count]");
-      counters.forEach((el, i) => {
-        const to = Number(el.dataset.count);
-        const state = { v: 0 };
-        el.textContent = "0";
-        gsap.to(state, {
-          v: to, duration: 1.4 + i * 0.1, ease: "power3.out",
-          onUpdate: () => { el.textContent = String(Math.round(state.v)); },
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
-        });
-      });
-
       if (stage) gsap.from(".v4-scene-body > *", {
         y: 16, duration: .7, ease: "power3.out", stagger: .04,
         scrollTrigger: { trigger: stage, start: "top 65%", once: true },
       });
-      return () => {
-        removePointer?.();
-        counters.forEach(el => { el.textContent = el.dataset.count!; });
-      };
+      return removePointer;
     });
 
     let mounted = true;

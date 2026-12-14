@@ -12,7 +12,7 @@
   background: var(--td-bg);
   color: var(--td-ink);
   min-height: 74vh;
-  padding: clamp(2.2rem, 6vw, 5.75rem) max(var(--site-gutter, 1rem), calc((100% - 68rem) / 2)) clamp(3rem, 7vw, 7rem);
+  padding: clamp(1rem, 2.2vw, 1.55rem) max(var(--site-gutter, 1rem), calc((100% - 68rem) / 2)) clamp(3rem, 7vw, 7rem);
   color-scheme: light;
 }
 :global(:root[data-theme="midnight"]) .desk {
@@ -32,7 +32,7 @@
   background: #17392e;
   color: #fffdf5;
   border-radius: 1.6rem 1.6rem .85rem .85rem;
-  padding: clamp(1.7rem, 6vw, 4rem);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
   isolation: isolate;
 }
 .hero::after {
@@ -52,7 +52,7 @@
 }
 .kicker { color: var(--td-heading); font-size: .75rem; font-weight: 700; letter-spacing: .13em; }
 .kicker span { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; background: var(--td-accent); margin-right: .35rem; }
-.hero h1 { margin: .45rem 0 .6rem; font-size: clamp(3.3rem, 9vw, 7rem); line-height: 1.05; letter-spacing: -.065em; color: inherit; }
+.hero h1 { margin: .45rem 0 .6rem; font-size: clamp(2.4rem, 5vw, 3.9rem); line-height: 1.05; letter-spacing: -.065em; color: inherit; }
 .hero h1 span { color: var(--td-accent); margin-left: .22em; }
 .hero p { margin: 0; font-size: clamp(.95rem, 2vw, 1.15rem); color: #e0eee2; }
 .panel, .cities {
@@ -60,7 +60,7 @@
   border: 1px solid var(--td-line);
   border-radius: .95rem;
   margin-top: .95rem;
-  padding: clamp(.95rem, 3.5vw, 2rem);
+  padding: clamp(.95rem, 1.8vw, 1.4rem);
 }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .controls > label:first-child { font-weight: 700; }
@@ -126,8 +126,7 @@
 }
 .overlap p { margin: 0; }
 .overlap p span, .empty { color: var(--td-muted); font-size: .86rem; }
-.windows { display: flex; gap: .45rem; flex-wrap: wrap; }
-.windows button { background: var(--td-work); color: var(--td-ink); }
+.windows { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
 .cityControls { display: flex; justify-content: space-between; align-items: center; gap: .65rem; flex-wrap: wrap; }
 .cityControls h2 { margin: 0; font-size: 1.42rem; color: var(--td-ink); }
 .cityControls h2 span { color: var(--td-muted); font-size: .75rem; }
@@ -168,7 +167,6 @@
 .summary > div { flex: 1 1 17rem; }
 .summary p { margin: 0; font-size: .86rem; }
 .summary small { color: var(--td-muted); font-size: .76rem; }
-.copy span { margin-left: .2rem; }
 .feedback, .fallback { flex: 0 0 100%; max-width: 100%; }
 .feedback:empty { position: absolute; }
 .fallback { min-height: 7rem; }
@@ -181,3 +179,16 @@
 
 .back{ margin: 0 0 .75rem; }
 .back a{ color:inherit; text-decoration:underline; text-underline-offset:.22em; font-size:.84rem; }
+.windows button { color: var(--td-button); background: var(--td-card); }
+.windows button[aria-pressed=true] { color: var(--td-on-button); background: var(--td-button); }
+.localTime { display: flex; min-height: 44px; align-items: center; gap: .3em; position: relative; width: fit-content; max-width: 100%; }
+.localTime::after { content: ""; width: .24em; height: .24em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-15%) rotate(45deg); }
+.localTime select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; opacity: 0; cursor: pointer; font: 1rem var(--font-sans); }
+.localTime:focus-within { outline: 2px solid var(--td-button); outline-offset: 3px; }
+.localTime:hover { color: var(--td-button); }
+@media (max-width: 480px) {
+  .hero { padding: 1.2rem; }
+  .hero h1 { font-size: 2.65rem; }
+  .add { width: 100%; }
+  .add select { flex: 1; }
+}

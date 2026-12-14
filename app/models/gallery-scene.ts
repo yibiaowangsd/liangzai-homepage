@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { loadCharacter, disposeObject, type ModelMode, type ModelView } from "../experience/three/character-assets";
 import { createStudioEnvironment } from "../experience/three/observatory";
+import { createFrameScheduler } from "../experience/three/render-scheduler";
 export type GalleryScene = ReturnType<typeof createGalleryScene>;
-export function createGalleryScene(canvas: HTMLCanvasElement, onFailure: () => void) {
+export function createGalleryScene(canvas: HTMLCanvasElement, onFirstFrame: () => void, onFailure: () => void) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0xe6e7e1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -36,22 +37,71 @@ export function createGalleryScene(canvas: HTMLCanvasElement, onFailure: () => v
     scene.add(floor);
     const actors = new THREE.Group();
     scene.add(actors);
-    let disposed = false, frame = 0, distance = 14;
+    let disposed = false, visible = true, distance = 14;
+    let loaded = false, firstFrame = true, needsResize = true;
+    // Never clear the WebGL drawing buffer in a ResizeObserver callback. Resize
+    // and render together, so an idle gallery cannot be left with an empty canvas.
+    function fitCanvas() {
+        const { width, height } = canvas.getBoundingClientRect();
+        if (width < 1 || height < 1) return false;
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        const halfFov = THREE.MathUtils.degToRad(17.5);
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfFov) / Math.min(1, camera.aspect)));
+        camera.updateProjectionMatrix();
+        needsResize = false;
+        return true;
+    }
+
+    // Damping only schedules another frame while OrbitControls is still moving.
+    const scheduler = createFrameScheduler({
+        requestFrame: callback => requestAnimationFrame(callback),
+        cancelFrame: handle => cancelAnimationFrame(handle),
+        canRender: () => loaded && visible && !document.hidden && !disposed,
+        continuous: () => controls.autoRotate,
+        fps: () => 60,
+        render: (_, delta) => {
+            try {
+                if (needsResize && !fitCanvas()) return;
+                controls.update(delta);
+                renderer.render(scene, camera);
+                if (firstFrame && !renderer.getContext().isContextLost()) {
+                    firstFrame = false;
+                    onFirstFrame();
+                }
+            } catch {
+                onFailure();
+            }
+        },
+    });
+    controls.addEventListener("change", scheduler.invalidate);
+    const syncVisibility = () => {
+        scheduler.sync();
+        scheduler.invalidate();
+    };
+    const visibility = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncVisibility();
+    });
+    visibility.observe(canvas.parentElement ?? canvas);
+    document.addEventListener("visibilitychange", syncVisibility);
+
     function setView(view: ModelView) {
         const angle = view === "side" ? Math.PI / 2 : view === "back" ? Math.PI : 0;
+        // Clear any remaining inertia before snapping to a named viewpoint.
+        controls.enableDamping = false;
+        controls.update(0);
+        controls.enableDamping = true;
         controls.target.set(0, 2.3, 0);
         camera.position.set(Math.sin(angle) * distance, 4.7, Math.cos(angle) * distance);
-        controls.update();
+        controls.update(0);
+        scheduler.invalidate();
     }
-    function resize() { const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height)
-        return; renderer.setSize(rect.width, rect.height, false); camera.aspect = rect.width / rect.height; camera.updateProjectionMatrix(); }
-    const observer = new ResizeObserver(resize);
+    const observer = new ResizeObserver(() => {
+        needsResize = true;
+        scheduler.invalidate();
+    });
     observer.observe(canvas);
-    setView("front");
-    resize();
-    function render() { if (disposed)
-        return; controls.update(); renderer.render(scene, camera); frame = requestAnimationFrame(render); }
-    render();
     const lost = (event: Event) => { event.preventDefault(); onFailure(); };
     canvas.addEventListener("webglcontextlost", lost);
     return {
@@ -67,6 +117,7 @@ export function createGalleryScene(canvas: HTMLCanvasElement, onFailure: () => v
             }
             models.forEach((model, index) => { model.position.x = mode === "duo" ? (index === 0 ? -1.7 : 1.7) : 0; actors.add(model); });
             distance = mode === "duo" ? 16 : 12;
+            loaded = true;
             setView("front");
         },
         setView,
@@ -76,8 +127,23 @@ export function createGalleryScene(canvas: HTMLCanvasElement, onFailure: () => v
             camera.position.copy(controls.target).add(offset.setLength(nextDistance));
             controls.update();
         },
-        setRotate(value: boolean) { controls.autoRotate = value; },
-        dispose() { if (disposed)
-            return; disposed = true; cancelAnimationFrame(frame); observer.disconnect(); canvas.removeEventListener("webglcontextlost", lost); controls.dispose(); disposeObject(scene); environment.dispose(); renderer.dispose(); },
+        setRotate(value: boolean) {
+            controls.autoRotate = value;
+            scheduler.invalidate();
+        },
+        dispose() {
+            if (disposed) return;
+            disposed = true;
+            scheduler.dispose();
+            visibility.disconnect();
+            observer.disconnect();
+            document.removeEventListener("visibilitychange", syncVisibility);
+            canvas.removeEventListener("webglcontextlost", lost);
+            controls.removeEventListener("change", scheduler.invalidate);
+            controls.dispose();
+            disposeObject(scene);
+            environment.dispose();
+            renderer.dispose();
+        },
     };
 }

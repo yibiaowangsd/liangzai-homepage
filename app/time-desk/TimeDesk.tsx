@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  buildSchedule, cities, dayMinutes, dayNote, stepMinutes, timeLabel, utcDateOf, utcStart,
+  buildSchedule, cities, dayMinutes, dayNote, findNextWindow, firstDate, lastDate, stepMinutes, timeLabel, utcDateOf, utcStart,
   type City,
 } from "./time";
 import styles from "./time-desk.module.css";
@@ -12,7 +12,7 @@ const defaults: City[] = [cities[0], cities[5], cities[6]];
 const subscribe = () => () => {};
 const getNow = () => utcDateOf(new Date());
 const getServerDate = () => "";
-const ticks = [0, 6, 12, 18, 24];
+const ticks = [0, 6, 12, 18, 23.75];
 
 export default function TimeDesk() {
   const today = useSyncExternalStore(subscribe, getNow, getServerDate);
@@ -21,6 +21,7 @@ export default function TimeDesk() {
   const [minute, setMinute] = useState(9 * 60);
   const [active, setActive] = useState<City[]>(defaults);
   const [addId, setAddId] = useState("");
+  const [noWindow, setNoWindow] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [fallback, setFallback] = useState("");
   const addField = useRef<HTMLSelectElement>(null);
@@ -37,12 +38,20 @@ export default function TimeDesk() {
   function clearCopy() {
     copyRevision.current++;
     setFeedback("");
+    setNoWindow(false);
     setFallback("");
   }
 
   function moveTo(value: number) {
     setMinute(value);
     clearCopy();
+  }
+
+  function nextWindow() {
+    const next = findNextWindow(date, active);
+    if (!next) { setNoWindow(true); return; }
+    setChosenDate(next.date);
+    moveTo(next.minute);
   }
 
   function addCity() {
@@ -82,20 +91,20 @@ export default function TimeDesk() {
       <header className={styles.hero}>
         <div className={styles.kicker}><span aria-hidden="true" /> 世界时钟 / MEETING PLANNER</div>
         <h1>时差桌<span aria-hidden="true">.</span></h1>
-        <p>定下一个时刻，让每个城市都看见自己的时间。</p>
+        <p>找一个大家都方便的见面时间。</p>
       </header>
 
       <section className={styles.panel} aria-label="选择日期和时间">
         <div className={styles.controls}>
           <label htmlFor="time-desk-date">计划日期（UTC）</label>
-          <input id="time-desk-date" type="date" min="1970-01-02" max="2099-12-30"
+          <input id="time-desk-date" type="date" min={firstDate} max={lastDate}
             value={date} onChange={event => {
               const next = event.currentTarget.value;
-              if (Number.isFinite(utcStart(next)) && next >= '1970-01-02' && next <= '2099-12-30') {
+              if (Number.isFinite(utcStart(next)) && next >= firstDate && next <= lastDate) {
                 setChosenDate(next); clearCopy();
               }
             }} />
-          <button type="button" className={styles.ghost} onClick={() => { setChosenDate(""); clearCopy(); }}>今天</button>
+          <button type="button" className={styles.ghost} onClick={() => { setChosenDate(getNow()); clearCopy(); }}>今天</button>
           <label htmlFor="time-desk-time" className={styles.readout}>
             <span>选定时刻</span><strong aria-hidden="true">{timeLabel(minute)} <small>UTC</small></strong>
           </label>
@@ -104,16 +113,22 @@ export default function TimeDesk() {
           <input id="time-desk-time" type="range" min={0} max={dayMinutes - stepMinutes} step={stepMinutes}
             value={minute} aria-valuetext={`${timeLabel(minute)} UTC`}
             onChange={event => moveTo(Number(event.currentTarget.value))} />
-          <div className={styles.ticks} aria-hidden="true">{ticks.map(tick => <span key={tick}>{String(tick).padStart(2, "0")}:00</span>)}</div>
+          <div className={styles.ticks} aria-hidden="true">{ticks.map(tick => <span key={tick}>{timeLabel(tick * 60)}</span>)}</div>
         </div>
         <div className={styles.overlap}>
-          <p><b>共同工作时段</b><span> 各地周一至周五，09:00–18:00；不计节假日。</span></p>
+          <p><b>共同工作时段</b><span> 各地周一至周五，09:00–18:00，不计节假日。</span></p>
           {schedule && schedule.windows.length > 0
             ? <div className={styles.windows}>{schedule.windows.map(window =>
-                <button type="button" key={window.start} onClick={() => moveTo(window.start)}>
+                <button type="button" key={window.start} aria-pressed={minute >= window.start && minute < window.end} onClick={() => moveTo(window.start)}>
                   {timeLabel(window.start)}–{timeLabel(window.end)} UTC
                 </button>)}</div>
-            : <p className={styles.empty} role="status">{schedule ? "这一天没有共同工作时段。" : "正在读取本机日期…"}</p>}
+            : <div className={styles.windows}>
+                <p className={styles.empty} role="status">{!schedule ? "正在读取本机日期…" : noWindow
+                  ? "在可选日期范围内，往后七天也没有共同工作时段。"
+                  : "这一天没有共同工作时段。"}</p>
+                {schedule && date < lastDate && !noWindow &&
+                  <button type="button" onClick={nextWindow}>查找未来七天的首个交集</button>}
+              </div>}
         </div>
       </section>
 
@@ -121,7 +136,7 @@ export default function TimeDesk() {
         <div className={styles.cityControls}>
           <div>
             <h2>各地时间 <span>{active.length}/5</span></h2>
-            <p>同一时刻下，按城市当地日期显示。</p>
+            <p>点任一城市的时间，其他城市会同步换算。每格 15 分钟。</p>
           </div>
           <div className={styles.add}>
             <label className={styles.sr} htmlFor="time-desk-city">选择添加城市</label>
@@ -144,7 +159,15 @@ export default function TimeDesk() {
                     onClick={() => { setActive(items => items.filter(item => item !== city)); clearCopy(); requestAnimationFrame(() => addField.current?.focus()); }}>×</button>
                 </div>
                 <h3>{city.name}</h3>
-                <div className={styles.localTime}>{timeLabel(local.minute)}</div>
+                <label className={styles.localTime}>
+                  <span aria-hidden="true">{timeLabel(local.minute)}</span>
+                  <select value={slotIndex} aria-label={`按${city.name}当地时间选择`}
+                    onChange={event => moveTo(Number(event.currentTarget.value) * stepMinutes)}>
+                    {slots.map((slot, i) => <option key={i} value={i}>
+                      {slot.date.slice(5)} {timeLabel(slot.minute)}{offsets.length > 1 ? ` (${slot.offset})` : ""}
+                    </option>)}
+                  </select>
+                </label>
                 <p className={styles.localDate}>{local.date} · 周{local.weekday}
                   {local.dayDelta !== 0 && <span>{dayNote(local.dayDelta)}</span>}
                 </p>
@@ -162,9 +185,9 @@ export default function TimeDesk() {
         <footer className={styles.summary}>
           <div>
             <p><b>{schedule && selectedText}</b>{schedule && (slotSelected ? " · 全员工作时间内" : " · 并非所有城市都在工作时间内")}</p>
-            <small>时区以浏览器内置规则为准，工作时间仅作排期参考；不上传选择。</small>
+            <small>按浏览器的时区规则换算，仅供排期参考，选择不会上传。</small>
           </div>
-          <button type="button" disabled={!schedule} className={styles.copy} onClick={copyPlan}>复制方案 <span aria-hidden="true">↗</span></button>
+          <button type="button" disabled={!schedule} className={styles.copy} onClick={copyPlan}>复制方案</button>
           <p className={styles.feedback} role="status">{feedback}</p>
           {fallback && <textarea className={styles.fallback} aria-label="可复制的会议时间方案" readOnly value={fallback} onFocus={event => event.currentTarget.select()} />}
         </footer>

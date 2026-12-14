@@ -295,3 +295,18 @@
   .nc-doc .nc-spot { padding:5px; }
   .nc-csr-format li span { display:block; margin-left:16px; }
 }
+
+/* Keep navigation in reach while reading long public keys and signatures. */
+.nc-service .nc-magnifier[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow:hidden; }
+.nc-magnifier-body { min-width:0; overflow:auto; overscroll-behavior:contain; }
+.nc-service .nc-magnifier button, .nc-service .nc-pem-actions button { min-height:44px; padding-inline:12px; }
+.nc-service .nc-sidelinks { flex-wrap:wrap; gap:4px 20px; }
+.nc-service .nc-sidelinks a { display:inline-flex; align-items:center; min-height:44px; }
+.nc-download-progress, .nc-receipt-code { font-size:14px; color:var(--nc-green); line-height:1.7; }
+.nc-download-progress { padding:10px 14px; margin:0; border-inline-start:3px solid currentColor; background:var(--nc-paper); }
+.nc-receipt-code output { user-select:all; background:color-mix(in srgb,var(--nc-green) 6%,transparent); margin-bottom:12px; }
+.nc-receipt-code [role="status"] { display:block; min-height:1.7em; }
+@media(max-width:710px) {
+  .nc-service .nc-service-form :is(input,select,textarea) { min-width:0; min-height:44px; font-size:16px; }
+  .nc-route a { padding-inline:2px; }
+}

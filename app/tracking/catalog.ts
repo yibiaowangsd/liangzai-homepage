@@ -1,3 +1,4 @@
+import { compactTerm, queryTerms } from "../research/query";
 import overview from "./data/overview.json";
 import standards from "./data/standard.json";
 import components from "./data/components.json";
@@ -81,23 +82,19 @@ function contentText(nodes: ContentNode[]): string {
   }).join("");
 }
 
-function normalize(text: string) {
-  return text.normalize("NFKC").toLowerCase().replace(/[‐‑‒–—]/g, "-").trim();
-}
-
 let searchIndex: { path: string; title: string; lead: string; body: string; page: TrackingPage }[] | undefined;
 
 export function searchTracking(query: string) {
-  const exact = normalize(query);
-  const words = exact.split(/\s+/).filter(Boolean);
+  const exact = compactTerm(query);
+  const words = queryTerms(query);
   if (!words.length) return [];
 
   searchIndex ??= Object.entries(catalog).map(([path, page]) => ({
     path,
     page,
-    title: normalize(page.title),
-    lead: normalize(page.description + " " + path.replaceAll("/", " ")),
-    body: normalize(contentText([...(page.meta ?? []), ...page.nodes])),
+    title: compactTerm(page.title),
+    lead: compactTerm(page.description + " " + path.replaceAll("/", " ")),
+    body: compactTerm(contentText([...(page.meta ?? []), ...page.nodes])),
   }));
   return searchIndex.flatMap(({ path, page, title, lead, body }) => {
     const combined = [title, lead, body].join(" ");

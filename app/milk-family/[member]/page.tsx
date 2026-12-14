@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { familyMemberPath, familyMembers } from "../../milk/family-members";
 import { getSiteLanguage } from "../../i18n/site-language";
+import { destinations } from "../../milk/family-destinations";
 import { profiles } from "../profiles";
 import "../milk-family.css";
 
@@ -36,6 +37,7 @@ export default async function MilkFamilyProfile({ params }: ProfilePageProps) {
   if (!character) notFound();
   const { locale, messages } = await getSiteLanguage();
   const profile = profiles[character.id];
+  const destination = destinations[character.id];
   const previous = familyMembers[(index + familyMembers.length - 1) % familyMembers.length];
   const next = familyMembers[(index + 1) % familyMembers.length];
 
@@ -58,11 +60,31 @@ export default async function MilkFamilyProfile({ params }: ProfilePageProps) {
             <div><dt>标志造型</dt><dd>{profile.look}</dd></div>
             <div><dt>奶家小记</dt><dd>{profile.story}</dd></div>
           </dl>
-          {character.id === "naiwa" && <Link className="milk-link mf-story" href="/archive#naiwa">读奶蛙和量仔的故事</Link>}
+          <div className="mf-story">
+            {character.id === "naiwa" && <>
+              <Link className="milk-link" href="/archive#naiwa">读奶蛙和量仔的故事</Link>
+              <Link className="milk-link" href="/naiwa-certificate">签发奶蛙证书</Link>
+            </>}
+            {destination && <Link className="milk-link" prefetch={false} href={destination.href}>
+              和{character.name}一起看{destination.thought}
+              {destination.href.startsWith("https://") && <span aria-label="外部网站"> ↗</span>}
+            </Link>}
+            {character.id === "nai-ning" && <Link className="milk-link" href="/play">和奶宁一起逛游乐场</Link>}
+            {character.id === "nai-chen" && <Link className="milk-link" href="/pixel-postcard">和奶晨画一张明信片</Link>}
+          </div>
         </article>
         <nav className="mf-neighbors" aria-label="浏览奶家角色">
           <Link href={familyMemberPath(previous.id)}><span>← 上一位</span><strong>{previous.name}</strong></Link>
           <Link href={familyMemberPath(next.id)}><span>下一位 →</span><strong>{next.name}</strong></Link>
+        </nav>
+        <nav className="mf-cast" aria-label="奶家合影册">
+          {familyMembers.map(item => (
+            <Link key={item.id} href={familyMemberPath(item.id)} prefetch={false}
+              aria-current={item.id === character.id ? "page" : undefined}>
+              <img src={item.image} width={item.width} height={item.height} alt="" loading="lazy" decoding="async" />
+              <span>{item.name}</span>
+            </Link>
+          ))}
         </nav>
       </div>
     </main>

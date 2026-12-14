@@ -83,3 +83,24 @@ export function dayNote(delta: number) {
   if (delta === 1) return '次日';
   return '同日';
 }
+
+export const firstDate = "1970-01-02";
+export const lastDate = "2099-12-30";
+
+// Look up the next common window on demand. Offsets and local weekdays may
+// change before the window opens, even within one UTC day.
+export function findNextWindow(date: string, selected: readonly City[]) {
+  const base = utcStart(date);
+  if (!Number.isFinite(base) || !selected.length) return null;
+  for (let n = 1; n <= 7; n++) {
+    const day = base + n * dayMinutes * minuteMs;
+    const nextDate = utcDateOf(new Date(day));
+    if (nextDate > lastDate) return null;
+    for (let minute = 0; minute < dayMinutes; minute += stepMinutes) {
+      if (selected.every(city => localAt(day, minute, city.id).working)) {
+        return { date: nextDate, minute };
+      }
+    }
+  }
+  return null;
+}

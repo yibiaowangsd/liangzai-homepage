@@ -66,3 +66,32 @@ html .cinematic-arsenal .silver-button { border-radius: 999px; background: var(-
   html .cinematic-arsenal .algorithm-directory-grid article { transition: none; }
   html .cinematic-arsenal .algorithm-directory-grid article:hover { transform: none; }
 }
+
+/* Parameter choices can be tapped as well as dragged. */
+html .cinematic-arsenal .parameter-bench { row-gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); }
+html .cinematic-arsenal .bench-control label,
+html .cinematic-arsenal .bench-readout span { font: 600 14px/1.5 var(--font-sans); }
+html .cinematic-arsenal .bench-readout strong { font-size: clamp(15px, 1.3vw, 20px); overflow-wrap: anywhere; }
+html .cinematic-arsenal .bench-readout p { padding: clamp(8px, 1vw, 15px); min-width: 0; }
+.bench-control button {
+  min-height: 44px;
+  min-width: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--milk-dim);
+  cursor: pointer;
+  font: 600 15px/1 var(--milk-mono);
+}
+.bench-control button[aria-pressed="true"] { color: var(--milk-accent); text-decoration: underline; text-underline-offset: 5px; }
+.bench-actions { grid-column: 1/-1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; }
+.bench-actions a { display: inline-flex; align-items: center; min-height: 44px; white-space: normal; text-wrap: balance; }
+.bench-actions a:not(.milk-button) { color: var(--milk-accent); text-underline-offset: 4px; }
+html .cinematic-arsenal #weapons { scroll-margin-top: calc(var(--site-header-height, 72px) + 70px); }
+@media (max-width: 1120px) {
+  html .cinematic-arsenal .parameter-bench { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  html .cinematic-arsenal .arsenal-section-head span:only-child { display: inline-flex; }
+  html .cinematic-arsenal .weapon-tabs { margin-top: 20px; }
+  html .cinematic-arsenal .bench-actions .milk-button { width: 100%; padding: 12px; font-size: 14px; text-align: center; white-space: normal; }
+}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { checkSitePixels } from './check-site-pixels.mjs';
+import { checkProjectJourneys } from './check-project-journeys.mjs';
 import { checkTheatre } from './check-theatre.mjs';
 import { createServer } from 'node:http';
 import { mkdir, readFile, stat } from 'node:fs/promises';
@@ -14,6 +15,7 @@ const items = edition.items.map((item, index) => ({
 }));
 function newsResponse(input) {
   const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+  if (url.pathname.endsWith('/search')) return Response.json({ data: [], meta: { total: 0 } });
   if (url.pathname.endsWith('/featured')) return Response.json({ edition_date: edition.date, data: items.slice(0, 6) });
   if (url.pathname.endsWith('/editions')) {
     const topics = Object.groupBy(items, item => item.category);
@@ -64,9 +66,20 @@ const viewports = [
   { width: 2560, height: 1440 },
   { width: 3440, height: 1440 }, { width: 3840, height: 2160 },
 ];
-const routes = ['/', '/pqc-practice/index.html', '/pqc-practice/audit.html', '/news', `/news/${items[0].slug}`, '/about', '/models', '/storybook', '/archive', '/pqc-arsenal'];
+// A fast, offline pass for the project directory and the pages it links to.
+const journeysOnly = process.argv.includes('--journeys');
+const projectsOnly = journeysOnly || process.argv.includes('--projects');
+const engines = process.env.CHROMIUM_PATH
+  ? { chromium: { launch: () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH }) } }
+  : { chromium, firefox, webkit };
+const routes = projectsOnly ? [
+  '/', '/play', '/pet', '/daily-play', '/pixel-postcard', '/sidequests', '/sound-room', '/time-desk',
+  '/wo', '/naiwa-certificate', '/pqc-practice/index.html', '/pqc-arsenal', '/research', '/topics',
+  '/tracking', '/news', `/news/${items[0].slug}`, '/archive', '/milk-family/nai-bo', '/models', '/storybook', '/about',
+  '/?world=town', '/?world=origami', '/?world=paper', '/?world=radio', '/?style=pixel',
+] : ['/', '/pqc-practice/index.html', '/pqc-practice/audit.html', '/news', `/news/${items[0].slug}`, '/about', '/models', '/storybook', '/archive', '/pqc-arsenal'];
 const contentSelectors = {
-  '/': '.v4-hero, .v4-proof, .v4-stage',
+  '/': '.v4-hero, .project-index, .v4-stage',
   '/pqc-practice/index.html': '.practice-layout',
   '/pqc-practice/audit.html': '.audit-table-scroll',
   '/news': '.front-page, .edition, .news-pagination, .news-method-note',
@@ -185,25 +198,31 @@ const failures = [];
 let checked = 0;
 try {
   // Fail early on the changed journeys before the full responsive matrix.
-  for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
+  if (!projectsOnly) for (const [name, engine] of Object.entries(engines)) {
     const browser = await engine.launch();
     try { await checkSitePixels(browser, base); await checkTheatre(browser, base); await checkRestoredAbout(browser, name); } finally { await browser.close(); }
   }
-  for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
+  for (const [name, engine] of Object.entries(engines)) {
     const browser = await engine.launch();
     try {
-      const context = await browser.newContext({ reducedMotion: 'reduce' });
-      await context.route('https://api.wangyibiao.com/api/news/**', async route => {
-        const response = newsResponse(route.request().url());
-        await route.fulfill({ status: response.status, contentType: 'application/json', body: await response.text() });
-      });
+      async function offlineContext() {
+        const context = await browser.newContext({ reducedMotion: 'reduce' });
+        await context.route('https://api.wangyibiao.com/api/news/**', async route => {
+          const response = newsResponse(route.request().url());
+          await route.fulfill({ status: response.status, contentType: 'application/json', body: await response.text() });
+        });
+        return context;
+      }
+      const context = await offlineContext();
       const page = await context.newPage();
-      for (const path of routes) {
+      page.on('pageerror', error => failures.push(`${name} ${page.url()}: ${error.message}`));
+      for (const path of journeysOnly ? [] : routes) {
         await page.setViewportSize({ width: 1440, height: 900 });
         const response = await page.goto(base + path, { waitUntil: 'networkidle' });
         assert.equal(response.status(), 200, `${name} ${path} loads`);
         await page.locator('header.site-chrome').waitFor();
         for (const viewport of viewports) {
+          if (projectsOnly && ![320, 390, 768, 1024, 1440].includes(viewport.width)) continue;
           await page.setViewportSize(viewport);
           await page.evaluate(() => document.fonts.ready);
           await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -245,7 +264,7 @@ try {
                   actions: rect(document.querySelector('.v4-hero .v4-cta')),
                   foot: rect(document.querySelector('.v4-cue')),
                   hero: rect(document.querySelector('.v4-hero')),
-                  overviewTop: document.querySelector('.v4-proof').getBoundingClientRect().top + window.scrollY,
+                  overviewTop: document.querySelector('.project-index').getBoundingClientRect().top + window.scrollY,
                   primaryDecoration: getComputedStyle(document.querySelector('.v4-hero .milk-button'), '::after').content,
                   bubbleLabel: document.querySelector('.mk-bubble a').textContent,
                 } : null,
@@ -265,7 +284,7 @@ try {
               assert.ok(layout.content[0].width <= 928, 'article line length grows without a reading limit');
               assert.ok(layout.content[0].width >= Math.min(240, layout.width - 40), 'article reading column is too narrow');
             }
-            if (viewport.width >= 1280 && !path.startsWith('/news/')) {
+            if (!projectsOnly && viewport.width >= 1280 && !path.startsWith('/news/')) {
               assert.ok(layout.content.length > 0, 'page content is missing');
               for (const block of layout.content) {
                 const maxInset = layout.width * .055;
@@ -299,21 +318,21 @@ try {
               assert.ok(layout.identity.left >= -1 && layout.identity.right <= layout.width + 1, 'identity card leaves the screen');
               assert.ok(layout.identity.content.every(text => text.left >= layout.identity.left && text.right <= layout.identity.right && text.top >= layout.identity.top && text.bottom <= layout.identity.bottom), 'identity card clips its text or links');
             }
-            if (viewport.width === 320 || viewport.width === 1440) {
-              const slug = path === '/' ? 'home' : path.replaceAll('/', '-').replace(/^-/, '');
+            if (viewport.width === 320 || viewport.width === 1440 || (projectsOnly && viewport.width === 390)) {
+              const slug = path === '/' ? 'home' : path.replace(/[^a-z0-9.-]+/gi, '-').replace(/^-/, '');
               await page.screenshot({ path: `${output}/${name}-${slug}-${viewport.width}.png` });
-              if (path === '/') {
+              if (path === '/' || path === '/?style=pixel') {
                 // A full-page screenshot must contain loaded art, including the
                 // scenes beyond the viewport that intentionally use lazy images.
-                for (const artwork of await page.locator('.portal-home img[loading="lazy"]').all()) await artwork.scrollIntoViewIfNeeded();
-                await page.waitForFunction(() => [...document.querySelectorAll('.portal-home img[loading="lazy"]')].every(img => img.complete && img.naturalWidth > 0));
+                for (const artwork of await page.locator('.v4 img[loading="lazy"]').all()) await artwork.scrollIntoViewIfNeeded();
+                await page.waitForFunction(() => [...document.querySelectorAll('.v4 img[loading="lazy"]')].every(img => img.complete && img.naturalWidth > 0));
                 await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
                 await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-                await page.screenshot({ path: `${output}/${name}-home-full-${viewport.width}.jpg`, fullPage: true, type: 'jpeg', quality: 75 });
+                await page.screenshot({ path: `${output}/${name}-${slug}-full-${viewport.width}.jpg`, fullPage: true, type: 'jpeg', quality: 75 });
               }
             }
             if (viewport.width === 3840 && ['/', '/pqc-practice/index.html', '/news'].includes(path)) {
-              const slug = path === '/' ? 'home' : path.replaceAll('/', '-').replace(/^-/, '');
+              const slug = path === '/' ? 'home' : path.replace(/[^a-z0-9.-]+/gi, '-').replace(/^-/, '');
               await page.screenshot({ path: `${output}/${name}-${slug}-3840.jpg`, type: 'jpeg', quality: 80 });
               console.log(`${label}: content widths ${layout.content.map(block => Math.round(block.width)).join(', ')}`);
             }
@@ -322,11 +341,12 @@ try {
             const overflow = await page.evaluate(() => [...document.querySelectorAll('body *')]
               .filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > document.documentElement.clientWidth + 1; })
               .slice(0, 10).map(el => ({ tag: el.tagName, id: el.id, class: el.className, right: el.getBoundingClientRect().right, width: el.getBoundingClientRect().width, position: getComputedStyle(el).position })));
-            const slug = path === '/' ? 'home' : path.replaceAll('/', '-').replace(/^-/, '');
+            const slug = path === '/' ? 'home' : path.replace(/[^a-z0-9.-]+/gi, '-').replace(/^-/, '');
             await page.screenshot({ path: `${output}/failed-${name}-${slug}-${viewport.width}.png` });
             failures.push(`${label}: ${error.message}; overflow=${JSON.stringify(overflow)}`);
           }
         }
+        if (projectsOnly) continue;
         await page.setViewportSize({ width: 320, height: 568 });
         await page.getByRole('button', { name: '打开显示设置', exact: true }).click();
         const settings = page.locator('.site-settings-panel');
@@ -344,6 +364,15 @@ try {
         assert.equal(await settings.locator('select, button').first().evaluate(control => control === document.activeElement), true, 'ArrowDown focuses the first setting');
         await page.locator('.brand').click();
         await settings.waitFor({ state: 'hidden' });
+      }
+      if (projectsOnly) {
+        await context.close();
+        const journeys = await offlineContext();
+        const testPage = await journeys.newPage();
+        testPage.on('pageerror', error => failures.push(`${name} ${testPage.url()}: ${error.message}`));
+        await checkProjectJourneys(testPage, base, output, name);
+        await journeys.close();
+        continue;
       }
       await page.goto(base, { waitUntil: 'networkidle' });
       const styles = page.getByRole('combobox', { name: '首页风格' });
@@ -373,15 +402,9 @@ try {
         assert.equal(await page.locator('dialog[open]').count(), 0, `${name} ${href}: search stays open after navigation`);
         assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', `${name} ${href}: scroll lock survives navigation`);
       }
-      await page.getByRole('button', { name: '播放序幕', exact: true }).click();
-      await page.locator('.cinema-entrance[open]').waitFor();
-      await page.keyboard.press('Space');
-      await page.locator('.cinema-entrance[open]').waitFor({ state: 'hidden' });
-      assert.equal(await page.evaluate(() => document.activeElement?.textContent), '播放序幕', 'replay restores keyboard focus');
-      assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', 'intro leaves the page locked');
-      await page.getByRole('link', { name: '浏览本期精选', exact: true }).click();
-      await page.waitForFunction(() => location.hash === '#signal');
-      assert.ok(await page.locator('#signal').isVisible());
+      await page.locator('.v4-cue').click();
+      await page.waitForFunction(() => location.hash === '#projects');
+      assert.ok(await page.locator('#projects').isVisible());
       await page.goto(base + '/pqc-arsenal', { waitUntil: 'networkidle' });
       await page.getByRole('searchbox').fill('ML-KEM');
       assert.equal(await page.locator('.algorithm-directory-grid article').count(), 1);
@@ -394,7 +417,7 @@ try {
       await page.goto(base + '/observatory?form=wave', { waitUntil: 'networkidle' });
       assert.equal(new URL(page.url()).pathname, '/');
       await context.close();
-      console.log(`${name}: responsive routes, centered footer, settings dropdown, search, themes, intro, chapter anchors, catalog, story and model controls checked`);
+      console.log(`${name}: responsive routes, centered footer, settings dropdown, search, themes, project anchors, catalog, story and model controls checked`);
     } finally {
       await browser.close();
     }
@@ -404,5 +427,5 @@ try {
   await new Promise(resolve => server.close(resolve));
   globalThis.fetch = nativeFetch;
 }
-console.log(`${checked} viewport/route/engine combinations passed`);
+if (!journeysOnly) console.log(`${checked} viewport/route/engine combinations passed`);
 assert.deepEqual(failures, [], failures.join('\n'));

@@ -167,13 +167,14 @@ export default async function NewsPage({
   const heroStories = newest
     ? selectHighlights(newest.topics, category ? [category] : editionCategories)
     : [];
+  const availableSections = editionCategories.filter(key => newest?.topics[key]?.length);
   const heroLead = heroStories[0];
   const heroSide = heroStories.slice(1);
 
   const makeHref = (pageNumber: number, nextCategory = category) =>
     newsListingHref({ page: pageNumber, category: nextCategory });
   const listingHref = newsListingHref({ page: meta.page, category, date });
-  const categoryHref = (nextCategory?: string) => newsListingHref({ page: 1, category: nextCategory, date });
+  const categoryHref = (nextCategory?: string) => newsListingHref({ page: 1, category: nextCategory, date: date || (meta.page > 1 ? selectedDate : undefined) });
 
   const paginationPages = Array.from(
     { length: meta.totalPages },
@@ -240,6 +241,13 @@ export default async function NewsPage({
         </section>
       ) : (
         <>
+          {!category && availableSections.length > 1 && (
+            <nav className="edition-jumps" aria-label="直达本期栏目">
+              {availableSections.map(key => <a key={key} href={"#" + key}>
+                {categoryLabels[key] || key}<span>{newest.topics[key].length}</span>
+              </a>)}
+            </nav>
+          )}
           {heroLead && category !== "flash" && <section className="front-page">
             <article className="lead-story">
               <Link
@@ -319,7 +327,9 @@ export default async function NewsPage({
                     items={edition.topics[key] || []}
                   />
                 ))}
-                {category === "flash" && !edition.topics.flash?.length && <p className="flash-empty">本期暂无快讯，可切换其他栏目或日期继续阅读。</p>}
+                {category && !edition.topics[category]?.length && <p className="flash-empty">
+                  本期暂无{categoryLabels[category]}。<Link href={newsListingHref({ page: 1, date: edition.date })}>查看本期其他栏目</Link>
+                </p>}
               </section>
             ))}
           </div>

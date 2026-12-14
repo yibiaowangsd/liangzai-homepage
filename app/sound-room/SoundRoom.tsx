@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createSoundEngine, type Mix, type SoundKey } from "./audio";
-import { displayTime, durations, remainingUntil } from "./clock";
+import { displayTime, durations, remainingUntil, restoreClock } from "./clock";
 import styles from "./room.module.css";
 
 const sources: { id: SoundKey; name: string; detail: string; index: string }[] = [
@@ -18,6 +18,7 @@ const mixes: { label: string; settings: Mix }[] = [
   { label: "山间小屋", settings: { rain: 17, wind: 32, waves: 0, ember: 83 } },
 ];
 const storageKey = "liangzai:sound-room:v1";
+const timerKey = "liangzai:sound-room:timer:v1";
 const defaultMix = mixes[0].settings;
 
 function readSettings(): { mix: Mix; volume: number } {
@@ -53,6 +54,15 @@ export default function SoundRoom() {
       const settings = readSettings();
       setMix(settings.mix);
       setVolume(settings.volume);
+      try {
+        const restored = restoreClock(window.sessionStorage.getItem(timerKey), Date.now());
+        if (restored) {
+          setMinutes(restored.minutes);
+          setDeadline(restored.deadline);
+          setRemaining(restored.remaining);
+          setFinished(restored.remaining === 0);
+        }
+      } catch { /* Storage can be disabled. */ }
       setLoaded(true);
     });
     return () => {
@@ -69,10 +79,19 @@ export default function SoundRoom() {
     try { window.localStorage.setItem(storageKey, JSON.stringify({ mix, volume })); } catch { /* optional */ }
   }, [mix, volume, loaded]);
 
+  // Only persist a deadline while running. A refresh never restarts the audio.
+  const held = deadline === null ? remaining : 0;
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      window.sessionStorage.setItem(timerKey, JSON.stringify({ minutes, deadline, remaining: held }));
+    } catch { /* The clock still works without persistence. */ }
+  }, [loaded, minutes, deadline, held]);
+
   useEffect(() => {
     if (deadline === null) return;
     const tick = () => {
-      const left = remainingUntil(deadline, Date.now());
+      const left = Math.min(minutes * 60_000, remainingUntil(deadline, Date.now()));
       setRemaining(left);
       if (left === 0) {
         setDeadline(null);
@@ -85,7 +104,7 @@ export default function SoundRoom() {
       window.clearInterval(handle);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [deadline]);
+  }, [deadline, minutes]);
 
   async function toggleAudio() {
     if (pending.current) return;
@@ -105,7 +124,7 @@ export default function SoundRoom() {
         if (alive.current) setPlaying(true);
       }
     } catch {
-      if (alive.current) setMessage("暂时无法播放。请重试；你仍然可以使用计时器。");
+      if (alive.current) setMessage("暂时无法播放。请重试，计时器仍可使用。");
     } finally {
       pending.current = false;
       if (alive.current) setBusy(false);
@@ -121,7 +140,7 @@ export default function SoundRoom() {
 
   function toggleTimer() {
     if (deadline !== null) {
-      const left = remainingUntil(deadline, Date.now());
+      const left = Math.min(minutes * 60_000, remainingUntil(deadline, Date.now()));
       setRemaining(left);
       setFinished(left === 0);
       setDeadline(null);
@@ -133,6 +152,10 @@ export default function SoundRoom() {
     setDeadline(Date.now() + left);
   }
   const activeMix = mixes.findIndex(preset => sources.every(({ id }) => mix[id] === preset.settings[id]));
+  const soundStatus = !playing ? "当前静音，点播放才出声"
+    : !volume ? "总音量为零，调高即可听到声音"
+    : sources.every(({ id }) => !mix[id]) ? "所有声道都为零，选择预设或调高任一声道"
+    : activeMix === -1 ? "正在播放自定义混音" : `正在播放「${mixes[activeMix].label}」`;
   const progress = Math.max(0, Math.min(100, 100 * (1 - remaining / (minutes * 60_000))));
 
   return (
@@ -142,14 +165,14 @@ export default function SoundRoom() {
         <header className={styles.hero}>
           <p className={styles.kicker}><span /> 给自己留一点空白</p>
           <h1>声音角落</h1>
-          <p className={styles.lede}>把雨、风、浪和火调成你的背景声。想安静地做一件事，就开一段计时。</p>
+          <p className={styles.lede}>调一段雨声、海浪或炉火，陪自己专注一会儿。</p>
           <div className={styles.signal} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
         </header>
         <div className={styles.workspace}>
           <section className={styles.panel} aria-labelledby="mix-title">
-            <div className={styles.panelHeading}><div><p>01 / SOUNDSCAPE</p><h2 id="mix-title">调一调</h2></div><button type="button" className={styles.primary} disabled={busy} onClick={toggleAudio}>{playing ? "暂停声音" : "播放声音"}</button></div>
-            <p className={styles.status} role="status">{message || (playing ? "声音正在播放" : "当前静音，点播放才出声")}</p>
-            <div className={styles.pills} aria-label="声音预设">{mixes.map((preset, index) => <button type="button" aria-pressed={index === activeMix} key={preset.label} onClick={() => setMix(preset.settings)}>{preset.label}</button>)}</div>
+            <div className={styles.panelHeading}><div><p>01 / SOUNDSCAPE</p><h2 id="mix-title">调一调</h2></div><button type="button" className={styles.primary} disabled={busy || !loaded} onClick={toggleAudio}>{playing ? "暂停声音" : "播放声音"}</button></div>
+            <p className={styles.status} role="status">{message || soundStatus}</p>
+            <div className={styles.pills} role="group" aria-label="声音预设">{mixes.map((preset, index) => <button type="button" aria-pressed={index === activeMix} key={preset.label} onClick={() => setMix(preset.settings)}>{preset.label}</button>)}</div>
             <div className={styles.channels}>
               {sources.map(({ id, name, detail, index }) => <label className={styles.channel} key={id}>
                 <span className={styles.channelIntro}><small>{index}</small><strong>{name}</strong><span>{detail}</span></span>
@@ -165,14 +188,14 @@ export default function SoundRoom() {
           </section>
           <section className={styles.panel + " " + styles.timer} aria-labelledby="timer-title">
             <div className={styles.panelHeading}><div><p>02 / FOCUS TIMER</p><h2 id="timer-title">专注一会</h2></div></div>
-            <div className={styles.pills} aria-label="计时时长">{durations.map(value => <button type="button" key={value} aria-pressed={minutes === value} onClick={() => selectDuration(value)}>{value} 分</button>)}</div>
+            <div className={styles.pills} role="group" aria-label="计时时长">{durations.map(value => <button type="button" key={value} aria-pressed={minutes === value} onClick={() => { if (value !== minutes) selectDuration(value); }}>{value} 分</button>)}</div>
             <p className={styles.clock} role="timer" aria-label="剩余时间">{displayTime(remaining)}</p>
             <progress className={styles.progress} aria-label="计时进度" max={100} value={progress} />
-            <div className={styles.timerActions}><button type="button" className={styles.primary} onClick={toggleTimer}>{deadline !== null ? "暂停计时" : finished ? "再来一段" : remaining < minutes * 60_000 ? "继续计时" : "开始计时"}</button><button className={styles.reset} type="button" onClick={() => selectDuration(minutes)}>重置</button></div>
-            <p className={styles.status} role="status">{finished ? "时间到。起来走两步，或者再留一段给自己。" : "计时与声音独立，时间到不会突然响铃。"}</p>
+            <div className={styles.timerActions}><button type="button" className={styles.primary} disabled={!loaded} onClick={toggleTimer}>{deadline !== null ? "暂停计时" : finished ? "再来一段" : remaining < minutes * 60_000 ? "继续计时" : "开始计时"}</button><button className={styles.reset} type="button" onClick={() => selectDuration(minutes)}>重置</button></div>
+            <p className={styles.status} role="status">{finished ? "时间到。起来走两步，或者再留一段给自己。" : "计时与声音独立，时间到不会响铃。"}</p>
           </section>
         </div>
-        <footer className={styles.local}><span>无需账号 · 无需麦克风 · 音频在本机合成</span><span>混音设置只存当前浏览器；手机锁屏可能暂停声音。</span></footer>
+        <footer className={styles.local}><span>无需账号 · 无需麦克风 · 音频在本机合成</span><span>混音保存在本机，计时进度仅在当前标签页保留。锁屏可能暂停声音。</span></footer>
       </div>
     </main>
   );

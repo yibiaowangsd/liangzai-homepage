@@ -33,7 +33,11 @@ export default function Archive() {
             <dl className="ar-stats">
               {[["型号", "Q–∞"], ["盟友", "奶蛙"], ["宿敌", "SHOR"], ["状态", "在线"]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}
             </dl>
-            <div className="ar-actions"><Link href="/storybook" className="milk-button">进入他的宇宙冒险</Link><a href="#naiwa" className="milk-link">下一份：奶蛙</a></div>
+            <div className="ar-actions">
+              <Link href="/storybook?page=4" className="milk-button">看量仔苏醒</Link>
+              <Link href="/models?character=liangzai" className="milk-link">转动量仔模型</Link>
+              <a href="#naiwa" className="milk-link">下一份档案 · 奶蛙</a>
+            </div>
           </div>
           <figure className="ar-portrait" data-tone="pale">
             <span className="ar-verb milk-display" aria-hidden="true">量</span>
@@ -70,6 +74,11 @@ export default function Archive() {
               <dl className="ar-stats">
                 {[["型号", "N–240"], ["盟友", "量仔"], ["口粮", "温牛奶"], ["状态", "守着"]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}
               </dl>
+              <div className="ar-actions">
+                <Link href="/storybook?page=6" className="milk-button" data-tone="butter">看奶蛙登场</Link>
+                <Link href="/models?character=naiwa" className="milk-link">转动奶蛙模型</Link>
+                <Link href="/milk-family/naiwa" className="milk-link">认识奶家成员</Link>
+              </div>
             </div>
           </div>
           <div className="ar-bio ar-bio-second">

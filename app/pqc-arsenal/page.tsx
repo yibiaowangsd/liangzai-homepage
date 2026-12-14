@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description: "跟随量仔从零理解 ML-KEM、ML-DSA、SLH-DSA 与 FN-DSA。",
 };
 
-export default function PqcArsenalPage() {
-  return <ArsenalLab />;
+export default async function PqcArsenalPage({ searchParams }: {
+  searchParams: Promise<{ algorithm?: string; variant?: string }>;
+}) {
+  const { algorithm, variant } = await searchParams;
+  return <ArsenalLab key={`${algorithm}-${variant}`} algorithm={algorithm} variant={variant} />;
 }

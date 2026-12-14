@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import "./Origami.css";
 
 /* Papercraft plan: four familiar time stops printed on 220 gsm warm-ivory stock.
@@ -91,14 +91,52 @@ function PaperScene({ scene }: { scene: Scene }) {
 export default function Origami() {
   const [index, setIndex] = useState(0);
   const [isOpen, setOpen] = useState(true);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const chapter = chapters[index];
+
+  useEffect(() => {
+    function restorePage() {
+      const page = chapters.findIndex(item => `#fold-${item.id}` === window.location.hash);
+      if (page === -1) return;
+      setIndex(page);
+      setOpen(true);
+    }
+    const frame = requestAnimationFrame(restorePage);
+    window.addEventListener("hashchange", restorePage);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", restorePage);
+    };
+  }, []);
+
   function select(next: number) {
+    if (!chapters[next]) return;
     setIndex(next);
     setOpen(true);
+    // Keep a bookmark for sharing and browser Back without adding a history entry per page.
+    const url = new URL(window.location.href);
+    url.hash = `fold-${chapters[next].id}`;
+    window.history.replaceState(window.history.state, "", url);
+  }
+
+  function turnWithKeys(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const next = event.key === "ArrowLeft" ? index - 1 : event.key === "ArrowRight" ? index + 1 : null;
+    if (next === null || !chapters[next]) return;
+    event.preventDefault();
+    select(next);
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest(".ori-chapters")) {
+      event.currentTarget.querySelectorAll<HTMLButtonElement>(".ori-chapters button")[next]?.focus({ preventScroll: true });
+    } else if (event.target.closest(".ori-pagination") && (next === 0 || next === chapters.length - 1)) {
+      // Focus the remaining action at the end stops, without jumping back to the top of the book.
+      const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>(".ori-pagination button");
+      buttons[next === 0 ? 1 : 0]?.focus({ preventScroll: true });
+    }
   }
   return (
     <main id="main-content" className="origami-home" data-chapter={chapter.id}>
-      <div className="ori-worktable">
+      <div className="ori-worktable" onKeyDown={turnWithKeys}>
         <header className="ori-masthead">
           <div className="ori-edition"><b aria-hidden="true">✳</b><span>量仔与奶蛙<br />手制立体书</span></div>
           <h1>奶家折纸册</h1>
@@ -123,7 +161,24 @@ export default function Origami() {
           </div>
           <figure className="ori-artleaf" data-open={isOpen}>
             <span className="ori-print-tag">CUT · FOLD · OPEN</span>
-            <div id="ori-fold-stage" className="ori-stage"><PaperScene key={chapter.id} scene={chapter.id} /></div>
+            <div
+              id="ori-fold-stage"
+              className="ori-stage"
+              onTouchStart={({ touches }) => {
+                swipe.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
+              }}
+              onTouchCancel={() => { swipe.current = null; }}
+              onTouchEnd={({ changedTouches }) => {
+                const start = swipe.current;
+                swipe.current = null;
+                if (!start || !changedTouches.length) return;
+                const dx = changedTouches[0].clientX - start.x;
+                const dy = changedTouches[0].clientY - start.y;
+                if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.5) select(index - Math.sign(dx));
+              }}
+            >
+              <PaperScene key={chapter.id} scene={chapter.id} />
+            </div>
             <figcaption>
               <span>纸景 {String(index + 1).padStart(2, "0")} <strong>{chapter.name}</strong></span>
               <button type="button" aria-controls="ori-fold-stage" aria-expanded={isOpen} onClick={() => setOpen((value) => !value)}>
@@ -132,9 +187,9 @@ export default function Origami() {
             </figcaption>
           </figure>
         </div>
-        <div className="ori-pagination" aria-label="翻页">
+        <div className="ori-pagination" role="group" aria-label="翻页">
           <button type="button" disabled={index === 0} onClick={() => select(index - 1)}>← 上一页</button>
-          <span>第 {index + 1} 页 · 奶家手制</span>
+          <span className="ori-hint"><span>方向键翻页</span><span>轻扫纸景翻页</span></span>
           <button type="button" disabled={index === chapters.length - 1} onClick={() => select(index + 1)}>下一页 →</button>
         </div>
       </div>

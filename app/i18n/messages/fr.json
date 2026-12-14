@@ -2,6 +2,7 @@
   "chrome": {
     "brand": { "name": "Liangzai", "tagline": "Actualité tech et expériences pratiques", "home": "Accueil de Liangzai", "skip": "Aller au contenu principal" },
     "nav": { "label": "Navigation principale", "home": "Accueil" },
+    "directory": {"title": "Les projets", "read": "Lecture", "lab": "Labo crypto", "tools": "Outils", "play": "Jeux", "story": "Histoires"},
     "homeStyles": {"button": "Style", "label": "Style de la page d’accueil", "original": "Original", "town": "Village du lait", "paper": "Gazette du matin", "radio": "Radio Lait", "origami": "Livre animé"},
     "settings": {
       "shakespeare": "Théâtre Shakespeare",
@@ -54,6 +55,7 @@
     }
   },
   "home": {
+    "opening": {"headline": "Crypto post-quantique", "intro": "Je suis Yibiao et je travaille sur la cryptographie post-quantique et les protocoles sécurisés. Lisez la sélection du jour, testez un algorithme ou demandez un certificat à Naiwa.", "news": "Lire la sélection", "tryIt": "Choisissez un algorithme pour le tester au labo", "algorithm": "Algorithme", "publicKey": "Clé publique", "output": "Chiffré ou signature", "experiment": "Essayez un des 18 jeux de paramètres du NIST. Modifiez un octet puis comparez les résultats de la décapsulation ou de la vérification.", "schedule": "Chaque matin à {time}"},
     "metadata": {
       "title": "Liangzai · Actualités et bulletins tech", "siteName": "Yibiao · Liangzai",
       "description": "Suivez chaque jour les algorithmes, les protocoles et la migration post-quantiques, les normes, la cybersécurité, l’IA et l’appel NGCC en cryptographie à clé publique. Consultez les sources et essayez de vrais algorithmes dans le labo.",

@@ -22,9 +22,12 @@ const focus = [
   { id: "engineering", verb: "合" },
 ] as const;
 const projects = [
-  { id: "home", href: "/" },
-  { id: "algorithms", href: "/pqc-arsenal" },
-  { id: "lab", href: "/pqc-practice" },
+  { id: "home", href: "/", art: "characters-v2/arsenal-liangzai-clean" },
+  { id: "algorithms", href: "/pqc-arsenal", art: "pqc/ml-kem-studio-v2" },
+  { id: "lab", href: "/pqc-practice", art: "naiwa/key" },
+  { href: "/naiwa-certificate", art: "naiwa-post/ca-v1" },
+  { href: "/storybook", art: "book-v2/00-cover" },
+  { href: "/play", art: "naiwa/peek" },
 ] as const;
 
 export default async function About() {
@@ -89,10 +92,17 @@ export default async function About() {
 
         <section id="projects" className="ab-section" aria-labelledby="projects-title">
           <header className="ab-head" data-reveal><p className="milk-time"><b>{about.projects.kicker}</b>{about.projects.label}</p><h2 id="projects-title" className="milk-display">{about.projects.title}</h2><p>{about.projects.description}</p></header>
-          <div className="ab-projects">{projects.map(({ id, href }) => {
+          <div className="ab-projects">{projects.map(project => {
+            const { href, art } = project;
             const Tag = href === "/pqc-practice" ? "a" : Link;
-            const copy = about.projects[id];
-            return <Tag href={href} key={id} data-reveal><h3 className="milk-display">{copy.title}</h3><p>{copy.description}</p><span>{copy.action}<i aria-hidden="true">→</i></span></Tag>;
+            const copy = "id" in project ? about.projects[project.id] : messages.chrome.destinations[href];
+            return (
+              <Tag href={href} key={href} data-reveal>
+                <div className="ab-project-art"><img src={`/assets/${art}.webp`} loading="lazy" decoding="async" alt="" /></div>
+                <h3 className="milk-display">{"title" in copy ? copy.title : copy.name}</h3>
+                <p>{copy.description}</p>
+              </Tag>
+            );
           })}</div>
         </section>
 
