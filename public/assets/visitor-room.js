@@ -1,13 +1,24 @@
 import { copy } from "./visitor-copy.js?v=1";
 
+// Older mobile WebViews may only implement getRandomValues. Keep the same
+// UUIDv4 format for the private session and per-message acknowledgements.
+function newId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  return Array.from(bytes, (byte, i) =>
+    ([4, 6, 8, 10].includes(i) ? "-" : "") + byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
 // Shared only between tabs of this origin. Never use the public alias as a credential.
 function browserToken() {
   const key = "liangzai-visitor-v1";
-  const fresh = crypto.randomUUID();
+  const fresh = newId();
   try {
     const now = Date.now();
     const saved = JSON.parse(localStorage.getItem(key) || "null");
-    if (saved?.until > now && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(saved.token))
+    if (saved && saved.until > now && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(saved.token))
       return saved.token;
     localStorage.setItem(key, JSON.stringify({ token: fresh, until: now + 86400000 }));
   } catch { /* Storage may be disabled. This page can still join. */ }
@@ -21,7 +32,7 @@ const clock = new Intl.DateTimeFormat(locale || "zh-CN", { hour: "2-digit", minu
 function mount(root) {
   // This template contains only local UI copy. All network data is rendered as text.
   root.innerHTML = `
-    <link rel="stylesheet" href="/assets/visitor-room.css?v=1">
+    <link rel="stylesheet" href="/assets/visitor-room.css?v=2">
     <button type="button" class="entry" aria-haspopup="dialog" title="${t.title}">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v10a2.5 2.5 0 0 1-2.5 2.5H11L5 22v-3.5A2.5 2.5 0 0 1 2.5 16V6A2.5 2.5 0 0 1 5 3.5Z"/>
@@ -29,7 +40,8 @@ function mount(root) {
       </svg>
       <span class="number"></span><span class="suffix"></span><i></i>
     </button>
-    <dialog aria-labelledby="room-title">
+    <div class="shade" hidden></div>
+    <dialog role="dialog" aria-modal="true" aria-labelledby="room-title">
       <header>
         <div><h2 id="room-title">${t.title}</h2><span class="status" role="status"></span></div>
         <button class="close" type="button" aria-label="${t.close}" autofocus>
@@ -59,7 +71,7 @@ function mount(root) {
   const entry = $(".entry"), dialog = $("dialog"), log = $(".log"), field = $("input");
   const muted = new Set();
   const events = new AbortController();
-  const token = browserToken();
+  let token;
   let socket, retry, heartbeat, timeout, cooldown, attempts = 0;
   let count = 0, alias = "", pending = null, unread = false;
   let state = "connecting";
@@ -113,7 +125,7 @@ function mount(root) {
         field.focus();
       };
       meta.append(mute);
-      if (!dialog.open || document.hidden) unread = true;
+      if (!dialog.hasAttribute("open") || document.hidden) unread = true;
     }
     const body = document.createElement("p");
     body.dir = "auto";
@@ -154,7 +166,7 @@ function mount(root) {
     clearInterval(heartbeat);
     const old = socket;
     socket = null;
-    old?.close();
+    if (old) old.close();
     pending = null;
     state = "offline";
     redraw();
@@ -169,7 +181,7 @@ function mount(root) {
   }
 
   function ping() {
-    if (socket?.readyState !== WebSocket.OPEN) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send("ping");
     clearTimeout(timeout);
     timeout = setTimeout(reconnect, 14000);
@@ -178,12 +190,15 @@ function mount(root) {
   function connect() {
     if (socket || !navigator.onLine) return;
     clearTimeout(retry);
+    // A blocked browser API must never prevent the launcher from working.
+    if (!window.WebSocket) return stop();
+    try { token = token || browserToken(); } catch { return stop(); }
     state = "connecting";
     redraw();
     const url = new URL("/api/visitors", location.href);
     url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
     let ws;
-    try { ws = new WebSocket(url); } catch { return reconnect(); }
+    try { ws = new WebSocket(url.href); } catch { return reconnect(); }
     socket = ws;
     timeout = setTimeout(reconnect, 15000);
     ws.onopen = () => {
@@ -205,31 +220,62 @@ function mount(root) {
   }
 
   function send(text, draft) {
-    if (!text || pending || cooldown || state !== "online" || socket?.readyState !== WebSocket.OPEN) return;
-    const id = crypto.randomUUID();
+    if (!text || pending || cooldown || state !== "online" || !socket || socket.readyState !== WebSocket.OPEN) return;
+    const id = newId();
     pending = { id, draft };
     socket.send(JSON.stringify({ type: "say", id, text }));
     cooldown = setTimeout(() => { cooldown = null; redraw(); }, 1550);
     redraw();
   }
 
+  const shade = $(".shade");
+  const close = $(".close");
+  let overflow;
+  function dismiss() {
+    if (!shade.hidden) {
+      shade.hidden = true;
+      document.body.style.overflow = overflow;
+      dialog.removeAttribute("open");
+      if (entry.isConnected) entry.focus();
+    } else if (dialog.hasAttribute("open")) dialog.close();
+  }
+
   entry.onclick = () => {
+    if (dialog.hasAttribute("open")) return;
+    if (typeof dialog.showModal === "function" && typeof dialog.close === "function") {
+      try { dialog.showModal(); } catch { /* Use the overlay below. */ }
+    }
+    if (!dialog.hasAttribute("open")) {
+      overflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      shade.hidden = false;
+      dialog.setAttribute("open", "");
+      close.focus();
+    }
     unread = false;
     if (state === "offline") connect();
     redraw();
-    dialog.showModal();
     log.scrollTop = log.scrollHeight;
     if (matchMedia("(pointer: fine)").matches) field.focus();
   };
-  $(".close").onclick = () => dialog.close();
+  close.onclick = shade.onclick = dismiss;
   dialog.onclick = event => {
     if (event.target !== dialog) return;
     const { left, right, top, bottom } = dialog.getBoundingClientRect();
-    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismiss();
   };
   dialog.onkeydown = event => {
     if (event.ctrlKey || event.metaKey) event.stopPropagation();
     if (event.key === "Enter" && (event.isComposing || event.keyCode === 229)) event.stopPropagation();
+    if (shade.hidden || event.isComposing) return;
+    if (event.key === "Escape") dismiss();
+    if (event.key === "Tab") {
+      const last = $(".send").disabled ? field : $(".send");
+      if (event.shiftKey ? event.target === close : event.target === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : close).focus();
+      }
+    }
   };
   $(".wave").onclick = () => send("👋");
   $(".retry").onclick = connect;
@@ -248,7 +294,7 @@ function mount(root) {
   window.addEventListener("online", connect, options);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    if (dialog.open) unread = false;
+    if (dialog.hasAttribute("open")) unread = false;
     if (socket) ping();
     else connect();
     redraw();
@@ -256,6 +302,7 @@ function mount(root) {
   if (navigator.onLine) connect();
   else stop();
   return () => {
+    dismiss();
     events.abort();
     clearTimeout(cooldown);
     stop();
@@ -267,7 +314,7 @@ class VisitorRoomElement extends HTMLElement {
     this.cleanup = mount(this.shadowRoot || this.attachShadow({ mode: "open" }));
   }
   disconnectedCallback() {
-    this.cleanup?.();
+    if (this.cleanup) this.cleanup();
   }
 }
 customElements.define("visitor-room", VisitorRoomElement);

@@ -87,14 +87,17 @@ const server = createServer(async (incoming, outgoing) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const base = 'http://127.0.0.1:' + server.address().port;
 const failures = [];
-async function offlinePage(browser, name) {
-  const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+async function offlinePage(browser, name, options = {}) {
+  const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block', ...options });
   // The offline HTTP fixture cannot upgrade sockets. Exercise the real chat
   // UI with deterministic frames here and the DO separately in visitor-room.test.mjs.
   await context.routeWebSocket(base.replace('http:', 'ws:') + '/api/visitors', socket => {
     socket.onMessage(raw => {
       if (raw === 'ping') return socket.send('pong');
       const message = JSON.parse(raw);
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+      if (!uuid.test(message.type === 'join' ? message.token : message.id))
+        failures.push(name + ': invalid session or message ID');
       if (message.type === 'join') {
         socket.send(JSON.stringify({ type: 'welcome', alias: 'Kyber · 059B' }));
         socket.send(JSON.stringify({ type: 'presence', count: 2 }));
@@ -242,11 +245,66 @@ async function checkMatrix(browser, name) {
   }
 }
 
+// Cover the speech bubble itself with a touch input, including mobile
+// engines without the native UUID generator or modal dialog support.
+async function checkVisitorTouch(browser, name) {
+  for (const profile of ['touch', 'no-uuid', 'no-modal', 'legacy', 'offline']) {
+    const mobile = await offlinePage(browser, name + '/' + profile, {
+      hasTouch: true, isMobile: name !== 'firefox', viewport: { width: 360, height: 720 },
+    });
+    try {
+      await mobile.addInitScript(mode => {
+        if (mode === 'no-uuid' || mode === 'legacy')
+          Object.defineProperty(crypto, 'randomUUID', { value: undefined });
+        if (mode === 'no-modal' || mode === 'legacy')
+          Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { value: undefined });
+      }, profile);
+      await mobile.goto(base + '/', { waitUntil: 'networkidle' });
+      const chat = mobile.locator('visitor-room');
+      const trigger = chat.locator('.entry');
+      const panel = chat.getByRole('dialog');
+      if (profile === 'offline') await mobile.context().setOffline(true);
+      await trigger.tap({ position: { x: 9, y: 20 } });
+      await panel.waitFor({ state: 'visible', timeout: 2000 });
+      if (profile === 'offline') {
+        await panel.getByText('连接已断开', { exact: true }).first().waitFor();
+        await mobile.context().setOffline(false);
+      }
+      await panel.getByRole('button', { name: '关闭' }).tap();
+      await panel.waitFor({ state: 'hidden' });
+      await trigger.tap({ position: { x: 29, y: 20 } });
+      await panel.waitFor({ state: 'visible' });
+      await panel.getByRole('textbox').fill('触屏测试');
+      await panel.getByRole('button', { name: '发送' }).tap();
+      await panel.getByText('触屏测试', { exact: true }).waitFor();
+      if (output) await mobile.screenshot({ path: resolve(output, name + '-room-' + profile + '.png') });
+      if (profile === 'legacy') {
+        await mobile.touchscreen.tap(6, 10);
+        await panel.waitFor({ state: 'hidden' });
+        for (const path of ['/pqc-practice/index.html', '/pqc-practice/audit.html']) {
+          await mobile.goto(base + path, { waitUntil: 'networkidle' });
+          await trigger.tap();
+          await panel.waitFor({ state: 'visible' });
+          await panel.getByRole('button', { name: '关闭' }).tap();
+        }
+      }
+      console.log(name, profile, 'visitor taps, close, reopen and send passed');
+    } catch (error) {
+      if (output) await mobile.screenshot({ path: resolve(output, name + '-room-' + profile + '-failed.png') });
+      failures.push(name + '/' + profile + ': ' + error.message);
+    } finally {
+      await mobile.context().close();
+    }
+  }
+}
+
 try {
   if (output) await mkdir(output, { recursive: true });
   for (const [name, engine] of Object.entries(engines)) {
     const browser = await engine.launch();
     try {
+      await checkVisitorTouch(browser, name);
+      if (process.argv.includes('--visitor-only')) continue;
       if (!journeysOnly) await checkMatrix(browser, name);
       await checkProjectJourneys(await offlinePage(browser, name), base, output, name);
     } finally {
@@ -260,4 +318,4 @@ try {
 }
 assert.deepEqual(guard.attempts, [], 'unexpected Worker fetches');
 assert.deepEqual(failures, [], failures.join('\n'));
-if (!journeysOnly) console.log(checked + ' viewport/route/engine combinations passed');
+if (checked) console.log(checked + ' viewport/route/engine combinations passed');

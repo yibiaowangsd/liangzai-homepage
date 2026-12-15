@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale}>
       <head>
         <meta name="theme-color" content="#faf9f6" />
-        <script async type="module" src="/assets/visitor-room.js?v=1" />
+        <script async type="module" src="/assets/visitor-room.js?v=2" />
       </head>
       <body>
         <LocaleProvider locale={locale} chrome={messages.chrome}>

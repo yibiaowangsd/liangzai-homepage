@@ -3,12 +3,13 @@
 [hidden] { display: none !important; }
 h2, p { margin: 0; }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; border: 0; background: none; border-radius: 6px; padding: 0; }
+button { cursor: pointer; touch-action: manipulation; border: 0; background: none; border-radius: 6px; padding: 0; }
 button:disabled { opacity: .56; cursor: default; }
 button:not(:disabled):hover { background: #e5eee8; color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .entry, .status { display: inline-flex; align-items: center; position: relative; color: var(--muted); white-space: nowrap; }
 .entry { min-height: 40px; padding: 0 6px; font-size: 13px; font-weight: 550; }
+.entry > *, .close > * { pointer-events: none; }
 .entry svg { margin-right: 7px; }
 .entry .number { font-variant-numeric: tabular-nums; }
 .entry .suffix { white-space: pre; }
@@ -17,9 +18,16 @@ button:not(:disabled):hover { background: #e5eee8; color: var(--accent); }
 .entry i { position: absolute; top: 8px; left: 20px; box-shadow: 0 0 0 2px var(--paper); }
 .live i, .live::before { background: #0a9065; }
 .entry.unread i { background: #bd512a; width: 9px; height: 9px; }
+dialog:not([open]) { display: none; }
+.shade, .shade:not([hidden]) + dialog {
+  position: fixed; top: 0; bottom: 0; left: 0; right: 0; z-index: 1001;
+}
+.shade { z-index: 1000; background: #122f2959; }
 dialog {
+  width: calc(100vw - 24px); height: calc(100vh - 40px);
+  height: min(560px, 100vh - 40px);
   width: min(440px, 100vw - 24px); height: min(560px, 100dvh - 40px);
-  max-height: none; max-width: none; margin: auto; padding: 0; overflow: hidden;
+  max-height: 560px; max-width: 440px; margin: auto; padding: 0; overflow: hidden;
   border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--paper);
   box-shadow: 0 20px 90px #102f2533;
 }
@@ -59,9 +67,11 @@ input { flex: 1; min-width: 0; padding: 10px 12px; font-size: 16px; background: 
 .hint [role="alert"] { color: #9c3720; }
 .hint small { margin-left: auto; font: 11px var(--mono); }
 @media (max-width: 600px) {
-  .entry { padding: 0; }
+  .entry { min-width: 44px; min-height: 44px; padding: 0; }
+  .close { width: 44px; height: 44px; }
   .entry i { left: 14px; }
   .entry svg { margin-right: 5px; }
+  dialog { height: min(550px, 100vh - 24px); }
   dialog { height: min(550px, 100dvh - 24px); }
   header, footer, .log { padding: 12px 14px; }
   .send { padding-inline: 14px; }
