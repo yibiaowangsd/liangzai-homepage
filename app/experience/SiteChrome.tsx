@@ -1,4 +1,5 @@
 "use client";
+import { createElement } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -33,6 +34,7 @@ export function SiteHeader() {
             })}
           </nav>
           <div className="chrome-actions">
+            {createElement("visitor-room")}
             <JumpNavigation key={path} />
             <LanguagePicker />
           </div>

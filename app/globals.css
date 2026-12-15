@@ -64,3 +64,20 @@ body { margin: 0; font: 16px/1.7 var(--sans); display: flex; min-height: 100vh; 
 @media(prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+/* Keep the five destinations on a separate row when tools need more space. */
+.masthead[data-localized] { flex-wrap: wrap; }
+@media (min-width: 921px) and (max-width: 1080px) {
+  .masthead .desktop-nav { gap: 20px; }
+  .masthead .jump-trigger kbd { display: none; }
+}
+@media (max-width: 600px) {
+  .masthead[data-localized] .jump-trigger span { display: none; }
+  .masthead .jump-trigger { min-width: 28px; justify-content: center; }
+  .masthead .chrome-actions { gap: 10px; }
+}
+@media (max-width: 375px) {
+  .masthead .jump-trigger span { display: none; }
+  .masthead .brand { font-size: 16px; }
+  .masthead .brand img { width: 24px; }
+  .masthead .chrome-actions { gap: 7px; }
+}

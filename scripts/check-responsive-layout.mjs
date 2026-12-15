@@ -89,6 +89,21 @@ const base = 'http://127.0.0.1:' + server.address().port;
 const failures = [];
 async function offlinePage(browser, name) {
   const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+  // The offline HTTP fixture cannot upgrade sockets. Exercise the real chat
+  // UI with deterministic frames here and the DO separately in visitor-room.test.mjs.
+  await context.routeWebSocket(base.replace('http:', 'ws:') + '/api/visitors', socket => {
+    socket.onMessage(raw => {
+      if (raw === 'ping') return socket.send('pong');
+      const message = JSON.parse(raw);
+      if (message.type === 'join') {
+        socket.send(JSON.stringify({ type: 'welcome', alias: 'Kyber · 059B' }));
+        socket.send(JSON.stringify({ type: 'presence', count: 2 }));
+      } else if (message.type === 'say') {
+        socket.send(JSON.stringify({ ...message, type: 'message', alias: 'Kyber · 059B', time: Date.now() }));
+        socket.send(JSON.stringify({ type: 'message', alias: 'Falcon · 743A', text: '你好！我在读 <b>ML-KEM</b>。', time: Date.now() }));
+      }
+    });
+  });
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -144,7 +159,7 @@ async function checkLayout(page, route) {
     };
     const header = document.querySelector('header.site-chrome');
     const nav = [...header.querySelectorAll('.desktop-nav a')];
-    const controls = [...header.querySelectorAll('.brand, .desktop-nav a, .jump-trigger, .language-picker')];
+    const controls = [...header.querySelectorAll('.brand, .desktop-nav a, visitor-room, .jump-trigger, .language-picker')];
     const h1 = document.querySelector('main h1');
     return {
       width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth,
@@ -193,7 +208,7 @@ async function checkMatrix(browser, name) {
     for (const route of routes) {
       const response = await page.goto(base + route, { waitUntil: 'networkidle' });
       assert.equal(response.status(), 200, name + ' ' + route + ' loads');
-      for (const selector of ['header.site-chrome .brand', '.jump-trigger', 'main#main-content h1', '.site-footer']) {
+      for (const selector of ['header.site-chrome .brand', 'visitor-room .entry.live', '.jump-trigger', 'main#main-content h1', '.site-footer']) {
         await page.locator(selector).first().waitFor();
       }
       if (!route.startsWith('/pqc-practice/')) await page.locator('.language-picker').waitFor();
