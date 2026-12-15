@@ -41,7 +41,8 @@ request to the public site's API.
 The NGCC tests load checked-in WASM bytes from disk. Their subprocesses run the
 local `scripts/check-ngcc-module.mjs`; no download step is part of these tests.
 The Python subprocesses run the local edition validator or parameter selector.
-The SSR timer test imports a locally built module in a Node subprocess.
+The SSR tests render the built Worker against local fixtures, including the
+retired-route redirects and all seven certificate steps.
 
 This audit covers the repository's current test entry points and their explicit
 fixtures. It does not prove that arbitrary future code or dependency changes are

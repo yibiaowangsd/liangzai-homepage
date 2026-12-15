@@ -34,7 +34,7 @@ const worker = {
 
     if (url.pathname.startsWith("/api/naiwa-ca/")) {
       const failure = (error: string, status: number) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
-      if (!env.NAIWA_CA) return failure("奶CA暂时无法受理，请稍后重试。", 503);
+      if (!env.NAIWA_CA) return failure("签发服务暂时无法受理，请稍后重试。", 503);
       if (request.method === "POST") {
         const origin = request.headers.get("Origin");
         if (origin && origin !== url.origin) return failure("请从本站提交申请。", 403);
@@ -43,7 +43,7 @@ const worker = {
           return failure("申请较频繁，请一分钟后再试。", 429);
       }
       try { return await env.NAIWA_CA.get(env.NAIWA_CA.idFromName("naiwa-post")).fetch(request); }
-      catch { return failure("奶CA暂时无法完成处理，可用同一份申请重试。", 503); }
+      catch { return failure("签发服务暂时无法完成处理，可用同一份申请重试。", 503); }
     }
 
     if (url.pathname === "/_vinext/image") {

@@ -1,49 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { destinations, searchDestinations } from '../app/experience/destinations.ts';
+import { primaryRoutes, projectGroups } from '../app/experience/project-groups.ts';
+
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-
-test('React and both standalone laboratory documents load the shared system font stack', async () => {
-  const css=await read('public/assets/site-typography.css');
-  assert.match(css,/--font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial/);
-  assert.match(css,/"PingFang SC", "Microsoft YaHei"/);
-  assert.match(css,/--font-mono: ui-monospace/);
-  assert.match(await read('app/layout.tsx'),/site-typography\.css/);
-  for (const name of ['index','audit']) assert.match(await read(`public/pqc-practice/${name}.html`),/site-typography\.css/);
-  assert.doesNotMatch(await read('public/pqc-practice/styles.css'),/@font-face|PQC Sans/);
-  for(const file of ['app/studio/system.css','app/news/news.css','app/storybook/StoryBook.module.css','app/globals.css']) {
-    const source=await read(file);assert.doesNotMatch(source,/Noto Serif|Source Han Serif|IBM Plex|SF Pro Display|"Inter"/,file);
-  }
+test('primary routes are limited to the five main sections, all other sections remain searchable', () => {
+  assert.deepEqual(primaryRoutes, ['/news', '/research', '/tracking', '/pqc-practice', '/about']);
+  const directory = ['/', '/about', ...projectGroups.flatMap(group => group.paths)];
+  assert.deepEqual(directory.sort(), destinations.map(item => item.href).sort());
+  assert.equal(searchDestinations('CSR')[0].href, '/naiwa-certificate');
+  assert.equal(searchDestinations('性能')[0].href, '/tracking');
+  assert.equal(searchDestinations('游乐场').length, 0);
 });
 
-test('utility page headings stay compact across desktop and mobile', async () => {
-  for(const file of ['public/pqc-practice/studio.css','app/models/models.css']) {
-    assert.match(await read(file),/font-size: clamp\(28px, 2\.5vw, 36px\)/);
+test('the lab and the site use one palette and ship no alternate themes or character media', async () => {
+  for (const css of ['app/globals.css', 'public/pqc-practice/studio.css']) {
+    const content = await read(css);
+    for (const token of ['--paper: #faf9f6', '--ink: #17211f', '--accent: #006954', '--line: #dce2db', '--serif: Georgia']) {
+      assert.ok(content.includes(token), token);
+    }
   }
-  const lab=await read('public/pqc-practice/studio.css');
-  assert.match(lab,/\.page-heading \{\s*padding: 20px 0 16px/);
-  assert.doesNotMatch(lab,/font-size: (48px|clamp\(42px,5\.8vw,82px\))/);
-  for(const file of ['app/about/about.css','app/pqc-arsenal/cinematic-arsenal.css']) {
-    assert.match(await read(file),/font-size: clamp\(36px, 4\.5vw, 64px\)/);
+  for (const source of ['app/layout.tsx', 'public/pqc-practice/index.html', 'public/pqc-practice/audit.html']) {
+    const html = await read(source);
+    assert.doesNotMatch(html, /\/(?:theme|theatre|assets\/naiwa|assets\/book-v2)\/|about-push|ThemePicker|data-pixel/);
+    assert.match(html, /liangzai-mark\.svg/);
   }
-  for(const file of ['app/archive/archive.css','app/about/about.css','app/milk/home.css','app/pqc-arsenal/cinematic-arsenal.css']) {
-    assert.doesNotMatch(await read(file),/font-size: (29|23|24)vw/);
-  }
-});
-
-test('push preserves the body background and closes the native lab directory before capture',async()=>{
-  assert.match(await read('app/experience/about-push.ts'),/page\.style\.background = getComputedStyle\(document\.body\)\.background/);
-  assert.match(await read('app/experience/about-push-static.ts'),/liangzai:close-directory/);
-  assert.match(await read('public/pqc-practice/navigation.js'),/liangzai:close-directory/);
-});
-
-
-test('standalone transition entries revalidate outside the immutable assets namespace', async () => {
-  for(const name of ['index','audit']) {
-    const html=await read(`public/pqc-practice/${name}.html`);
-    assert.match(html,/src="\/pqc-practice\/about-push\/static\.js"/);
-    assert.match(html,/href="\/pqc-practice\/about-push\/static\.css"/);
-    assert.doesNotMatch(html,/\/assets\/about-push\//);
-  }
-  assert.match(await read('build/about-push-assets.ts'),/outdir: resolve\("public\/pqc-practice\/about-push"\)/);
 });

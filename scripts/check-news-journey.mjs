@@ -68,11 +68,12 @@ try {
   const editionResponse = await newsWorker.fetch(new Request('https://api.wangyibiao.com/api/news/editions?date=2026-10-10&category=protocol'), newsEnv);
   const editionFixture = await editionResponse.json();
   assert.deepEqual(editionFixture.data[0].topics.protocol.map(story => story.slug), ['tls-practice', 'aws-practice'], 'Fixture follows the real archive reading order');
-  const engines = process.env.NEWS_JOURNEY_ENGINES?.split(',') || ['chromium', 'firefox', 'webkit'];
+  const executablePath = process.env.NEWS_JOURNEY_CHROMIUM_PATH || process.env.CHROMIUM_PATH;
+  const engines = process.env.NEWS_JOURNEY_ENGINES?.split(',') || (executablePath ? ['chromium'] : ['chromium', 'firefox', 'webkit']);
   for (const engine of engines) {
     const browserType = { chromium, firefox, webkit }[engine];
     assert.ok(browserType, `Unsupported engine: ${engine}`);
-    const browser = await browserType.launch(engine === 'chromium' && process.env.NEWS_JOURNEY_CHROMIUM_PATH ? { executablePath: process.env.NEWS_JOURNEY_CHROMIUM_PATH } : {});
+    const browser = await browserType.launch(engine === 'chromium' && executablePath ? { executablePath } : {});
     try {
       for (const width of [390, 1440]) {
         const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });

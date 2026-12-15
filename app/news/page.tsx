@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import StoryImage from "./StoryImage";
 import NewsDatePicker from "./NewsDatePicker";
 import NewsCategoryMenu from "./NewsCategoryMenu";
-import PageIntro from "../milk/PageIntro";
+import PageIntro from "../experience/PageIntro";
 import { newsListingHref, newsStoryHref, parseNewsContext, type NewsSearchParams } from "./navigation";
 import {
   categoryLabels,
@@ -14,122 +14,54 @@ import {
 } from "./news-api";
 
 export const metadata: Metadata = {
-  title: "每日前沿 · 量仔",
+  title: "前沿新闻 · 王一彪",
   description:
-    "每日关注后量子算法、抗量子迁移、抗量子协议、标准动态、网络安全、AI 前沿与 NGCC 公钥征集；快讯简明呈现已核实的重要新消息。",
+    "每日关注后量子算法、抗量子迁移、抗量子协议、标准动态、网络安全、AI 前沿与 NGCC 公钥征集。",
 };
 
-function selectHighlights(topics: Record<string, NewsItem[]>, categories: readonly string[]) {
-  const stories: NewsItem[] = [];
-  const limit = Math.max(5, categories.filter(key => topics[key]?.length).length);
-  // Take one story from every direction before filling any remaining slots.
-  for (let index = 0; stories.length < limit; index += 1) {
-    const round = categories.flatMap((key) => topics[key]?.slice(index, index + 1) || []);
-    if (!round.length) break;
-    stories.push(...round);
-  }
-  return stories.slice(0, limit);
-}
-
 function TopicDesk({
-  category,
-  items,
-  listingHref,
+  category, items, listingHref, first,
 }: {
   category: string;
   items: NewsItem[];
   listingHref: string;
+  first: boolean;
 }) {
   if (!items.length) return null;
-  const priority = (item: NewsItem) => parseTags(item.tags).find(tag => /^P[123]·/.test(tag));
-
-  if (category === "flash") {
-    return (
-      <section className="desk flash-desk" id={category}>
-        <header className="desk-head">
-          <div><h3>{categoryLabels[category]}</h3><p>简明事实 · 原始来源</p></div>
-          <strong>{items.length.toString().padStart(2, "0")}</strong>
-        </header>
-        <ol className="flash-list">
-          {items.map((item, index) => (
+  const flash = category === "flash";
+  return (
+    <section className={flash ? "desk flash-desk" : "desk"} id={category}>
+      <header className="desk-head">
+        <h2>{categoryLabels[category] || category}</h2>
+        <span>{items.length} 条</span>
+      </header>
+      <ol className={flash ? "flash-list" : "news-list"}>
+        {items.map((item, index) => {
+          const href = newsStoryHref(item.slug, listingHref);
+          const lead = first && index === 0 && !flash;
+          const tags = parseTags(item.tags);
+          const priority = tags.find(tag => /^P[123]·/.test(tag));
+          return (
             <li key={item.slug}>
-              <span className="flash-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <article>
-                <h4><Link href={newsStoryHref(item.slug, listingHref)}>{item.title}</Link></h4>
-                {item.summary && <p>{item.summary}</p>}
-                <div className="flash-meta">
-                  <span>{priority(item)} {item.source_name || "原始来源"}</span>
-                  <Link href={newsStoryHref(item.slug, listingHref)} aria-label={"阅读快讯：" + item.title}>阅读快讯</Link>
+              <article className={lead ? "news-row news-lead" : "news-row"}>
+                <div>
+                  <h3><Link prefetch={false} href={href}>{item.title}</Link></h3>
+                  {item.summary && <p>{item.summary}</p>}
+                  <div className="news-row-meta">
+                    <span>{item.source_name || "原始来源"}</span>
+                    {priority && <strong>{priority}</strong>}
+                    {lead && tags.filter(tag => tag !== priority).slice(0, 4).map(tag => <span key={tag}>{tag}</span>)}
+                  </div>
                 </div>
+                {!flash && <Link className="news-thumbnail" prefetch={false} href={href}
+                  aria-label={"阅读：" + item.title}>
+                  <StoryImage item={item} eager={lead} />
+                </Link>}
               </article>
             </li>
-          ))}
-        </ol>
-      </section>
-    );
-  }
-
-  const lead = items[0];
-  const rest = items.slice(1);
-
-  return (
-    <section className="desk" id={category}>
-      <header className="desk-head">
-        <div>
-          <h3>{categoryLabels[category] || category}</h3>
-        </div>
-        <strong>{items.length.toString().padStart(2, "0")}</strong>
-      </header>
-
-      <div className="desk-layout">
-        <article className="desk-lead">
-          <Link
-            className="desk-lead-image"
-            href={newsStoryHref(lead.slug, listingHref)}
-            aria-label={"阅读：" + lead.title}
-          >
-            <StoryImage item={lead} />
-            <span>{lead.source_name || "原始来源"}</span>
-          </Link>
-          <div className="desk-lead-copy">
-            <p className="desk-kicker">
-              {priority(lead)} {categoryLabels[lead.category] || lead.category}
-            </p>
-            <h4>
-              <Link href={newsStoryHref(lead.slug, listingHref)}>{lead.title}</Link>
-            </h4>
-            {lead.summary && <p>{lead.summary}</p>}
-            <Link className="editorial-link" href={newsStoryHref(lead.slug, listingHref)}>
-              阅读解读{" "}
-
-            </Link>
-          </div>
-        </article>
-
-        <div className="desk-briefs">
-          {rest.map((item, index) => (
-            <article className="brief-row" key={item.slug}>
-              <span className="brief-no">
-                {String(index + 2).padStart(2, "0")}
-              </span>
-              <div>
-                <h4>
-                  <Link href={newsStoryHref(item.slug, listingHref)}>{item.title}</Link>
-                </h4>
-                <p>{item.summary}</p>
-                <small>{priority(item)} {item.source_name || "原始来源"}</small>
-              </div>
-              <Link
-                className="brief-thumb"
-                href={newsStoryHref(item.slug, listingHref)}
-                aria-label={"阅读：" + item.title}
-              >
-                <StoryImage item={item} />
-              </Link>
-            </article>
-          ))}
-        </div>
-      </div>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -164,13 +96,7 @@ export default async function NewsPage({
   const editionCategories = newest
     ? [...coreCategories, ...Object.keys(newest.topics).filter((key) => !coreCategories.includes(key as (typeof coreCategories)[number]))]
     : [...coreCategories];
-  const heroStories = newest
-    ? selectHighlights(newest.topics, category ? [category] : editionCategories)
-    : [];
-  const availableSections = editionCategories.filter(key => newest?.topics[key]?.length);
-  const heroLead = heroStories[0];
-  const heroSide = heroStories.slice(1);
-
+  const availableSections = (category ? [category] : editionCategories).filter(key => newest?.topics[key]?.length);
   const makeHref = (pageNumber: number, nextCategory = category) =>
     newsListingHref({ page: pageNumber, category: nextCategory });
   const listingHref = newsListingHref({ page: meta.page, category, date });
@@ -182,20 +108,15 @@ export default async function NewsPage({
   ).filter((pageNumber) => Math.abs(pageNumber - meta.page) <= 2);
 
   return (
-    <main id="main-content" className="newsroom">
+    <main id="main-content" className="newsroom reading-page">
       <PageIntro
-        time="08:10"
-        kicker="早 · 每天这个点更新"
         title="前沿新闻"
-        naiwa={{ src: "/assets/naiwa/read.webp", width: 820, height: 1230, alt: "坐着读报纸的奶蛙" }}
-        meta={<>
+        actions={<>
+          <Link href="/news/weekly">每周回顾</Link>
+          <Link href="/topics">专题追踪</Link>
           <Link className="news-subscribe-link" href={category ? `/news/subscribe?category=${encodeURIComponent(category)}` : "/news/subscribe"}>订阅日报</Link>
-          <Link href="/news/weekly">阅读周报</Link>
-          <Link href="/topics" className="news-dossiers-link">按专题追踪进展</Link>
         </>}
-      >
-        <p>后量子算法、迁移与协议，标准、网络安全、AI 与 NGCC 公钥征集。每条都回到原始来源核实并标明日期；周五另有一份七天周报。</p>
-      </PageIntro>
+      />
 
       <section className="news-toolbar" aria-label="前沿新闻导航">
         {!failed && selectedDate ? (
@@ -241,97 +162,30 @@ export default async function NewsPage({
         </section>
       ) : (
         <>
-          {!category && availableSections.length > 1 && (
-            <nav className="edition-jumps" aria-label="直达本期栏目">
-              {availableSections.map(key => <a key={key} href={"#" + key}>
-                {categoryLabels[key] || key}<span>{newest.topics[key].length}</span>
-              </a>)}
-            </nav>
-          )}
-          {heroLead && category !== "flash" && <section className="front-page">
-            <article className="lead-story">
-              <Link
-                className="lead-visual"
-                href={newsStoryHref(heroLead.slug, listingHref)}
-                aria-label={"阅读：" + heroLead.title}
-              >
-                <StoryImage item={heroLead} eager />
-                <span className="image-label">
-                  {heroLead.source_name || "原始来源"}
-                </span>
-              </Link>
-              <div className="lead-copy">
-                <p className="lead-kicker">
-                  {categoryLabels[heroLead.category] || heroLead.category}
-                </p>
-                <h2>
-                  <Link href={newsStoryHref(heroLead.slug, listingHref)}>{heroLead.title}</Link>
-                </h2>
-                {heroLead.summary && <p>{heroLead.summary}</p>}
-                <div className="lead-meta">
-                  {parseTags(heroLead.tags)
-                    .slice(0, 4)
-                    .map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                </div>
-                <Link
-                  className="editorial-link"
-                  href={newsStoryHref(heroLead.slug, listingHref)}
-                >
-                  阅读本期头条{" "}
-
-                </Link>
-              </div>
-            </article>
-
-            <aside className="front-deck" aria-label="本期重点">
-              {heroSide.map((item, index) => (
-                <article key={item.slug}>
-                  <Link
-                    className="deck-thumb"
-                    href={newsStoryHref(item.slug, listingHref)}
-                    aria-label={"阅读：" + item.title}
-                  >
-                    <StoryImage item={item} />
-                  </Link>
-                  <div>
-                    <span>
-                      {String(index + 2).padStart(2, "0")} /{" "}
-                      {categoryLabels[item.category] || item.category}
-                    </span>
-                    <h3>
-                      <Link href={newsStoryHref(item.slug, listingHref)}>{item.title}</Link>
-                    </h3>
-                  </div>
-                </article>
+          <div className="edition-layout">
+            {!category && availableSections.length > 1 && (
+              <nav className="edition-jumps" aria-label="直达本期栏目">
+                <strong>本期栏目</strong>
+                {availableSections.map(key => <a key={key} href={"#" + key}>
+                  {categoryLabels[key] || key}<span>{newest.topics[key].length}</span>
+                </a>)}
+              </nav>
+            )}
+            <div className="edition">
+              {availableSections.map((key, index) => (
+                <TopicDesk
+                  key={key}
+                  category={key}
+                  listingHref={listingHref}
+                  items={newest.topics[key]}
+                  first={index === 0}
+                />
               ))}
-            </aside>
-          </section>}
-
-          <div className="edition-stack">
-            {editions.map((edition) => (
-              <section className="edition" key={edition.date}>
-                <header className="edition-head">
-                  <div>
-                    <NewsDatePicker key={edition.date} date={edition.date} dates={availableDates} category={category} variant="heading" />
-                  </div>
-                  <p>{edition.total} 条 · {category ? categoryLabels[category] : "当日全部新闻"} · 一天一页</p>
-                </header>
-
-                {(category ? [category] : editionCategories).map((key) => (
-                  <TopicDesk
-                    key={key}
-                    category={key}
-                    listingHref={listingHref}
-                    items={edition.topics[key] || []}
-                  />
-                ))}
-                {category && !edition.topics[category]?.length && <p className="flash-empty">
-                  本期暂无{categoryLabels[category]}。<Link href={newsListingHref({ page: 1, date: edition.date })}>查看本期其他栏目</Link>
-                </p>}
-              </section>
-            ))}
+              {category && !availableSections.length && <p className="news-state">
+                本期暂无{categoryLabels[category]}。<Link href={newsListingHref({ page: 1, date: newest.date })}>查看本期其他栏目</Link>
+              </p>}
+              {!category && !availableSections.length && <p className="news-state">本期暂无新闻，请选择其他日期。</p>}
+            </div>
           </div>
 
           <nav className="news-pagination" aria-label="新闻按日分页">
@@ -367,14 +221,6 @@ export default async function NewsPage({
           </nav>
         </>
       )}
-
-      <footer className="news-method-note">
-        <span>选编说明</span>
-        <p>
-          专题栏目优先选编有实质新增的研究、标准、产业与部署消息，快讯简明呈现已核实的重要更新。
-          逐条核验原始来源并标明日期，不用重复旧闻凑数。
-        </p>
-      </footer>
     </main>
   );
 }

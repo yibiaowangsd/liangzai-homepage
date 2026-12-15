@@ -1,3 +1,4 @@
+import { experimentLink } from './lab-selection.js';
 import { NGCC_WASM } from './ngcc-runtime.js';
 import { NGCC_HASH_WASM } from './ngcc-hash-runtime.js';
 import { NGCC_KEX_WASM } from './ngcc-kex-runtime.js';
@@ -19,7 +20,10 @@ const ready = (candidate, index) => Boolean((candidate.type === 'hash' ? NGCC_HA
   : candidate.type === 'kex' ? NGCC_KEX_WASM : NGCC_WASM)[candidate.id]?.[index]);
 
 const cell = (row, value, kind) => {
-  const td = node('td'); td.append(node(kind || 'span', value)); row.append(td); return td;
+  const td = node('td');
+  td.append(node(kind || 'span', value));
+  row.append(td);
+  return td;
 };
 const csv = value => `"${String(value).replaceAll('"', '""')}"`;
 function auditPage(candidates, build) {
@@ -32,8 +36,20 @@ function auditPage(candidates, build) {
     (groups[entry.buildStatus] ||= []).push(entry); return groups;
   }, {});
   const breakdown = build ? Object.entries(counts).map(([status, rows]) =>
-    `${BUILD_LABELS[status] || status} ${rows.length} 组`).join('；') : '';
-  $('audit-summary').textContent = `当前发布版本已接入 ${new Set(verified.map(entry => entry.candidate.id)).size} 个候选的 ${verified.length} 组参数。${breakdown || '其余条目等待逐参数构建记录。'}${build?.last_retry ? ` 最近重编译：${build.last_retry.date}，尝试 ${build.last_retry.attempted} 组，新增通过 ${build.last_retry.recovered} 组。` : ''}`;
+    `${BUILD_LABELS[status] || status} ${rows.length} 组`).join('，') : '';
+  const running = new Set(verified.map(entry => entry.candidate.id)).size;
+  $('audit-summary').textContent = `已接入 ${running} 个候选算法，共 ${verified.length} 组参数。其余 ${entries.length - verified.length} 组可查阅资料。`;
+  $('audit-breakdown').textContent = breakdown ? breakdown + '。' : '其余条目等待逐参数构建记录。';
+  for (const record of [build?.last_retry, build?.last_recovery]) {
+    if (!record) continue;
+    const line = node('p', `${record.date} 重试 ${record.attempted} 组，新增通过 ${record.recovered} 组。 `);
+    const link = node('a', '查看记录');
+    link.href = record.log_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    line.append(link);
+    $('audit-history').append(line);
+  }
   const availability = candidates.map(candidate => {
     const rows = entries.filter(entry => entry.candidate.id === candidate.id);
     return { candidate, total: rows.length, working: rows.filter(entry => entry.state === 'ready').length,
@@ -41,7 +57,7 @@ function auditPage(candidates, build) {
   });
   const missing = availability.filter(item => item.working === 0);
   const partial = availability.filter(item => item.working > 0 && item.working < item.total);
-  $('availability-intro').textContent = `完全无法运行 ${missing.length} 个候选；另有 ${partial.length} 个候选仅部分参数可运行。未接入 ${entries.length - verified.length} / ${entries.length} 组参数；逐项原因见下表。`;
+  $('availability-intro').textContent = `有 ${missing.length} 个候选尚未接入，${partial.length} 个仅部分参数可用。选择候选即可在表中查看未接入原因。`;
   $('availability-groups').replaceChildren(...Object.entries(TYPES).map(([type, label]) => {
     const group = node('details', null, 'availability-group');
     const affected = availability.filter(item => item.candidate.type === type && item.working < item.total);
@@ -53,22 +69,22 @@ function auditPage(candidates, build) {
       button.title = `缺失原因：${item.reasons.join('、')}`;
       button.addEventListener('click', () => {
         $('audit-query').value = item.candidate.id;
+        $('audit-type').value = item.candidate.type;
         $('audit-state').value = 'pending';
         update();
-        $('audit-rows').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        $('audit-query').focus({ preventScroll: true });
+        $('audit-query').closest('.audit-controls').scrollIntoView({ block: 'start' });
       });
       list.append(button);
     }
     group.append(list); return group;
   }));
-  if (build?.last_retry) {
-    $('audit-build-link').href = build.last_retry.log_url;
-    $('audit-build-link').textContent = '查看本次重编译日志';
-    $('audit-build-link').classList.remove('hidden');
-  } else if (build?.run_url && !build.run_url.endsWith('/0')) {
+  if (build?.run_url && !build.run_url.endsWith('/0')) {
     $('audit-build-link').href = build.run_url;
     $('audit-build-link').classList.remove('hidden');
   }
+  const linked = new URLSearchParams(location.search).get('algorithm');
+  if (candidates.some(item => item.id === linked)) $('audit-query').value = linked;
   let visible = entries;
   const update = () => {
     const query = $('audit-query').value.trim().toLocaleLowerCase();
@@ -78,10 +94,23 @@ function auditPage(candidates, build) {
       `${candidate.id} ${candidate.name} ${parameter.label} ${candidate.team.join(' ')} ${BUILD_LABELS[buildStatus] || buildStatus}`
         .toLocaleLowerCase().includes(query));
     $('audit-count').textContent = `显示 ${visible.length} / ${entries.length} 组参数`;
-    $('audit-rows').replaceChildren(...visible.map(({ candidate, parameter, state: actual, buildStatus, buildRecord }) => {
+    $('audit-export').disabled = !visible.length;
+    const rows = $('audit-rows');
+    rows.closest('.audit-table-scroll').scrollTop = 0;
+    if (!visible.length) {
+      const row = node('tr');
+      cell(row, '没有匹配的参数，请更换关键词或调整筛选条件。').colSpan = 6;
+      rows.replaceChildren(row);
+      return;
+    }
+    rows.replaceChildren(...visible.map(({ candidate, parameter, index, state: actual, buildStatus, buildRecord }) => {
       const tr = node('tr');
       cell(tr, `${candidate.id} · ${candidate.name}`);
-      cell(tr, parameter.label);
+      const parameterCell = cell(tr, parameter.label);
+      const open = node('a', actual === 'ready' ? '运行实验' : '查阅参数');
+      open.href = experimentLink({ family: candidate.id, variant: index });
+      open.setAttribute('aria-label', `${open.textContent} · ${candidate.name} · ${parameter.label}`);
+      parameterCell.append(open);
       cell(tr, candidate.team.join('、'));
       cell(tr, parameter.source, 'code');
       cell(tr, actual === 'ready' && buildRecord.validation === 'official_kat_native_wasm'
@@ -98,7 +127,11 @@ function auditPage(candidates, build) {
         const note = node('p', `${buildRecord.retry_date} 重试：${buildRecord.retry_reason}`);
         links.append(note);
       }
-      if (buildRecord.source_sha256) links.append(node('code', `SHA-256 ${buildRecord.source_sha256}`));
+      if (buildRecord.source_sha256) {
+        const checksum = node('details');
+        checksum.append(node('summary', 'SHA-256'), node('code', buildRecord.source_sha256));
+        links.append(checksum);
+      }
       tr.append(links);
       return tr;
     }));
@@ -106,6 +139,11 @@ function auditPage(candidates, build) {
   for (const id of ['audit-query', 'audit-type', 'audit-state']) {
     $(id).addEventListener(id === 'audit-query' ? 'input' : 'change', update);
   }
+  $('audit-reset').addEventListener('click', () => {
+    for (const id of ['audit-query', 'audit-type', 'audit-state']) $(id).value = '';
+    update();
+    $('audit-query').focus();
+  });
   $('audit-export').addEventListener('click', () => {
     const headings = ['候选编号', '类别', '算法', '参数', '团队成员', '参考实现目录', '本站接入', '构建结果', '官方页面', '提交源码包', '源码SHA256', '重试日期', '重试结果说明'];
     const rows = visible.map(({ candidate, parameter, state, buildStatus, buildRecord }) =>
@@ -131,5 +169,7 @@ try {
     response.ok ? response.json() : null).catch(() => null);
   auditPage(catalog.candidates, build);
 } catch (error) {
+  $('audit-summary').textContent = '暂时无法加载接入记录，请稍后重试。';
+  $('audit-availability').hidden = true;
   $('audit-count').textContent = `目录加载失败：${error.message}`;
 }

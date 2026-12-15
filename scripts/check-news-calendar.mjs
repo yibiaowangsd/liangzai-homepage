@@ -72,8 +72,10 @@ const output = resolve("outputs/news-calendar");
 await mkdir(output, { recursive: true });
 
 try {
-  for (const [engine, browserType] of Object.entries({ chromium, firefox, webkit })) {
-    const browser = await browserType.launch();
+  const executablePath = process.env.CHROMIUM_PATH;
+  const engines = executablePath ? { chromium } : { chromium, firefox, webkit };
+  for (const [engine, browserType] of Object.entries(engines)) {
+    const browser = await browserType.launch(executablePath ? { executablePath } : {});
     try {
       const context = await browser.newContext({ reducedMotion: "reduce" });
       await context.route("https://api.wangyibiao.com/api/news**", async route => {
@@ -146,7 +148,7 @@ try {
         await page.waitForLoadState("networkidle");
         await navigateDocument(() => openDocument(page.url(), { width, height: 900 }));
         assert.equal(await page.locator(".news-day-controls time").getAttribute("datetime"), "2026-09-30");
-        const article = page.locator('.lead-copy h2 a');
+        const article = page.locator('.news-lead h3 a');
         assert.equal(await article.getAttribute("href"), "/news/2026-09-30-protocol?date=2026-09-30&category=protocol");
         await article.click();
         await page.locator(".article-back").waitFor();
@@ -184,7 +186,7 @@ try {
       await page.locator(".news-category-menu summary").click();
       await page.getByRole("navigation", { name: "新闻方向" }).getByRole("link", { name: "后量子算法", exact: true }).click();
       await page.waitForURL("**/news?date=2026-10-10&category=pqc");
-      await page.locator('.lead-copy h2 a[href*="-pqc"]').waitFor();
+      await page.locator('.news-lead h3 a[href*="-pqc"]').waitFor();
       await page.waitForLoadState("networkidle");
       await expect(page.locator(".news-category-menu")).toHaveJSProperty("open", false);
       await page.locator(".news-category-menu summary").click();
@@ -193,25 +195,12 @@ try {
       await page.locator(".news-category-menu summary").click();
       await page.getByRole("heading", { name: "前沿新闻", exact: true }).click();
       await expect(page.locator(".news-category-menu")).toHaveJSProperty("open", false);
-      await page.locator(".edition-label .news-date-trigger").click();
-      await page.getByRole("dialog", { name: "选择日刊日期" }).waitFor({ state: "visible" });
-      await page.keyboard.press("Escape");
-      await page.locator(".edition-head .news-date-trigger").click();
-      await page.getByRole("dialog", { name: "选择日刊日期" }).waitFor({ state: "visible" });
-      await page.keyboard.press("Escape");
-
-      await page.evaluate(() => document.documentElement.setAttribute("data-theme", "midnight"));
-      await page.locator(".news-day-controls .news-date-trigger").click();
-      const darkDialog = page.getByRole("dialog", { name: "选择日刊日期" });
-      await darkDialog.waitFor({ state: "visible" });
-      assert.equal(await darkDialog.evaluate(element => getComputedStyle(element).backgroundColor), "rgb(24, 36, 47)");
-      await page.screenshot({ path: resolve(output, `${engine}-midnight.png`), fullPage: false });
-      await page.keyboard.press("Escape");
+      await expect(page.locator(".news-date-trigger")).toHaveCount(1);
       await page.setViewportSize({ width: 390, height: 420 });
       await page.locator(".news-day-controls .news-date-trigger").click();
-      await darkDialog.waitFor({ state: "visible" });
+      await dialog.waitFor({ state: "visible" });
       await expect.poll(async () => {
-        const bounds = await darkDialog.boundingBox();
+        const bounds = await dialog.boundingBox();
         return bounds && bounds.y >= 0 && bounds.y + bounds.height <= 421;
       }, { message: `${engine} calendar fits a short viewport` }).toBe(true);
       await page.screenshot({ path: resolve(output, `${engine}-short.png`), fullPage: false });

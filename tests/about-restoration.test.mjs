@@ -14,24 +14,18 @@ test('retired batch-workspace bookmarks return to the original laboratory', asyn
   }
 });
 
-test('the personal card renders its original identity and links without requiring a GPU', async () => {
-  const response = await render('/about');
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  assert.match(html, /Wang Yibiao 的悬浮个人名片/);
-  assert.match(html, /data-identity-card/);
-  for (const content of ['Wang Yibiao', '中电信量子集团', '山东大学', '返回 Wang Yibiao 的主页', '访问 Wang Yibiao 的 GitHub']) {
-    assert.ok(html.includes(content), content);
+test('retired pages send bookmarks to the home page without loading a theme', async () => {
+  for (const route of ['archive','models','storybook','milk-family/naiwa','play','pet','pixel-postcard','daily-play','sidequests','time-desk','sound-room','wo','observatory']) {
+    const response = await render('/' + route);
+    assert.equal(response.status, 307, route);
+    assert.equal(new URL(response.headers.get('location'), 'https://example.test').pathname, '/');
   }
-  assert.doesNotMatch(html, /金属反射未能启动|0001 2345 6789|pqc-practice\/interop/);
 });
 
-test('retained technical and life-reading pages no longer send visitors to the retired lab', async () => {
-  for (const path of ['/topics/ml-kem', '/wo']) {
-    const response = await render(path);
-    assert.equal(response.status, 200);
-    const html = await response.text();
-    assert.doesNotMatch(html, /pqc-practice\/interop/);
-    if (path.startsWith('/topics/')) assert.match(html, /pqc-practice\//);
-  }
+test('retained technical pages link directly to the current lab', async () => {
+  const response = await render('/topics/ml-kem');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.doesNotMatch(html, /pqc-practice\/interop/);
+  assert.match(html, /pqc-practice\//);
 });

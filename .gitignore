@@ -42,13 +42,5 @@ next-env.d.ts
 /outputs/
 /work/
 
-# Generated shared navigation assets
-/public/assets/about-push/
-
-/public/pqc-practice/about-push/
-
 # Rebuilt from published sources before dev/check/build.
 /app/topics/topic-index.json
-
-# Homepage sprites derived from the current character art.
-/public/assets/home-pixels/

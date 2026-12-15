@@ -151,44 +151,39 @@ test("news pages preserve published content and accessible rendering", async (t)
       }
       const imageLinks = [...main.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)]
         .map((match) => match[0]).filter((anchor) => anchor.includes('class="story-image"'));
-      assert.equal(imageLinks.length, 11, "Lead, deck, topic lead and brief thumbnails all render");
+      assert.equal(imageLinks.length, publishedItems.length, "Each regular story has one thumbnail");
       for (const anchor of imageLinks) {
         const item = publishedItems.find((story) => attribute(anchor, "href") === "/news/" + story.slug);
         assert.ok(item);
         assert.equal(attribute(anchor, "aria-label"), escapeHtml("阅读：" + item.title));
         assert.match(anchor, /<img\b[^>]*alt=""[^>]*aria-hidden="true"/);
       }
-      for (const className of ["lead-visual", "deck-thumb", "desk-lead-image", "brief-thumb"]) {
-        assert.ok(imageLinks.some((anchor) => attribute(anchor, "class") === className), className);
-      }
+      assert.ok(imageLinks.every(anchor => attribute(anchor, "class") === "news-thumbnail"));
     });
 
-    await t.test("front-page highlights cover all five directions before repeating a direction", async () => {
+    await t.test("the edition lists each story once, grouped by section in continuous reading order", async () => {
       const categories = ["pqc", "protocol", "standards", "security", "ai"];
-      const items = categories.flatMap((category) => Array.from({ length: 5 }, (_, index) => ({
+      const items = categories.flatMap(category => Array.from({ length: 5 }, (_, index) => ({
         ...publishedItems[0],
-        slug: `highlights-${category}-${index}`,
+        slug: `order-${category}-${index}`,
         title: `${category} 新闻 ${index}`,
         category,
       })));
-      upstream = () => Response.json(editions(items));
-      const main = await render("/news");
-      const front = main.slice(main.indexOf('<section class="front-page">'), main.indexOf('<div class="edition-stack">'));
-      const highlighted = [...front.matchAll(/<a\b[^>]*class="(?:lead-visual|deck-thumb)"[^>]*>/g)]
-        .map((match) => attribute(match[0], "href"));
-      assert.deepEqual(highlighted, categories.map((category) => `/news/highlights-${category}-0`));
-      assert.equal(new Set(highlighted).size, 5);
-      for (const item of items) assert.ok(main.includes(escapeHtml(item.title)), `Topic desks retain ${item.slug}`);
-
-      upstream = () => Response.json(editions(items.filter((item) => ["pqc", "ai"].includes(item.category))));
-      const sparse = await render("/news");
-      const sparseFront = sparse.slice(sparse.indexOf('<section class="front-page">'), sparse.indexOf('<div class="edition-stack">'));
-      const sparseHighlights = [...sparseFront.matchAll(/<a\b[^>]*class="(?:lead-visual|deck-thumb)"[^>]*>/g)]
-        .map((match) => attribute(match[0], "href"));
-      assert.deepEqual(sparseHighlights, ["pqc-0", "ai-0", "pqc-1", "ai-1", "pqc-2"].map((slug) => `/news/highlights-${slug}`));
+      for (const selected of [categories, ["pqc", "ai"]]) {
+        const rows = items.filter(item => selected.includes(item.category));
+        upstream = () => Response.json(editions(rows));
+        const main = await render("/news");
+        const headings = [...main.matchAll(/<h3><a[^>]*>(.*?)<\/a><\/h3>/g)].map(match => match[1]);
+        assert.deepEqual(headings, rows.map(row => row.title));
+        assert.equal([...main.matchAll(/class="news-row news-lead"/g)].length, 1);
+        for (const category of categories) {
+          assert.equal(main.includes(`href="#${category}"`), selected.includes(category));
+          assert.equal(main.includes(`id="${category}"`), selected.includes(category));
+        }
+      }
     });
 
-    await t.test("all configured directions appear in highlights while coverage notes stay out of public pages", async () => {
+    await t.test("all configured directions appear in the edition while coverage notes stay out of public pages", async () => {
       const categories = Object.keys(policy.categories);
       const items = categories.flatMap(category => Array.from({ length: 3 }, (_, index) => ({ ...publishedItems[0],
         slug: `configured-${category}-${index}`, title: `${category} 栏目新闻 ${index}`, category,
@@ -197,8 +192,10 @@ test("news pages preserve published content and accessible rendering", async (t)
       complete.data[0].coverage = { protocol: { count: 3, note: "本期保留可实际阅读并核实的厂商部署与国内密码库发布。" } };
       upstream = () => Response.json(complete);
       const main = await render("/news");
-      const front = main.slice(main.indexOf('<section class="front-page">'), main.indexOf('<div class="edition-stack">'));
-      for (const category of categories) assert.ok(front.includes(`/news/configured-${category}-0`));
+      for (const category of categories) {
+        assert.ok(main.includes(`href="#${category}"`));
+        assert.ok(main.includes(`/news/configured-${category}-0`));
+      }
       assert.match(main, /抗量子迁移/); assert.match(main, /NGCC 公钥征集/); assert.match(main, /快讯/);
       assert.ok(!main.includes(complete.data[0].coverage.protocol.note));
       assert.doesNotMatch(main, /desk-coverage-note/);
@@ -402,11 +399,11 @@ test("news pages preserve published content and accessible rendering", async (t)
       const offline = await render("/news");
       assert.match(offline, /<h1>前沿新闻<\/h1>/);
       assert.match(offline, /新闻暂时无法载入/);
-      assert.doesNotMatch(offline, /class="(?:lead-story|story-image)"/);
+      assert.doesNotMatch(offline, /class="(?:news-row|story-image)/);
       upstream = () => Response.json({ data: [], meta: { page: 1, pageSize: 1, totalDays: 0, totalPages: 1 } });
       const empty = await render("/news");
       assert.match(empty, /下一版简报正在路上/);
-      assert.doesNotMatch(empty, /class="(?:lead-story|story-image)"/);
+      assert.doesNotMatch(empty, /class="(?:news-row|story-image)/);
     });
 
     assert.ok(requests.length >= 7, "Each render reads the mocked current API");

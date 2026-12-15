@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import PageIntro from "../../milk/PageIntro";
-import { catalog, catalogDate, findPage, searchTracking, sections, sectionPath, sourceHref, sourceRoot, trackingHref } from "../catalog";
+import PageIntro from "../../experience/PageIntro";
+import { catalogDate, findPage, searchTracking, sections, sectionPath, sourceHref, sourceRoot, trackingHref } from "../catalog";
 import TrackingContent, { TrackingLink } from "../TrackingContent";
 import BenchmarkExplorer from "../BenchmarkExplorer";
+import { topicReferences } from "../../topics/references";
 
 type Options = Record<string, string | string[] | undefined>;
 type Props = {
@@ -20,10 +21,10 @@ function option(values: Options, key: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = (await params).parts?.join("/") ?? "";
   const page = findPage(path);
-  if (path === "search") return { title: "搜索 · 动态跟踪", robots: { index: false } };
-  if (!page) return { title: "页面未找到 · 动态跟踪" };
+  if (path === "search") return { title: "搜索 · 技术资料", robots: { index: false } };
+  if (!page) return { title: "页面未找到 · 技术资料" };
   return {
-    title: path ? page.title + " · 动态跟踪" : "动态跟踪 · 量仔",
+    title: path ? page.title + " · 技术资料" : "技术资料 · 王一彪",
     description: page.description,
     alternates: { canonical: "https://wangyibiao.com" + trackingHref(path) },
   };
@@ -31,12 +32,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function TrackingNavigation({ path, query }: { path: string; query?: string }) {
   return <div className="tracking-bar">
-    <nav aria-label="动态跟踪栏目" className="tracking-nav">
+    <nav aria-label="技术资料栏目" className="tracking-nav">
       {sections.map(section => <TrackingLink key={section.path} href={trackingHref(section.path)}
         aria-current={sectionPath(path) === section.path ? "page" : undefined}>{section.name}</TrackingLink>)}
     </nav>
     <form action={trackingHref("search")} role="search" className="tracking-search">
-      <input type="search" name="q" aria-label="搜索动态跟踪" placeholder="搜索算法、RFC 或组件" defaultValue={query} maxLength={120} required />
+      <input type="search" name="q" aria-label="搜索技术资料" placeholder="搜索算法、RFC 或组件" defaultValue={query} maxLength={120} required />
       <button type="submit">搜索</button>
     </form>
   </div>;
@@ -68,40 +69,31 @@ export default async function TrackingRoute({ params, searchParams }: Props) {
   const matches = searching ? searchTracking(query ?? "") : [];
   const activeSection = sections.find(section => section.path === sectionPath(path));
   const trail = path.includes("/") && activeSection ? activeSection : undefined;
-  const overview = !path;
+  const topic = Object.keys(topicReferences).find(slug => topicReferences[slug] === path);
   const selectedScene = page?.scenes?.find(scene => scene.id === option(options, "scene")) ?? page?.scenes?.[0];
   const selectedRegion = page?.regions?.find(region => region.id === option(options, "region")) ?? page?.regions?.[0];
 
-  return <main id="main-content" className="tracking-page milk" data-tracking-path={path || "overview"}>
+  return <main id="main-content" className="tracking-page reading-page" data-tracking-path={path || "overview"}>
     <div className="tracking-shell">
-      {overview ? <header className="tracking-hero">
-        <div>
-          <span className="tracking-hero-kicker">PQC · 后量子密码</span>
-          <h1>动态跟踪</h1>
-          <p>追踪标准和协议演进，查询组件支持、实测性能与各地迁移路线。</p>
-        </div>
-        <dl aria-label="收录范围">
-          <div><dt>标准与协议专题</dt><dd>{Object.keys(catalog).filter(key => /^(algorithms|protocols|resources)\//.test(key)).length}</dd></div>
-          <div><dt>组件档案</dt><dd>{Object.keys(catalog).filter(key => key.startsWith("products/")).length}</dd></div>
-          <div><dt>政策地区</dt><dd>{(catalog.policies.regions?.length ?? 1) - 1}</dd></div>
-        </dl>
-      </header> : <PageIntro
-        latin="PQC,"
-        kicker={trail ? trail.name : "动态跟踪"}
-        title={page?.title ?? "搜索动态跟踪"}
-        dynamicTitle
-        back={trail && <Link href={trackingHref(trail.path)} className="milk-intro-back">返回{trail.name}</Link>}
+      <PageIntro
+        title={path ? page?.title ?? "搜索技术资料" : "技术资料"}
+        back={trail && <Link href={trackingHref(trail.path)}>返回{trail.name}</Link>}
+        actions={!path ? <>
+          <span>资料截至 <time dateTime={catalogDate}>{catalogDate}</time></span>
+          <Link href="/topics">专题追踪</Link>
+          <Link href="/news">前沿新闻</Link>
+        </> : topic && <Link href={`/topics/${topic}`}>相关专题进展</Link>}
         meta={page?.meta?.length ? <TrackingContent nodes={page.meta} /> : undefined}
       >
-        {page && <p>{page.description}</p>}
-      </PageIntro>}
+        {path && page && <p>{page.description}</p>}
+      </PageIntro>
 
       <TrackingNavigation path={path} query={query} />
       {searching ? <section className="tracking-results" aria-labelledby="tracking-result-title">
         <h2 id="tracking-result-title">{query ? "找到 " + matches.length + " 个页面" : "输入关键词开始搜索"}</h2>
         {query && !matches.length && <p>试试算法名、标准编号或组件名，例如 ML-KEM、RFC 9954 或 OpenSSL。</p>}
         {query && <p className="tracking-related-search">
-          <Link href={"/research?" + new URLSearchParams({ q: query }) + "#research-archive"} prefetch={false}>在研究札记中查找“{query}”</Link>
+          <Link href={"/research?" + new URLSearchParams({ q: query }) + "#research-archive"} prefetch={false}>在深度研究中查找“{query}”</Link>
         </p>}
         <ul>{matches.map(item => <li key={item.path}>
           <Link href={trackingHref(item.path)}>{item.title}</Link>

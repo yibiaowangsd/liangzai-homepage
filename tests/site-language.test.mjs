@@ -57,18 +57,18 @@ test("the homepage and about page render the language selected by the visitor", 
     const { chrome, home, about } = catalogs[code];
     const html = await render("/", code);
     assert.match(html, new RegExp(`<html lang="${code}"`));
-    for (const label of [chrome.settings.language, chrome.footer.night, home.hero.title, home.metadata.title, home.noon.labTitle]) {
+    for (const label of [chrome.settings.language, chrome.footer.top, home.title, home.metadata.title, home.lab]) {
       assert.ok(html.includes(label), `${code} home: ${label}`);
     }
     assert.match(html, /<h3 lang="zh-CN">中文简报样本<\/h3>/);
     const profile = await render("/about", code);
-    for (const label of [about.metadata.title, about.journey.title, about.card.specialty]) {
+    for (const label of [about.metadata.title, about.journey.title, about.focus.title]) {
       assert.ok(profile.includes(label), `${code} about: ${label}`);
     }
   }
-  const articles = await render("/archive", "fr");
+  const articles = await render("/research", "fr");
   assert.match(articles, /<html lang="fr"/);
-  assert.match(articles, /<milk-playhouse lang="zh-CN" data-route="[^"]+">/);
+  assert.match(articles, /<div class="site-content" lang="zh-CN">/);
   assert.match(await render("/", "__proto__"), /<html lang="zh-CN"/);
   assert.match(await render("/"), /<html lang="zh-CN"/);
   assert.equal(fetchNews.mock.callCount(), codes.length + 2);

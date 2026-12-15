@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PageIntro from "../../milk/PageIntro";
+import PageIntro from "../../experience/PageIntro";
 import { archiveView, tagHref, type Search } from "../archive";
 import { researchEntries } from "../entries";
+import { topicsForStory } from "../../../news/topics.js";
 import ResearchOutline from "../ResearchOutline";
 import "../research.css";
 
@@ -19,6 +20,7 @@ export default async function ResearchArticle({ params, searchParams }: { params
   const entry = researchEntries.find(item => item.slug === slug);
   if (!entry) notFound();
 
+  const relatedTopics = topicsForStory({ title: entry.title, summary: entry.subtitle, tags: entry.tags });
   const view = archiveView(researchEntries, await searchParams);
   const { results, suffix } = view.results.includes(entry) ? view : { results: researchEntries, suffix: "" };
   const position = results.indexOf(entry);
@@ -39,23 +41,20 @@ export default async function ResearchArticle({ params, searchParams }: { params
     });
   }
 
-  return <main id="main-content" className="research-page research-article">
+  return <main id="main-content" className="research-page research-article reading-page">
     <PageIntro
-      latin="Notebook,"
-      kicker={<>{entry.status} · <time dateTime={entry.date}>{entry.date}</time></>}
       title={entry.title}
-      dynamicTitle
-      back={<Link className="milk-intro-back" href={returnHref}>{suffix ? "返回筛选结果" : "全部研究"}</Link>}
-      meta={entry.tags.map(tag => <Link className="milk-chip" key={tag} prefetch={false} href={tagHref(tag)}>{tag}</Link>)}
+      back={<><Link href={returnHref}>{suffix ? "返回筛选结果" : "全部研究"}</Link><time dateTime={entry.date}>{entry.date}</time></>}
+      meta={entry.tags.map(tag => <Link key={tag} prefetch={false} href={tagHref(tag)}>{tag}</Link>)}
     >
       <p>{entry.subtitle}</p>
+      <p className="research-kicker">{entry.status}</p>
     </PageIntro>
     <div className="research-wrap">
       <div className="research-reading-layout">
         <ResearchOutline items={outline} />
         <article className="research-body">
           <section id="question" className="research-conclusions">
-            <p className="research-kicker">本篇要回答的问题</p>
             <h2>{entry.question}</h2>
             <ul>{entry.summary.map(item => <li key={item}>{cite(item)}</li>)}</ul>
             <p className="research-scope">证据边界：{cite(entry.scope)}</p>
@@ -88,8 +87,12 @@ export default async function ResearchArticle({ params, searchParams }: { params
           <section id="revisions">
             <h2>修订记录</h2>
             {entry.revisions.map((revision, i) => <p key={i}><time dateTime={revision.date}>{revision.date}</time> · {revision.detail}</p>)}
-            <p className="research-scope">最后更新：{entry.updated}。本文为技术研究札记，不构成安全认证或生产部署承诺。</p>
+            <p className="research-scope">最后更新于 <time dateTime={entry.updated}>{entry.updated}</time></p>
           </section>
+          {relatedTopics.length > 0 && <nav className="research-related" aria-label="相关专题">
+            <strong>专题追踪</strong>
+            {relatedTopics.map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}
+          </nav>}
           <nav className="research-next" aria-label="连续阅读">
             <Link href={returnHref}>{suffix ? "返回筛选结果" : "返回研究记录"} · {position + 1} / {results.length}</Link>
             {[position - 1, position + 1].map(i => results[i] && <Link prefetch={false} key={i} href={`/research/${results[i].slug}${suffix}`}>
