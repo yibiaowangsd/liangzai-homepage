@@ -1,0 +1,46 @@
+.reading-page {
+  width: var(--measure);
+  min-height: 70vh;
+  margin-inline: auto;
+  padding-top: clamp(28px, 4vw, 48px);
+  color: var(--ink);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.reading-intro { padding-bottom: clamp(16px, 2vw, 24px); border-bottom: 1px solid var(--line); }
+.reading-title, .reading-actions, .reading-back, .reading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+.reading-title { justify-content: space-between; gap: 12px 24px; }
+.reading-title h1 {
+  margin: 0;
+  max-width: 27em;
+  font: 700 clamp(30px, 3.5vw, 42px)/1.35 var(--serif);
+  text-wrap: pretty;
+}
+.reading-intro > p { max-width: 55em; margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
+.reading-meta, .reading-actions, .reading-back { font-size: 14px; color: var(--muted); }
+.reading-meta { margin-top: 14px; font-size: 13px; gap: 4px 16px; }
+.reading-meta:empty { display: none; }
+.reading-back { margin-bottom: 14px; }
+.reading-intro a { color: var(--accent); }
+.reading-intro a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.reading-actions a { display: inline-flex; align-items: center; min-height: 36px; }
+.reading-page :is(input[type="search"], button, select) { font-family: inherit; }
+.reading-page :is(a, button, summary, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 580px) {
+  .reading-title { display: block; }
+  .reading-actions { margin-top: 8px; }
+  .reading-intro > p { font-size: 15px; }
+}
+@media print {
+  .reading-page { width: 100%; padding-block: 0; }
+  .reading-actions, .reading-back { display: none; }
+}

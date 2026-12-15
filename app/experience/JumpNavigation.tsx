@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
 import { projectGroups } from "./project-groups";
 import { searchDestinations } from "./destinations";
@@ -11,13 +10,11 @@ import { defaultLocale, formatMessage } from "../i18n/locales";
 import { useSiteLanguage } from "../i18n/LocaleProvider";
 import "./jump-navigation.css";
 
-export default function JumpNavigation({
-  onOpen,
-  blocked = false,
-}: {
-  onOpen: () => void;
-  blocked?: boolean;
-}) {
+const noSubscription = () => () => {};
+const platformShortcut = () => /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+
+export default function JumpNavigation() {
+  const shortcut = useSyncExternalStore(noSubscription, platformShortcut, () => "Ctrl K");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [news, setNews] = useState<{ query: string; results: NewsSearchResult[]; total: number; status: "loading" | "ready" | "error" }>({ query: "", results: [], total: 0, status: "ready" });
@@ -53,12 +50,6 @@ export default function JumpNavigation({
     : formatMessage(copy.results, { articles, sections });
   const resultStatus = !normalizedQuery ? copy.all : searching ? copy.loading : searchFailed ? copy.error
     : resultCount;
-  const openRef = useRef(onOpen);
-  const blockedRef = useRef(blocked);
-  useEffect(() => {
-    openRef.current = onOpen;
-    blockedRef.current = blocked;
-  }, [onOpen, blocked]);
   useEffect(() => {
     if (!open || !normalizedQuery) return;
     const controller = new AbortController();
@@ -77,12 +68,10 @@ export default function JumpNavigation({
     const key = (event: globalThis.KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        if (blockedRef.current) return;
-        // A news or fusion modal retains ownership of the keyboard.
+        // Another modal retains ownership of the keyboard.
         if (document.querySelector("dialog[open]") && !dialog.current?.open)
           return;
         event.preventDefault();
-        openRef.current();
         setOpen((previous) => !previous);
         setQuery("");
       }
@@ -99,10 +88,7 @@ export default function JumpNavigation({
     el.showModal();
     document.body.style.overflow = "hidden";
     input.current?.focus();
-    const dismissForNavigation = () => flushSync(() => setOpen(false));
-    document.addEventListener("liangzai:close-directory", dismissForNavigation);
     return () => {
-      document.removeEventListener("liangzai:close-directory", dismissForNavigation);
       if (el.open) el.close();
       document.body.style.overflow = previousOverflow;
       if (previousFocus?.isConnected)
@@ -136,18 +122,16 @@ export default function JumpNavigation({
       <button
         type="button"
         className="jump-trigger"
-        disabled={blocked}
         aria-label={copy.open}
         aria-haspopup="dialog"
         onClick={() => {
-          onOpen();
           setQuery("");
           setOpen(true);
         }}
       >
         <svg className="jump-search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
         <span>{copy.button}</span>
-        <kbd>K</kbd>
+        <kbd>{shortcut}</kbd>
       </button>
       {open && (
         <dialog
@@ -180,7 +164,6 @@ export default function JumpNavigation({
         >
           <div className="jump-heading">
             <div>
-              <p>{copy.find}</p>
               <h2 id="jump-title">{copy.title}</h2>
             </div>
             <button
@@ -245,7 +228,6 @@ export default function JumpNavigation({
                     <small className="jump-result-detail">{item.detail}</small>
                     <small lang={article ? defaultLocale : undefined}>{item.description}</small>
                   </span>
-                  <span aria-hidden="true"></span>
                 </>
               );
               const props = {

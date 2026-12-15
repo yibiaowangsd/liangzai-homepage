@@ -60,8 +60,13 @@ const output = resolve('outputs/subscriptions');
 await mkdir(output, { recursive: true });
 let browser;
 try {
-  browser = await chromium.launch(process.env.SUBSCRIPTIONS_BROWSER_PATH ? { executablePath: process.env.SUBSCRIPTIONS_BROWSER_PATH } : {});
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const executablePath = process.env.SUBSCRIPTIONS_BROWSER_PATH || process.env.CHROMIUM_PATH;
+  browser = await chromium.launch(executablePath ? { executablePath } : {});
+  const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+  // Specific fixtures below run first. An unmatched API request must never
+  // deliver a real email or webhook, even if an application URL changes.
+  await context.route('**/*', route => new URL(route.request().url()).origin === base
+    ? route.continue() : route.abort());
   const page = await context.newPage();
   const requests = [];
   let approved = false;
@@ -141,7 +146,7 @@ try {
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + '/news?category=ai', { waitUntil: 'networkidle' });
-    const subscriptionEntry = page.getByRole('link', { name: '订阅日报' });
+    const subscriptionEntry = page.locator('main').getByRole('link', { name: '订阅日报', exact: true });
     assert.equal(await subscriptionEntry.isVisible(), true);
     assert.equal(await subscriptionEntry.getAttribute('href'), '/news/subscribe?category=ai');
     const entryBounds = await subscriptionEntry.boundingBox();
@@ -162,21 +167,11 @@ try {
     await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     await page.screenshot({ path: resolve(output, `subscribe-${width}.png`), fullPage: true });
   }
-  await page.getByRole('button', { name: '打开显示设置' }).click();
-  await page.getByLabel('页面主题').selectOption('midnight');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
-  // The selected theme can be observable before its CSS has settled in CI.
-  // Keep exact contrast checks, and wait for their actual rendered values.
-  await expect(page.locator('.subscription-primary')).toHaveCSS('color', 'rgb(16, 24, 32)');
-  await expect(page.locator('.subscription-primary')).toHaveCSS('background-color', 'rgb(159, 180, 255)');
-  await expect(page.locator('.subscription-categories strong').first()).toHaveCSS('color', 'rgb(242, 245, 247)');
-  await expect(page.locator('.subscription-field-label')).toHaveCSS('color', 'rgb(242, 245, 247)');
-  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
-  await page.screenshot({ path: resolve(output, 'subscribe-midnight.png'), fullPage: true });
-  await page.getByRole('button', { name: '打开显示设置' }).click();
-  await page.getByLabel('页面主题').selectOption('paper');
-  await page.keyboard.press('Escape');
+  // Check the shared light palette in the rendered form.
+  await expect(page.locator('.subscription-primary')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.subscription-primary')).toHaveCSS('background-color', 'rgb(0, 105, 84)');
+  await expect(page.locator('.subscription-categories strong').first()).toHaveCSS('color', 'rgb(23, 33, 31)');
+  await expect(page.locator('.subscription-field-label')).toHaveCSS('color', 'rgb(23, 33, 31)');
   await page.getByLabel('邮箱地址').fill('reader@example.com');
   await page.getByLabel('申请理由').fill('研究学习');
   await page.locator('input[name=categories][value=pqc]').check();
@@ -212,7 +207,7 @@ try {
   await page.getByRole('alert').filter({ hasText: '链接不完整' }).waitFor();
   assert.equal(await page.getByRole('button', { name: '确认邮箱并启用订阅' }).isEnabled(), false);
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('.portal-subscribe-button').getAttribute('href'), '/news/subscribe');
+  assert.equal(await page.locator('.site-footer a[href="/news/subscribe"]').getAttribute('href'), '/news/subscribe');
   await page.goto(base + '/news/subscriptions/review', { waitUntil: 'networkidle' });
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -234,15 +229,7 @@ try {
     await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     await page.screenshot({ path: resolve(output, `review-${width}.png`), fullPage: true });
   }
-  await page.getByRole('button', { name: '打开显示设置' }).click();
-  await page.getByLabel('页面主题', { exact: true }).selectOption('midnight');
-  await page.keyboard.press('Escape');
-  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
-  await page.screenshot({ path: resolve(output, 'review-midnight-1440.png'), fullPage: true });
-  assert.equal(await page.locator('.review-application-heading h2').first().evaluate(el => getComputedStyle(el).color), 'rgb(242, 245, 247)', 'Review email is readable in midnight theme');
-  await page.getByRole('button', { name: '打开显示设置' }).click();
-  await page.getByLabel('页面主题', { exact: true }).selectOption('paper');
-  await page.keyboard.press('Escape');
+  await expect(page.locator('.review-application-heading h2').first()).toHaveCSS('color', 'rgb(23, 33, 31)');
   const application = page.locator('.review-application').filter({ has: page.getByRole('heading', { name: 'reader@example.com', exact: true }) });
   await application.getByRole('button', { name: '拒绝申请', exact: true }).click();
   await application.getByRole('button', { name: '确认拒绝', exact: true }).click();
@@ -372,10 +359,6 @@ try {
     await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     await page.screenshot({ path: resolve(output, `robot-review-${width}.png`), fullPage: true });
   }
-  await page.getByRole('button', { name: '打开显示设置' }).click();
-  await page.getByLabel('页面主题', { exact: true }).selectOption('midnight'); await page.keyboard.press('Escape');
-  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
-  await page.screenshot({ path: resolve(output, 'robot-review-midnight.png'), fullPage: true });
   await page.getByRole('button', { name: '通过并启用', exact: true }).click();
   await page.getByRole('status').filter({ hasText: '已通过审核' }).waitFor();
   assert.deepEqual(robotReviews[0].body.mention_mobiles, ['13800000000', '13900000000']);
@@ -384,8 +367,6 @@ try {
   await page.getByRole('button', { name: '已通过', exact: true }).click();
   await page.getByText('指定成员：13800000000、13900000000', { exact: true }).waitFor();
   await page.getByRole('button', { name: '立刻发送', exact: true }).waitFor();
-  await page.getByRole('button', { name: '打开显示设置' }).click();
-  await page.getByLabel('页面主题', { exact: true }).selectOption('paper'); await page.keyboard.press('Escape');
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 1100 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, `Immediate send controls fit ${width}`);

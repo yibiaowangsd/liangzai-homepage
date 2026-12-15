@@ -42,16 +42,15 @@ export default function DocumentMap<K extends string>({ label, kind, fields, chi
         }
       }}>
       <div className="nc-magnifier-bar"><span>{label} · {index + 1} / {keys.length}</span>
-        <button type="button" onClick={() => dialog.current?.close()} aria-label="关闭字段讲解">关闭 ×</button></div>
+        <button type="button" onClick={() => dialog.current?.close()} aria-label="关闭字段讲解">关闭</button></div>
       <div className="nc-magnifier-body" aria-live="polite" aria-atomic="true" key={keys[index]}>
         <h2 id={title}>{field.label}</h2><code>{field.path}</code>
         <output>{field.value}</output>
-        <div className="nc-field-guide"><img alt="" width="43" height="55" src="/assets/characters-v2/arsenal-liangzai-clean.webp" />
-          <p><b>小量仔</b>{field.help}</p></div>
+        <p>{field.help}</p>
         {field.hex && <details><summary>展开完整十六进制值</summary><pre>{field.hex}</pre></details>}
       </div>
       <div className="nc-magnifier-foot"><button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}>上一项</button>
-        {index + 1 < keys.length ? <button type="button" onClick={() => setIndex(index + 1)}>下一项 →</button>
+        {index + 1 < keys.length ? <button type="button" onClick={() => setIndex(index + 1)}>下一项</button>
           : <button type="button" onClick={() => dialog.current?.close()}>返回全图</button>}</div>
     </dialog>
   </>;

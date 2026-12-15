@@ -72,7 +72,7 @@ function NewsBody({ content }: { content: string }) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const item = await getNewsDetail((await params).slug);
-  return item ? { title: `${item.title} · 量仔`, description: item.summary || undefined } : { title: "新闻未找到 · 量仔" };
+  return item ? { title: `${item.title} · 前沿新闻`, description: item.summary || undefined } : { title: "新闻未找到 · 前沿新闻" };
 }
 
 export default async function NewsDetailPage({
@@ -105,10 +105,8 @@ export default async function NewsDetailPage({
     <main id="main-content" className={isFlash ? "article-page article-flash" : "article-page"}>
       <article className="article-shell">
         <header className="article-header">
-          <Link className="article-back" href={listingHref}>返回新闻</Link>
-          <div className="article-kicker">
-            <span>{categoryLabels[item.category] || item.category}</span>
-          </div>
+          <Link className="article-back" href={listingHref}>返回前沿新闻</Link>
+          <span className="article-kicker">{categoryLabels[item.category] || item.category}</span>
           <h1>{item.title}</h1>
           <div className="article-byline">
             <time dateTime={item.published_at}>日报日期 · {formatNewsDate(item.published_at)}</time>
@@ -119,12 +117,10 @@ export default async function NewsDetailPage({
           <div className="article-reading-start">
             {!isFlash && <figure className="article-hero-image">
               <StoryImage item={item} eager />
-              <figcaption>{item.source_name || "原始来源"}</figcaption>
             </figure>}
             <div className="article-takeaway">
-              <span className="article-takeaway-label">本篇要点</span>
               {item.summary && <p className="article-deck">{item.summary}</p>}
-              <p className="article-date-note">{isFlash ? "原始发布日期见正文；上方日期为本站日报日期。" : "原始发布日期见正文；上方日期为本站日报日期。原文编译与「量仔观察」分别呈现。"}</p>
+              <p className="article-date-note">{isFlash ? "原始发布日期见正文。" : "原始发布日期见正文。原文编译与「量仔观察」分别呈现。"}</p>
             </div>
           </div>
         </header>
@@ -140,10 +136,10 @@ export default async function NewsDetailPage({
               </a>
             )}
             <p>
-              {isFlash ? "本条快讯根据已核验的原始资料整理，保留关键事实和必要背景。原始发布日期见正文，页首日期为本站日报日期。" : "正文为原始资料的中文编译，长原文保留主要事实与论证；“量仔观察”是本站的独立总结与分析。原始发布日期见正文，页首日期为本站日报日期。"}
+              {isFlash ? "快讯摘录了原始资料中的主要事实。" : "正文根据原始资料编译，较长的原文保留主要事实与论证。"}
             </p>
           </footer>
-          {relatedTopics.length > 0 && <nav className="article-topic-links" aria-label="相关技术档案"><strong>继续追踪这个方向</strong>{relatedTopics.map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}</nav>}
+          {relatedTopics.length > 0 && <nav className="article-topic-links" aria-label="相关专题"><strong>专题追踪</strong>{relatedTopics.map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}</nav>}
           <nav className="article-reading-nav" aria-label="本期连续阅读">
             <Link className="article-edition-return" href={editionHref}>
               <span>返回本期{position && <b> · {position.number} / {position.total}</b>}</span>

@@ -1,5 +1,3 @@
-import { prepareHomePixels } from "./build/home-pixels";
-import { aboutPushAssets } from "./build/about-push-assets";
 import vinext from "vinext";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
@@ -47,7 +45,6 @@ export default defineConfig(async () => {
 
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
-  await prepareHomePixels();
 
   return {
     server: {
@@ -60,7 +57,6 @@ export default defineConfig(async () => {
     plugins: [
       vinext(),
       sites(),
-      aboutPushAssets(),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,

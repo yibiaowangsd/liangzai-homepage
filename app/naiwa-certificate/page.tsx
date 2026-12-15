@@ -3,8 +3,8 @@ import CertificateDesk from "./CertificateDesk";
 import "./certificate.css";
 
 export const metadata: Metadata = {
-  title: "奶蛙证书签发处 · 量仔与奶蛙",
-  description: "向奶CA提交签名申请，领取传统或抗量子证书，跟着奶龙和小量仔逐字段读证、验签。",
+  title: "证书实验 · 王一彪",
+  description: "生成或导入 PKCS#10 证书签名请求，申请 ECDSA P-256 或 ML-DSA-65 证书，逐字段解读 X.509 证书并验签。",
   alternates: { canonical: "https://wangyibiao.com/naiwa-certificate" },
 };
 

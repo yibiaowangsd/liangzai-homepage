@@ -37,7 +37,9 @@ test('built research routes render evidence and reject unknown slugs', async () 
     return { status: response.status, html: await response.text() };
   }
   const list = await render('/research');
-  assert.equal(list.status, 200); assert.match(list.html, /把它研究透/);
+  assert.equal(list.status, 200); assert.match(list.html, /<h1>深度研究<\/h1>/);
+  assert.match(list.html, /aria-label="搜索研究全文"/);
+  assert.match(list.html, /href="\/topics"/);
   for (const entry of entries) {
     const page = await render(`/research/${entry.slug}`);
     assert.equal(page.status, 200);
@@ -46,6 +48,11 @@ test('built research routes render evidence and reject unknown slugs', async () 
   }
   const article = await render('/research/tls-hybrid-binding-and-downgrade');
   assert.equal(article.status, 200); assert.match(article.html, /实测待执行/); assert.match(article.html, /RFC 10024/); assert.match(article.html, /T12/); assert.match(article.html, /不含封装字段/);
+  const signature = await render('/research/mldsa-external-mu-key-binding');
+  assert.match(signature.html, /href="\/topics\/ml-dsa"/);
+  const topic = await render('/topics/ml-dsa');
+  assert.match(topic.html, /href="\/tracking\/algorithms\/ml-dsa"/);
+  assert.match(topic.html, /class="dossier-research"/);
   assert.equal((await render('/research/does-not-exist')).status, 404);
 });
 

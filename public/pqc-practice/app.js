@@ -110,10 +110,10 @@ function renderSidebar() {
       visible += matches.length;
       const group = document.createElement('details');
       group.className = 'algorithm-category';
-      group.open = Boolean(query) || (selectedLibrary === library.id &&
+      group.open = library.id === 'nist' || Boolean(query) || (selectedLibrary === library.id &&
         matches.some(algorithm => algorithm.id === selectedFamily));
       const summary = document.createElement('summary');
-      summary.textContent = title;
+      summary.textContent = title.split(' · ')[0];
       const count = document.createElement('small');
       count.textContent = `${matches.length}`;
       summary.append(count); group.append(summary);
@@ -126,7 +126,8 @@ function renderSidebar() {
           choice.setAttribute('aria-current', 'true');
         const name = document.createElement('span'), state = document.createElement('small');
         name.textContent = algorithm.name;
-        state.textContent = `${algorithm.ready ? '● 可运行' : '○ 资料'} · ${algorithm.id}`;
+        state.textContent = library.id === 'nist' ? FIPS[algorithm.id][0]
+          : `${algorithm.id} · ${algorithm.ready ? '可运行' : '仅资料'}`;
         choice.append(name, state);
         choice.addEventListener('click', () => {
           if (busy) return;
@@ -313,7 +314,7 @@ function showSizes() {
   for (const [id, key] of Object.entries(FIELD_SIZES)) $(`#size-${id}`).textContent = `${sizes[key]} B`;
   $('#kem-flow').classList.toggle('hidden', !isKem());
   $('#sig-flow').classList.toggle('hidden', isKem());
-  $('#flow-title').textContent = isKem() ? '密钥封装实战' : '签名验证';
+  $('#flow-title').textContent = isKem() ? '密钥封装' : '签名验证';
   $('#fact-one-label').textContent = isKem() ? (isNgcc() ? '密钥配套情况' : '公私钥对应关系') : '签名状态';
   $('#fact-two-label').textContent = isKem() ? '共享密钥逐字节比较' : '签名验证结果';
 }
@@ -428,17 +429,19 @@ function showReports(candidate) {
 }
 function updateAtlasLink() {
   const link = $('#atlas-link');
+  const audit = $('#audit-link');
+  const family = $('#family').value;
   if (isNgcc()) {
     link.href = '/pqc-arsenal';
-    link.textContent = '返回密码图鉴';
+    link.textContent = '算法图鉴';
+    audit.href = selectedCandidate() ? './audit.html?algorithm=' + family : './audit.html';
     return;
   }
-  const family = $('#family').value;
-  const variant = $('#variant').value;
-  const represented = family !== 'slhdsa' || variant.endsWith('s');
-  const algorithm = NAMES[family].toLowerCase();
-  link.href = `/pqc-arsenal?algorithm=${algorithm}${represented ? '&variant=' + variant : ''}#weapons`;
-  link.textContent = `读 ${NAMES[family]} 原理`;
+  audit.href = './audit.html';
+  const params = new URLSearchParams({ algorithm: NAMES[family].toLowerCase(), variant: $('#variant').value });
+  if (family === 'slhdsa') params.set('hash', $('#hash').value);
+  link.href = '/pqc-arsenal?' + params + '#weapons';
+  link.textContent = `${NAMES[family]} 原理`;
 }
 function showNistReports() {
   showTopicLink({ mlkem: 'ml-kem', mldsa: 'ml-dsa', slhdsa: 'slh-dsa' }[$('#family').value], false);
@@ -447,28 +450,29 @@ function showNistReports() {
   $('#report-title').textContent = '标准与实现评估';
   $('#report-index-link').href = url;
   $('#report-index-link').textContent = `查看 NIST ${label}`;
-  $('#report-intro').textContent = '所选算法属于 NIST 标准算法。本站 WASM 由 PQMagic 源码构建；目前没有针对本站二进制的独立安全报告或 FIPS 实现认证。算法符合标准的名称不等于此实现已获认证。';
+  $('#report-intro').textContent = '本站使用 PQMagic 源码构建的 WASM 模块。该模块未获得 FIPS 认证，暂无独立安全评估报告。';
   const link = document.createElement('a');
   link.href = 'https://github.com/pqcrypto-cn/PQMagic'; link.target = '_blank'; link.rel = 'noopener noreferrer';
-  link.textContent = '查看当前模块实现来源';
+  link.textContent = '查看 PQMagic 源码';
   $('#report-list').replaceChildren(link);
 }
 function showCatalog() {
   const candidate = catalog?.find(item => item.id === $('#family').value);
   const parameter = candidate?.parameters[Number($('#variant').value)];
   if (!candidate || !parameter) return;
+  updateAtlasLink();
   $('#copy-experiment').disabled = false;
   sizes = null; resetFields();
   const special = candidate.type === 'kex' || candidate.type === 'hash';
   const runnable = special ? Boolean(candidateModule(candidate, Number($('#variant').value))) : isRunnable();
-  $('#flow-title').textContent = candidate.type === 'hash' ? '哈希实战'
-    : candidate.type === 'kex' ? '密钥交换实战' : candidate.type === 'sig' ? '签名实战' : '密钥封装实战';
+  $('#flow-title').textContent = candidate.type === 'hash' ? '哈希计算'
+    : candidate.type === 'kex' ? '密钥交换' : candidate.type === 'sig' ? '签名验证' : '密钥封装';
   $('#catalog-name').textContent = candidate.name;
   $('#catalog-id').textContent = candidate.id;
   $('#catalog-type').textContent = CATEGORIES[candidate.type].split(' · ')[0];
   $('#catalog-notice').textContent = runnable
-    ? '此参数集已由征集提交源码编译为浏览器 WASM，可在下方运行。功能验证不构成安全认证。'
-    : '此参数集尚未接入可运行的浏览器实现。可查阅原始参数、提交团队与源码；下方不展示无法执行的操作。';
+    ? '此参数已从提交源码编译为 WASM，可在浏览器运行。功能验证不构成安全认证。'
+    : '此参数暂不支持在线运行。可查阅参数、团队信息、源码及安全报告。';
   $('#catalog-facts').replaceChildren(...Object.entries(parameter.sizes).map(([key, value]) => {
     const box = document.createElement('div'), label = document.createElement('dt'), size = document.createElement('dd');
     label.textContent = FACTS[key];
@@ -498,7 +502,6 @@ async function switchLibrary(selection = {}) {
   sizes = null; resetFields(); stopCandidateWork();
   const directory = isNgcc();
   $('#copy-experiment').disabled = directory;
-  if (directory) updateAtlasLink();
   $('#catalog-detail').classList.toggle('hidden', !directory);
   $('#report-panel').classList.add('hidden');
   $('#candidate-workbench').classList.add('hidden');
@@ -509,6 +512,7 @@ async function switchLibrary(selection = {}) {
   }
   if (directory) {
     $('#family').replaceChildren(new Option('正在加载征集目录…', ''));
+    updateAtlasLink();
     $('#variant').replaceChildren();
     runtime('候选资料 · 加载中');
     status('正在加载 2026 年征集算法与参数…');
@@ -751,6 +755,6 @@ function showTopicLink(topic, snapshot) {
   if (!root) return;
   const link = document.createElement('a');
   link.href = topic ? `/topics/${topic}` : '/topics';
-  link.textContent = snapshot ? '查看技术档案，继续核对快照之后的进展' : '查看相关报道、原始来源与后续进展';
+  link.textContent = snapshot ? '在专题追踪中核对后续进展' : '查看相关报道、原始来源与后续进展';
   root.replaceChildren(link);
 }

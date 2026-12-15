@@ -1,13 +1,48 @@
 export const stages = {
-  apply:    { label: "登记", title: "向奶CA申请证书", text: "给自己的签名公钥办一张昵称证书。先选证书类型，再准备申请书。", cast: "奶CA", image: "/assets/naiwa-post/ca-v1.webp", pose: "wave", tip: "昵称会写进可以分享的证书，填一个你愿意公开的名字。本站私有 CA 签发的昵称证书有效期为 30 天。" },
-  prepare:  { label: "制单", title: "准备你的签名申请书", text: "先看 PKCS#10 申请书的格式，再生成或导入自己的 CSR，点开图中的字段就能查看原值。", cast: "奶钥匙", image: "/assets/naiwa/key.webp", pose: "key", tip: "在这里生成钥匙时，先下载并保管好每一把私钥，再去投递。刷新会清除尚未保存的私钥；使用自己的 CSR 时只粘贴申请书。" },
-  submit:   { label: "投递", title: "把 CSR 交给奶CA", text: "核对申请书上的昵称和算法。确认投递后，奶CA会用申请书里的公钥检查你的签名。", cast: "奶信使", image: "/assets/naiwa/mail.webp", pose: "mail", tip: "信封里只有 CSR。里面的签名让奶CA检查申请是用对应私钥签出来的。双证书会寄出两份申请。" },
-  issue:    { label: "签发", title: "查看奶CA签发回执", text: "奶CA核验申请签名后，分配序列号、写入有效期与公钥，并用对应的 CA 私钥签发。", cast: "奶CA", image: "/assets/naiwa-post/ca-v1.webp", pose: "peek", tip: "保存领取码或收藏当前网址。凭码可以再次领取公开证书；私钥只保存在你自己手里。" },
-  collect:  { label: "领证", title: "领取你的奶证书", text: "选择 .pem 或 .cert，下载持有人证书和对应的奶CA根证书。凭领取码可以再次取件。", cast: "奶证书", image: "/assets/naiwa-post/scroll-v1.webp", pose: "ask", tip: "文件名里的 holder 表示你的证书，ca 表示奶CA根证书。选择 .cert 可以拿到二进制文件，同一张证书换个格式，指纹也一样。" },
-  fields:   { label: "读证", title: "和小量仔逐字段读证", text: "把领到的证书铺开来看。点选证面上的字段，小量仔会拿它的真实值讲给你听。", cast: "小量仔", image: "/assets/characters-v2/arsenal-liangzai-clean.webp", pose: "book", tip: "可以先点正中的持有人，再点底部的奶CA签名。想看公钥或签名的完整字节，就在讲解里展开十六进制值。" },
-  verify:   { label: "验签", title: "验证奶CA的签名", text: "从奶CA的根证书发布地址重新取根，用它的公钥验证你手中的证书正文和签名。", cast: "奶签名", image: "/assets/naiwa-post/seal-v1.webp", pose: "read", tip: "验签通过说明签名与正文匹配。使用证书时还要检查时间、用途，以及你是否信任签发它的奶CA。" },
-  souvenir: { label: "纪念", title: "给奶蛙纪念证盖章", text: "挑一枚称号邮票，请奶家成员见证，把今天办证的纪念图带走。", cast: "奶蛙", image: "/assets/naiwa/wave.webp", pose: "sit", tip: "纪念图可以分享。用于验签的证书文件，可以回到领证柜台凭码下载。" },
+  apply: {
+    label: "申请", title: "证书实验",
+    text: "申请一张 X.509 签名证书，查看证书字段，再用根证书中的公钥验签。",
+    note: "实验范围",
+    tip: "本站私有 CA 只核验申请签名，不核实真实身份。证书有效期最长 30 天，仅供实验。请使用测试密钥和可以公开的昵称。",
+  },
+  prepare: {
+    label: "准备", title: "准备证书签名请求",
+    text: "生成或导入 PKCS#10 请求（CSR），查看申请人、公钥和签名。",
+    note: "私钥保管",
+    tip: "如果在浏览器里生成密钥，请在离开或刷新本页前保存每一把私钥。导入已有申请时，只需粘贴 CSR，切勿填写私钥。",
+  },
+  submit: {
+    label: "提交", title: "核对并提交申请",
+    text: "确认昵称和算法后，将 CSR 提交给签发机构（CA）。",
+    note: "提交内容",
+    tip: "每种算法对应一份 CSR。CA 用请求中的公钥核验申请人的签名，私钥留在本机。",
+  },
+  issue: {
+    label: "签发", title: "签发回执",
+    text: "CA 核验申请签名后，分配证书序列号，写入有效期和公钥，再对证书正文签名。",
+    note: "保存回执",
+    tip: "请保存领取码或收藏本页。持码人可以重复下载这批公开证书，无法通过领取码找回私钥。",
+  },
+  collect: {
+    label: "领取", title: "领取证书",
+    text: "下载持有人证书及对应的根证书，也可以在线查看每个字段。",
+    note: "文件格式",
+    tip: "文件名中的 holder 表示持有人证书，ca 表示根证书。PEM 是文本格式，DER 是二进制格式，同一张证书的两种编码可相互转换。",
+  },
+  fields: {
+    label: "解读", title: "解读证书字段",
+    text: "点选字段，查看它在 X.509 证书中的位置、取值和作用。",
+    note: "阅读顺序",
+    tip: "先检查持有人、公钥和有效期，再核对签发者与签名算法。打开字段后，可用左右方向键切换，并展开查看完整字节。",
+  },
+  verify: {
+    label: "验签", title: "验证证书签名",
+    text: "重新获取 CA 发布的根证书，核对它与回执中的根证书是否一致，再用根公钥验证签名。",
+    note: "如何理解结果",
+    tip: "验签通过表示签名与证书正文匹配。判断证书是否可信，还要检查信任链、有效期、密钥用途和吊销状态。",
+  },
 } as const;
+
 export type Stage = keyof typeof stages;
 export const route = (stage: Stage, id = "", profile = "") => "/naiwa-certificate" + (stage === "apply" ? "" : "/" + stage)
   + (id ? "?ref=" + encodeURIComponent(id) + (profile ? "&profile=" + encodeURIComponent(profile) : "") : "");

@@ -53,7 +53,9 @@ test("all news entry points round-trip their category and archive page", async (
         const links = [...listing.matchAll(/<a\b[^>]*href="(\/news\/[^\"]+)"[^>]*>/g)]
           .map((match) => decodeHref(match[1]))
           .filter((href) => !["/news/subscribe", "/news/weekly"].includes(new URL(href, "http://localhost").pathname));
-        assert.ok(links.length >= 20, "Hero, deck, topic, and brief links are all covered");
+        assert.equal(links.length, 2 * stories.length, "One headline and thumbnail link per story");
+        assert.deepEqual([...new Set(links.map(link => new URL(link, "http://localhost").pathname))],
+          stories.map(story => "/news/" + story.slug));
         for (const href of links) assert.equal(new URL(href, "http://localhost").search, query);
         const detail = await render(links[0]);
         const back = detail.match(/<a\b(?=[^>]*class="article-back")[^>]*href="([^"]+)"/);

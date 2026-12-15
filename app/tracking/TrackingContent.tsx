@@ -33,7 +33,10 @@ function renderNode(node: ContentNode, filter: Filter): ReactNode {
     "aria-current": node["aria-current"],
     "aria-hidden": node["aria-hidden"],
   };
-  const children = renderNodes(node.children, filter);
+  // Identify the source of the imported reading list separately from our research.
+  const children = node.tag === "h2" && node.id === "articles" && node.children[0] === "原创文章"
+    ? "PQC InfoHub 系列文章"
+    : renderNodes(node.children, filter);
   if (node.tag === "a" && node.href) return <TrackingLink {...props} href={node.href}>{children}</TrackingLink>;
   if (node.tag === "br") return <br />;
   if (node.tag === "table") {
