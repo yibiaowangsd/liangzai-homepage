@@ -14,9 +14,18 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
-  durable_objects: { bindings: [{ name: "NAIWA_CA", class_name: "NaiwaAuthority" }] },
-  migrations: [{ tag: "naiwa-ca-v1", new_sqlite_classes: ["NaiwaAuthority"] }],
-  ratelimits: [{ name: "NAIWA_ENROLL_LIMIT", namespace_id: "2101", simple: { limit: 12, period: 60 as const } }],
+  durable_objects: { bindings: [
+    { name: "NAIWA_CA", class_name: "NaiwaAuthority" },
+    { name: "VISITOR_ROOM", class_name: "VisitorRoom" },
+  ] },
+  migrations: [
+    { tag: "naiwa-ca-v1", new_sqlite_classes: ["NaiwaAuthority"] },
+    { tag: "visitor-room-v1", new_sqlite_classes: ["VisitorRoom"] },
+  ],
+  ratelimits: [
+    { name: "NAIWA_ENROLL_LIMIT", namespace_id: "2101", simple: { limit: 12, period: 60 as const } },
+    { name: "VISITOR_CONNECT_LIMIT", namespace_id: "2102", simple: { limit: 60, period: 60 as const } },
+  ],
   d1_databases: d1
     ? [
         {
