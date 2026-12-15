@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import SaveNote from "../../notebook/SaveNote";
 import PageIntro from "../../experience/PageIntro";
 import { catalogDate, findPage, searchTracking, sections, sectionPath, sourceHref, sourceRoot, trackingHref } from "../catalog";
 import TrackingContent, { TrackingLink } from "../TrackingContent";
@@ -81,8 +82,12 @@ export default async function TrackingRoute({ params, searchParams }: Props) {
         actions={!path ? <>
           <span>资料截至 <time dateTime={catalogDate}>{catalogDate}</time></span>
           <Link href="/topics">专题追踪</Link>
-          <Link href="/news">前沿新闻</Link>
-        </> : topic && <Link href={`/topics/${topic}`}>相关专题进展</Link>}
+          <Link href="/knowledge">知识库</Link>
+        </> : page && <>
+          {topic && <Link href={`/topics/${topic}`}>相关专题进展</Link>}
+          <Link href="/knowledge">知识库</Link>
+          <SaveNote href={trackingHref(path)} title={page.title} />
+        </>}
         meta={page?.meta?.length ? <TrackingContent nodes={page.meta} /> : undefined}
       >
         {path && page && <p>{page.description}</p>}

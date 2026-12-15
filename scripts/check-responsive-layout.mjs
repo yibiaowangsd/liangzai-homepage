@@ -68,7 +68,11 @@ async function asset(input) {
 }
 const server = createServer(async (incoming, outgoing) => {
   try {
-    const request = new Request('http://' + incoming.headers.host + incoming.url, { headers: incoming.headers });
+    const body = [];
+    if (incoming.method === 'POST') for await (const chunk of incoming) body.push(chunk);
+    const request = new Request('http://' + incoming.headers.host + incoming.url, {
+      headers: incoming.headers, method: incoming.method, body: body.length ? Buffer.concat(body) : undefined,
+    });
     const file = await asset(request);
     const response = file.status === 404 ? await worker.fetch(request, { ASSETS: { fetch: asset } }, {
       waitUntil(promise) { void promise.catch(console.error); }, passThroughOnException() {},
@@ -88,7 +92,7 @@ async function offlinePage(browser, name) {
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin === base && request.method() === 'GET') return route.continue();
+    if (url.origin === base && (request.method() === 'GET' || (request.method() === 'POST' && url.pathname === '/research/lookup'))) return route.continue();
     if (url.href.startsWith(newsAPI) && request.method() === 'GET') {
       const response = newsResponse(url);
       return route.fulfill({
@@ -123,11 +127,12 @@ const viewports = [
 const article = '/news/' + items[0].slug;
 const routes = [
   '/', '/news', article, '/news/subscribe', '/news/weekly',
+  '/knowledge', '/notebook', '/research/tlcp-benchmark',
   '/research', '/research/smtp-starttls-hybrid-offer', '/topics', '/topics/uvw-kem',
   '/tracking', '/tracking/performance', '/tracking/protocols/tls',
   '/pqc-arsenal', '/pqc-practice/index.html', '/pqc-practice/audit.html', '/naiwa-certificate', '/about',
 ];
-const mainLinks = ['/news', '/research', '/tracking', '/pqc-practice', '/about'];
+const mainLinks = ['/news', '/research', '/knowledge', '/pqc-practice', '/about'];
 
 // A two-row masthead is valid on mobile. Check the actual controls, not the
 // bounding rect of the nav container, which may include empty space.
@@ -154,6 +159,7 @@ async function checkLayout(page, route) {
   assert.ok(layout.scroll <= layout.width + 1, 'horizontal overflow: ' + layout.scroll + '/' + layout.width);
   assert.deepEqual(layout.links, mainLinks, 'the same five main sections must be reachable');
   const section = route.startsWith('/topics') ? '/news'
+    : route.startsWith('/tracking') ? '/knowledge'
     : route === '/pqc-arsenal' || route === '/naiwa-certificate' ? '/pqc-practice'
     : mainLinks.find(path => route === path || route.startsWith(path + '/'));
   assert.deepEqual(layout.current, section ? [section] : [], 'active section for ' + route);

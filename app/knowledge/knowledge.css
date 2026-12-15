@@ -1,0 +1,38 @@
+.knowledge-body { display:grid; grid-template-columns: clamp(200px,21vw,256px) minmax(0,820px); gap:clamp(36px,7vw,98px); margin-top:36px }
+.knowledge-body aside { position:sticky; align-self:start; top:30px }
+.knowledge-body nav a { display:flex; align-items:center; min-height:46px; font-weight:550 }
+.knowledge-body :is(nav a,header p) > span { color:var(--accent); font:13px var(--mono); margin-right:14px }
+.knowledge-body form { display:flex; align-items:center; margin-top:24px; border:1px solid #c1ccc5; background:white; border-radius:5px; font-size:14px }
+.knowledge-body input, .knowledge-body form button { padding:10px 12px; border:none; background:transparent }
+.knowledge-body form input { min-width:0; flex:1 }
+.knowledge-body form button { color:var(--accent); font-weight:600 }
+.knowledge-body section + section { margin-top:40px; padding-top:34px; border-top:1px solid #9aafa4 }
+.knowledge-body section { scroll-margin-top:12px }
+.knowledge-body section header { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:space-between; align-items:center }
+.knowledge-body header p { color:var(--accent); font-size:15px; font-weight:600 }
+.knowledge-body h2 { font:700 clamp(23px,2.35vw,31px)/1.5 var(--serif); margin:12px 0; text-wrap:pretty }
+.knowledge-body section > p { color:var(--muted); line-height:1.95; max-width:44em }
+.knowledge-body :is(dd a,.knowledge-lead) { color:var(--accent); font-size:15px; padding-block:6px }
+.knowledge-lead { display:inline-block; margin-block:6px 18px; text-decoration:underline; text-decoration-color:#a6bfae }
+.knowledge-body dl > div { display:grid; grid-template-columns:6em 1fr; align-items:baseline; border-top:1px solid var(--line); padding-block:10px }
+.knowledge-body dt { font-size:14px; color:var(--muted) }
+.knowledge-body dd { display:flex; gap:0 24px; flex-wrap:wrap }
+.knowledge-body details { border-top:1px solid var(--line) }
+.knowledge-body summary { padding:16px 0; font-size:15px; font-weight:550 }
+.knowledge-body summary span { color:var(--muted); font:13px var(--mono); margin-left:8px }
+.knowledge-body ul { list-style:none; padding:0 }
+.knowledge-body li a { display:flex; gap:18px; align-items:baseline; padding:10px 0; font-size:15px }
+.knowledge-body time { color:var(--muted); font:13px/1.6 var(--mono); flex:none }
+.knowledge-body a:hover { text-decoration:underline }
+@media(max-width:780px) {
+  .knowledge-body { grid-template-columns:minmax(0,1fr); gap:24px; margin-top:14px }
+  .knowledge-body aside { position:static }
+  .knowledge-body nav { display:grid; grid-template-columns:1fr 1fr; gap:0 12px }
+  .knowledge-body nav a { font-size:15px; min-height:40px }
+  .knowledge-body form { margin-top:12px }
+  .knowledge-body form input { font-size:16px }
+  .knowledge-body section + section { margin-top:16px; padding-top:22px }
+  .knowledge-body dl > div { grid-template-columns:4.8em 1fr }
+  .knowledge-body dd { column-gap:16px }
+  .knowledge-body li a { flex-direction:column; gap:3px }
+}

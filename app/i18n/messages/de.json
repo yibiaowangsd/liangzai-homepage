@@ -94,6 +94,18 @@
       "/news/subscribe": {
         "name": "Abonnieren",
         "description": "Wähle deine Themen und erhalte das tägliche Briefing per E-Mail oder im Gruppenchat."
+      },
+      "/knowledge": {
+        "name": "Wissen",
+        "description": "Standards, Studien und Experimente nach Fragestellung."
+      },
+      "/notebook": {
+        "name": "Notizbuch",
+        "description": "Fragen, Belege und nächste Schritte in diesem Browser festhalten."
+      },
+      "/research/tlcp-benchmark": {
+        "name": "TLCP-Handshakes vergleichen",
+        "description": "Latenzen unter gleichen Bedingungen vergleichen und Ergebnisse exportieren."
       }
     }
   },
@@ -128,7 +140,8 @@
       "algorithm": "Algorithmus",
       "publicKey": "Public Key",
       "output": "Chiffrat oder Signatur"
-    }
+    },
+    "focus": "Meine Themen"
   },
   "about": {
     "metadata": {
@@ -172,6 +185,14 @@
         "description": "Ich arbeite daran, PQC und QKD zu kombinieren und Bibliotheken, Schnittstellen und plattformübergreifende Anpassungen in Systeme zu integrieren."
       }
     },
-    "contact": "Mein GitHub-Profil"
+    "contact": "Mein GitHub-Profil",
+    "projects": {
+      "replay": "ML-DSA-Prüfung wiederholen",
+      "smtp": "SMTP-Experiment ansehen",
+      "sources": "Experimente und Quellcode",
+      "heading": "Ergebnisse vergleichen",
+      "invitation": "Andere Ergebnisse? Teilen Sie einen öffentlichen Testfall, die verwendete Version und das erwartete Ergebnis.",
+      "discuss": "Auf GitHub diskutieren"
+    }
   }
 }

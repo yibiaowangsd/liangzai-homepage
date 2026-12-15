@@ -11,6 +11,7 @@ export function SiteHeader() {
   const path = usePathname();
   const { locale, chrome } = useSiteLanguage();
   const section = path.startsWith("/topics") ? "/news"
+    : path.startsWith("/tracking") ? "/knowledge"
     : path.startsWith("/pqc-arsenal") || path.startsWith("/naiwa-certificate") ? "/pqc-practice"
     : path;
   return (
@@ -48,6 +49,7 @@ export function SiteFooter() {
       <div className="site-width">
         <span>© 2026 {chrome.brand.name}</span>
         <nav aria-label={chrome.footer.nav}>
+          <Link prefetch={false} href="/notebook">{chrome.destinations["/notebook"].name}</Link>
           <Link prefetch={false} href="/news/subscribe">{chrome.destinations["/news/subscribe"].name}</Link>
           <a href="https://github.com/yibiaowangsd/liangzai-homepage" rel="noreferrer" target="_blank">{chrome.footer.source}</a>
           <a href="#site-top">{chrome.footer.top}</a>

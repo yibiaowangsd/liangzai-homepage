@@ -14,12 +14,17 @@
 | `news/`、`news-worker/` | 新闻来源、规则、归档、API、D1 与推送。涉及发布时先读 [新闻说明](news/README.md) |
 | `app/research/`、`research/` | 在 `entries.ts` 注册研究稿。全文检索和文章返回链接保留筛选条件 |
 | `app/topics/` | 开发、类型检查和构建前从已存档新闻与报告生成索引。追踪与阅读进度保存在浏览器 |
+| `app/knowledge/` | 四类工程问题、标准、工具与研究索引。通过 `fields.ts` 调整关联 |
+| `app/notebook/` | 手记模型、本地存储和 JSON 备份，未授权时不保存或发送表单数据 |
+| `app/research/tlcp-benchmark/` | 计时口径、CSV 和分位数计算。演示数据不能作为用户测量结果保存 |
 | `app/tracking/` | 标准、实现、性能和政策资料。核对来源和资料日期后再更新快照 |
 | `app/pqc-arsenal/` | `catalog.ts` 维护原理、参数与跳转规则。首页示例直接复用该目录 |
 | `public/pqc-practice/` | 独立静态实验室、接入记录、WASM 与来源说明。同步维护两个 HTML 页的导航和 `navigation.js` 的搜索入口 |
 | `app/naiwa-certificate/`、`worker/naiwa-authority.ts` | 七步证书实验、签发服务和验证。保持旧证书标识、领取码、接口和持久对象绑定兼容 |
 | `app/about/` | 作者公开经历、技术方向与 GitHub |
 | `next.config.ts` | 已退役页面的书签跳转。原有非技术页面统一回到首页 |
+
+研究搜索使用本站 POST /research/lookup 读取公开研究全文，主站和独立实验室共用 `public/assets/news-search.js`。新闻关注仅对已有列表排序。
 
 修改主导航时，同步检查站点目录、语言字典与独立实验室。首页插图是静态矢量图，修改曲面生成参数后运行 `node scripts/lattice.mjs`。站点不再读取风格或剧场偏好。
 

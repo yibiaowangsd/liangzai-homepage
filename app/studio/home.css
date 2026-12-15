@@ -72,3 +72,11 @@
   .home-params thead { font-size: 13px; }
   .home-params td { white-space: nowrap; }
 }
+.home-heading h2 a { font:inherit; color:inherit }
+.home-brief-links { display:flex; flex-wrap:wrap; column-gap:18px; align-items:baseline; justify-content:flex-end }
+.home-heading h2 { flex-shrink:0; max-width:65% }
+@media (max-width:420px) {
+  .home-brief-links { column-gap:12px }
+  .home-heading a { font-size:13px }
+  .home-actions a { padding-inline:12px }
+}

@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageIntro from "../../experience/PageIntro";
+import SaveNote from "../../notebook/SaveNote";
+import { fieldFor } from "../../knowledge/fields";
 import { archiveView, tagHref, type Search } from "../archive";
 import { researchEntries } from "../entries";
+import { reproductionFor } from "../reproduction";
 import { topicsForStory } from "../../../news/topics.js";
 import ResearchOutline from "../ResearchOutline";
 import "../research.css";
+import "../reproduction.css";
 
 type Params = Promise<{ slug: string }>;
 
@@ -20,6 +24,9 @@ export default async function ResearchArticle({ params, searchParams }: { params
   const entry = researchEntries.find(item => item.slug === slug);
   if (!entry) notFound();
 
+  const field = fieldFor(entry.slug);
+  const guide = reproductionFor(entry);
+  const brief = `/research/${entry.slug}/brief`;
   const relatedTopics = topicsForStory({ title: entry.title, summary: entry.subtitle, tags: entry.tags });
   const view = archiveView(researchEntries, await searchParams);
   const { results, suffix } = view.results.includes(entry) ? view : { results: researchEntries, suffix: "" };
@@ -28,6 +35,7 @@ export default async function ResearchArticle({ params, searchParams }: { params
   const outline = [
     { id: "question", title: "问题与结论" }, { id: "process", title: "研究过程" },
     ...entry.sections.map(({ id, title }) => ({ id, title })),
+    { id: "reproduction", title: guide.title },
     { id: "sources", title: "原始来源" }, { id: "revisions", title: "修订记录" },
   ];
   const sources = new Map(entry.sources.map(source => [source.id, source.title]));
@@ -44,8 +52,16 @@ export default async function ResearchArticle({ params, searchParams }: { params
   return <main id="main-content" className="research-page research-article reading-page">
     <PageIntro
       title={entry.title}
+      actions={<>
+        <SaveNote href={"/research/" + entry.slug} title={entry.title} />
+        <a href="#reproduction">{guide.title}</a>
+        <a href={brief} download>下载摘要 · Markdown</a>
+      </>}
       back={<><Link href={returnHref}>{suffix ? "返回筛选结果" : "全部研究"}</Link><time dateTime={entry.date}>{entry.date}</time></>}
-      meta={entry.tags.map(tag => <Link key={tag} prefetch={false} href={tagHref(tag)}>{tag}</Link>)}
+      meta={<>
+        <Link href={`/knowledge#${field.id}`}>知识库 · {field.title}</Link>
+        {entry.tags.map(tag => <Link key={tag} prefetch={false} href={tagHref(tag)}>{tag}</Link>)}
+      </>}
     >
       <p>{entry.subtitle}</p>
       <p className="research-kicker">{entry.status}</p>
@@ -77,6 +93,24 @@ export default async function ResearchArticle({ params, searchParams }: { params
             </div>}
             {section.code && <pre tabIndex={0}><code>{section.code}</code></pre>}
           </section>)}
+          <section id="reproduction" className="reproduction">
+            <h2>{guide.title}</h2>
+            <p>{guide.instruction}</p>
+            {guide.command && <pre tabIndex={0}><code>{guide.command}</code></pre>}
+            <p>{guide.check}</p>
+            <div className="reproduction-links">
+              {guide.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}
+            </div>
+            {entry.slug === "smtp-starttls-hybrid-offer" && <div className="reproduction-sample">
+              <a href="/research/smtp-acceptance" download>下载 SMTP 验收样表 · CSV</a>
+              <p>含 24 次正常连接、8 次主机名不匹配的记录和可填写的复测栏。错名时均收到最终 ServerHello，身份验证失败，未记录成功协商组。样例只验证到加密 EHLO/250，未测试邮件投递。</p>
+            </div>}
+            <div className="reproduction-links">
+              <a href={brief} download>下载引用、摘要与复核记录模板 · Markdown</a>
+              <a href={guide.feedback} target="_blank" rel="noreferrer">在 GitHub 反馈或勘误 ↗</a>
+            </div>
+            <p className="research-scope">GitHub 讨论公开可见。请只提供可公开的版本、步骤和差异，移除密钥、内部地址和业务数据。</p>
+          </section>
           <section id="sources">
             <h2>原始来源与版本</h2>
             <ol className="research-sources">{entry.sources.map(source => <li key={source.id} id={`source-${source.id}`} tabIndex={-1}>

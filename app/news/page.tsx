@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import StoryImage from "./StoryImage";
+import NewsFocus from "./NewsFocus";
 import NewsDatePicker from "./NewsDatePicker";
 import NewsCategoryMenu from "./NewsCategoryMenu";
 import PageIntro from "../experience/PageIntro";
@@ -162,6 +163,9 @@ export default async function NewsPage({
         </section>
       ) : (
         <>
+          <NewsFocus listing={listingHref} stories={availableSections.flatMap(key =>
+            newest.topics[key].map(({ title, slug, summary }) => ({ title, slug, summary }))
+          )} />
           <div className="edition-layout">
             {!category && availableSections.length > 1 && (
               <nav className="edition-jumps" aria-label="直达本期栏目">

@@ -94,6 +94,18 @@
       "/news/subscribe": {
         "name": "定期購読する",
         "description": "テーマを選んで、毎日のニュースをメールやグループチャットで受け取れます。"
+      },
+      "/knowledge": {
+        "name": "知識ベース",
+        "description": "技術的な疑問から規格、研究、実験を探せます。"
+      },
+      "/notebook": {
+        "name": "研究ノート",
+        "description": "このブラウザーに疑問や証拠、次の検証項目を記録します。"
+      },
+      "/research/tlcp-benchmark": {
+        "name": "TLCP の接続時間を比較",
+        "description": "条件をそろえて遅延を比較し、結果を出力します。"
       }
     }
   },
@@ -128,7 +140,8 @@
       "algorithm": "アルゴリズム",
       "publicKey": "公開鍵",
       "output": "暗号文または署名"
-    }
+    },
+    "focus": "関心分野"
   },
   "about": {
     "metadata": {
@@ -172,6 +185,14 @@
         "description": "PQC と QKD の組み合わせを検討し、暗号ライブラリ、インターフェース、マルチプラットフォーム対応を実際に使えるシステムにつなげます。"
       }
     },
-    "contact": "GitHub プロフィールを開く"
+    "contact": "GitHub プロフィールを開く",
+    "projects": {
+      "replay": "ML-DSA の検証を再現",
+      "smtp": "SMTP の実験を読む",
+      "sources": "実験とソースコード",
+      "heading": "追試と意見交換",
+      "invitation": "異なる結果が出たら、公開可能なテストケース、実装のバージョンと期待した結果をお知らせください。",
+      "discuss": "GitHub で議論する"
+    }
   }
 }

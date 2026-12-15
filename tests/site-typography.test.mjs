@@ -6,7 +6,7 @@ import { primaryRoutes, projectGroups } from '../app/experience/project-groups.t
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 test('primary routes are limited to the five main sections, all other sections remain searchable', () => {
-  assert.deepEqual(primaryRoutes, ['/news', '/research', '/tracking', '/pqc-practice', '/about']);
+  assert.deepEqual(primaryRoutes, ['/news', '/research', '/knowledge', '/pqc-practice', '/about']);
   const directory = ['/', '/about', ...projectGroups.flatMap(group => group.paths)];
   assert.deepEqual(directory.sort(), destinations.map(item => item.href).sort());
   assert.equal(searchDestinations('CSR')[0].href, '/naiwa-certificate');

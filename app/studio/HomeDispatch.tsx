@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { newsListingHref, newsStoryHref } from "../news/navigation";
+import FocusDispatch from "./FocusDispatch";
+import { newsListingHref } from "../news/navigation";
 import { getFeaturedNews } from "../news/news-api";
 import { getSiteLanguage } from "../i18n/site-language";
 
@@ -12,20 +13,8 @@ export default async function HomeDispatch() {
     <p className="home-notice">{copy.unavailable} <Link prefetch={false} href="/news">{copy.newsLink}</Link></p>
   );
   const listing = newsListingHref({ page: 1, date: edition.edition_date || undefined });
-  return (
-    <ol className="home-list">
-      {edition.data.slice(0, 4).map(item => (
-        <li key={item.slug}>
-          <Link prefetch={false} href={newsStoryHref(item.slug, listing)}>
-            <div className="home-meta">
-              {edition.edition_date && <time dateTime={edition.edition_date}>{edition.edition_date.replaceAll("-", ".")}</time>}
-              <span>{Object.hasOwn(categories, item.category) ? categories[item.category] : item.category}</span>
-              {item.source_name && <small lang="zh-CN">{item.source_name}</small>}
-            </div>
-            <h3 lang="zh-CN">{item.title}</h3>
-          </Link>
-        </li>
-      ))}
-    </ol>
-  );
+  const data = edition.data.slice(0, 4).map(({ slug, title, summary, category, source_name }) => ({
+    slug, title, summary, source_name, category: Object.hasOwn(categories, category) ? categories[category] : category,
+  }));
+  return <FocusDispatch data={data} date={edition.edition_date} listing={listing} />;
 }

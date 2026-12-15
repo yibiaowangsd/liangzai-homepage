@@ -94,6 +94,18 @@
       "/news/subscribe": {
         "name": "Suscribirse",
         "description": "Elige tus temas y recibe el boletín diario por correo o en tu grupo de chat."
+      },
+      "/knowledge": {
+        "name": "Guías",
+        "description": "Consulta normas, estudios y experimentos por pregunta técnica."
+      },
+      "/notebook": {
+        "name": "Cuaderno",
+        "description": "Guarda preguntas, pruebas y próximos pasos en este navegador."
+      },
+      "/research/tlcp-benchmark": {
+        "name": "Comparar conexiones TLCP",
+        "description": "Compara la latencia en condiciones iguales y exporta los resultados."
       }
     }
   },
@@ -128,7 +140,8 @@
       "algorithm": "Algoritmo",
       "publicKey": "Clave pública",
       "output": "Cifrado o firma"
-    }
+    },
+    "focus": "Mis temas"
   },
   "about": {
     "metadata": {
@@ -172,6 +185,14 @@
         "description": "Estudio cómo combinar PQC y QKD e integrar bibliotecas, interfaces y adaptaciones multiplataforma en sistemas que se puedan usar."
       }
     },
-    "contact": "Visitar mi perfil de GitHub"
+    "contact": "Visitar mi perfil de GitHub",
+    "projects": {
+      "replay": "Reproducir la verificación ML-DSA",
+      "smtp": "Ver el experimento SMTP",
+      "sources": "Experimentos y código",
+      "heading": "Reproducir los resultados",
+      "invitation": "¿Obtuviste un resultado diferente? Comparte un caso público, la versión de la implementación y el resultado esperado.",
+      "discuss": "Debatir en GitHub"
+    }
   }
 }
