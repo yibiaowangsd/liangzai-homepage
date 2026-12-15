@@ -1,0 +1,4 @@
+OpenSSL 3.5.10 1 Dec 2026 / provider=default
+ML-DSA-44 2420 B, 4/4: chunked==batch; pure==external; wrong context/message rejected; stale mu API-only success; bare digest rejected by pure; HashML-DSA separate
+ML-DSA-65 3309 B, 4/4: chunked==batch; pure==external; wrong context/message rejected; stale mu API-only success; bare digest rejected by pure; HashML-DSA separate
+ML-DSA-87 4627 B, 4/4: chunked==batch; pure==external; wrong context/message rejected; stale mu API-only success; bare digest rejected by pure; HashML-DSA separate
