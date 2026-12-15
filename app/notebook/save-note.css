@@ -1,0 +1,4 @@
+.save-note { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: 100%; }
+.save-note button, .save-note a { display: inline-flex; align-items: center; min-height: 36px; border: 0; padding: 0; background: transparent; color: var(--accent); font: 500 14px/1.5 var(--sans); text-underline-offset: 4px; }
+.save-note :is(button, a):hover { text-decoration: underline; }
+.save-note small { color: var(--muted); font-size: 13px; }

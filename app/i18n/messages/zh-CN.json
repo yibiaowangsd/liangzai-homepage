@@ -94,6 +94,18 @@
       "/news/subscribe": {
         "name": "订阅日报",
         "description": "按栏目订阅，每天在邮箱或群聊阅读前沿新闻。"
+      },
+      "/knowledge": {
+        "name": "知识库",
+        "description": "按协议、算法、证书与迁移问题查找标准、研究和实验。"
+      },
+      "/notebook": {
+        "name": "研究手记",
+        "description": "在当前浏览器记录问题、证据和待验证的想法。"
+      },
+      "/research/tlcp-benchmark": {
+        "name": "TLCP 握手时延对比",
+        "description": "按认证方式和计时范围对照两组样本，导出性能数据。"
       }
     }
   },
@@ -104,7 +116,7 @@
       "description": "我在这里记录如何把后量子算法接入 TLS、TLCP、SSH 和 IKE，以及迁移中遇到的性能与互通问题。"
     },
     "title": "抗量子密码与安全协议",
-    "intro": "我在这里记录如何把后量子算法接入 TLS、TLCP、SSH 和 IKE，以及迁移中遇到的性能与互通问题。",
+    "intro": "我是王一彪，研究 TLS、TLCP、SSH 与 IKE 的抗量子迁移。我用实验记录连接如何协商、不同实现能否互通，以及改造带来的性能开销。",
     "research": "最新研究",
     "allResearch": "全部研究",
     "allNews": "全部新闻",
@@ -128,7 +140,8 @@
       "algorithm": "算法",
       "publicKey": "公钥",
       "output": "密文或签名"
-    }
+    },
+    "focus": "我的关注"
   },
   "about": {
     "metadata": {
@@ -161,17 +174,25 @@
       "title": "研究方向",
       "pqc": {
         "title": "抗量子密码",
-        "description": "关注后量子算法实现、测试验证与性能优化，让密码算法在真实系统中运行起来。"
+        "description": "我关注密码算法的实现和互操作验证。换一个库、换一种消息编码，同一条签名用例还能通过吗？"
       },
       "protocols": {
         "title": "安全协议",
-        "description": "围绕 TLS、TLCP、SSH 与 IKE 协议，探索抗量子迁移、混合密钥协商与密码敏捷。"
+        "description": "我研究 TLS、TLCP、SSH 与 IKE 的抗量子迁移，跟踪一条连接从算法协商到身份认证的全过程。"
       },
       "engineering": {
         "title": "密码工程",
-        "description": "关心 PQC 与 QKD 如何协同，也关心算法库、接口与跨平台适配如何衔接成可用的能力。"
+        "description": "我关注 PQC 与 QKD 在协议中的协同，也研究如何分开测量证书加载、TCP 建连和握手本身的耗时。"
       }
     },
-    "contact": "访问我的 GitHub"
+    "contact": "访问我的 GitHub",
+    "projects": {
+      "replay": "复现 ML-DSA 验签",
+      "smtp": "查看 SMTP 协商实验",
+      "sources": "公开实验与源码",
+      "heading": "交流与复测",
+      "invitation": "同一个实验，在你的环境中结果如何？欢迎附上公开用例、实现版本和预期结果，一起找出差异。",
+      "discuss": "在 GitHub 讨论"
+    }
   }
 }

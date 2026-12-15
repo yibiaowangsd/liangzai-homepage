@@ -39,8 +39,8 @@ export default async function Home() {
           <h1 id="home-title">{home.title}</h1>
           <p className="home-description">{home.intro}</p>
           <div className="home-actions">
-            <Link prefetch={false} href="/news">{home.news}</Link>
-            <a href="/pqc-practice">{home.lab}</a>
+            <Link prefetch={false} href="/research/tlcp-benchmark">{labels["/research/tlcp-benchmark"].name}</Link>
+            <Link prefetch={false} href="/notebook">{labels["/notebook"].name}</Link>
           </div>
         </div>
         <Image unoptimized className="home-lattice" src="/assets/lattice.svg" width="530" height="338" alt="" priority />
@@ -69,7 +69,10 @@ export default async function Home() {
         <section id="morning" aria-labelledby="news-heading">
           <header className="home-heading">
             <h2 id="news-heading">{home.morning.title}</h2>
-            <Link prefetch={false} href="/news">{home.allNews}</Link>
+            <div className="home-brief-links">
+              <Link prefetch={false} href="/news#focus">{home.focus}</Link>
+              <Link prefetch={false} href="/news">{home.allNews}</Link>
+            </div>
           </header>
           <Suspense fallback={<p className="home-notice" role="status">{home.morning.loading}</p>}>
             <HomeDispatch />
@@ -80,7 +83,8 @@ export default async function Home() {
       <div id="projects" className="home-spread home-tools">
         <section aria-labelledby="resources-heading">
           <header className="home-heading">
-            <h2 id="resources-heading">{labels["/tracking"].name}</h2>
+            <h2 id="resources-heading"><Link href="/tracking">{labels["/tracking"].name}</Link></h2>
+            <Link href="/knowledge">{labels["/knowledge"].name}</Link>
           </header>
           <nav className="home-references" aria-labelledby="resources-heading">
             {references.map((key, i) => <Link href={"/tracking/" + key} key={key} prefetch={false}>{home.links[i]}</Link>)}

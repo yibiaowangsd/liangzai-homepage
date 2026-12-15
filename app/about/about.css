@@ -7,10 +7,13 @@
 .profile p { color: var(--muted); line-height: 1.95; }
 .profile a { display: inline-block; color: var(--accent); font-size: 14px; padding-top: 10px; text-decoration: underline; text-decoration-color: #a0bcb0; }
 .profile a:hover { text-decoration-color: currentColor; }
-.profile header a { margin-top: 16px; font-size: 16px; }
+.profile header > a { margin-top: 16px; font-size: 16px; }
 .profile article, .profile dl > div { padding: 18px 0; border-top: 1px solid var(--line); }
 .profile article p { margin-top: 6px; }
 .profile section + section { margin-top: 42px; }
 .profile dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 10px; }
 .profile dt { font: 14px/2 var(--mono); color: var(--muted); }
 @media(max-width: 760px) { .profile { grid-template-columns: 1fr; gap: 40px; } }
+.profile-contact { margin-top:40px; border-top:1px solid var(--line); padding-top:24px }
+.profile-contact h2 { font-size:22px; padding-bottom:10px }
+.profile-contact nav { display:flex; flex-wrap:wrap; gap:0 22px }

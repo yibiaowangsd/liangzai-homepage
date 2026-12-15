@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import SaveNote from "../../notebook/SaveNote";
 import StoryImage from "../StoryImage";
 import { topicsForStory } from "../../../news/topics.js";
 import { newsListingHref, newsStoryHref, parseNewsContext, type NewsSearchParams } from "../navigation";
@@ -113,6 +114,7 @@ export default async function NewsDetailPage({
             <span>{item.source_name || "原始来源"}</span>
             <span>约 {readingMinutes} 分钟阅读</span>
             {tags.map((tag) => <i key={tag}>{tag}</i>)}
+            <SaveNote href={newsStoryHref(item.slug, "/news")} title={item.title} />
           </div>
           <div className="article-reading-start">
             {!isFlash && <figure className="article-hero-image">

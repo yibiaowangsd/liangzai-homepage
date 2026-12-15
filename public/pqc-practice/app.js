@@ -1,5 +1,6 @@
+import { exportCase, importCase, messageBytes, summarize, IMPLEMENTATION, MAX_CASE, MAX_MESSAGE } from './lab-replay.js';
 import { readSelection, experimentLink, searchKey } from './lab-selection.js';
-import { renderDialogue, animateTransfer, resetTransfers } from './dialogue.js?v=20261002-usability-20261214';
+import { renderDialogue, animateTransfer, resetTransfers } from './dialogue.js?v=20261002-usability-20261215-replay';
 import { copyText, missingBrowserFeatures } from './browser-compat.js';
 import { ngccModule } from './ngcc-runtime.js';
 import { candidateModule, setCandidateProvider, showCandidateWork, stopCandidateWork } from './candidate-workbench.js';
@@ -44,6 +45,40 @@ let worker, ready = false, busy = false, active = null, serial = 0, resetSerial 
 let catalog = null, catalogPromise = null, reportIndex = null, nistFamily = 'mlkem';
 let aliceSecret = null, keyTime = null, actionTime = null;
 let flowOutcome = null;
+let completedCase = null;
+let jumpToReplay = location.hash === '#replay';
+const isMlDsa = () => !isNgcc() && $('#family').value === 'mldsa';
+const messageFormat = side => isMlDsa() ? $(`#${side}-format`).value : 'text';
+const readMessage = side => messageBytes($(`#${side}-message`).value, messageFormat(side));
+function clearReplay() {
+  completedCase = null;
+  $('#replay-export').disabled = true;
+  $('#replay-status').textContent = '';
+  delete $('#replay-status').dataset.state;
+  $('#replay-details').hidden = true;
+  for (const item of document.querySelectorAll('#replay-details dd')) item.textContent = '';
+}
+function replayNote(text, state) {
+  $('#replay-status').textContent = text;
+  $('#replay-status').dataset.state = state;
+}
+function recordVerification(inputs, valid, previous) {
+  completedCase = exportCase({ variant: $('#variant').value, ...inputs, expectedValid: valid });
+  $('#replay-public').textContent = summarize(inputs.publicKey);
+  $('#replay-message').textContent = summarize(inputs.message);
+  $('#replay-signature').textContent = summarize(inputs.signature);
+  $('#replay-version').textContent = previous && previous.implementation !== IMPLEMENTATION
+    ? `用例 ${previous.implementation} · 当前 ${IMPLEMENTATION}` : IMPLEMENTATION;
+  $('#replay-details').hidden = false;
+  const verdict = value => value ? '通过' : '失败';
+  if (previous) {
+    const matched = valid === previous.expectedValid;
+    replayNote(`重放${matched ? '符合预期' : '与预期不符'} · 预期验签${verdict(previous.expectedValid)}，实测验签${verdict(valid)}。`, matched ? 'match' : 'error');
+  } else {
+    replayNote(`本次验签${verdict(valid)}，可导出为预期${verdict(valid)}的用例。`, valid ? 'match' : 'error');
+  }
+}
+
 let expandedLibrary = 'nist';
 
 function renderSidebar() {
@@ -190,8 +225,20 @@ document.querySelectorAll('[data-library-shortcut]').forEach(button => button.ad
   } else renderSidebar();
 }));
 
-function refresh() { renderDialogue({ kem: isKem(), sizes, busy, ready: ready && isRunnable(),
-  ngccSig: isNgcc() && !isKem(), outcome: flowOutcome, decode: decodeInput }); }
+function refresh() {
+  const local = isMlDsa() && !!sizes && ready;
+  $('#replay').hidden = !local;
+  if (local && jumpToReplay) {
+    jumpToReplay = false;
+    $('#replay').scrollIntoView({ block: 'start' });
+  }
+  $('#replay-export').disabled = busy || !local || !completedCase;
+  $('#replay-import').disabled = busy || !local;
+  for (const controls of document.querySelectorAll('.binary-controls')) controls.hidden = !local;
+  for (const button of document.querySelectorAll('.binary-controls button')) button.disabled = busy || !local;
+  renderDialogue({ kem: isKem(), sizes, busy, ready: ready && isRunnable(), messageFormat, readMessage,
+    ngccSig: isNgcc() && !isKem(), outcome: flowOutcome, decode: decodeInput });
+}
 function status(value, kind = '') { $('#message').textContent = value; $('#message').className = `message ${kind}`; refresh(); }
 function runtime(value, kind = '') { $('#runtime').className = `runtime ${kind}`; $('#runtime').lastElementChild.textContent = value; }
 function setBusy(value) {
@@ -283,6 +330,7 @@ function read(id) {
 function write(id, bytes) { $(`#${id}`).value = hex(bytes); $(`#${id}`).removeAttribute('aria-invalid'); }
 function result(label = '等待双方操作') {
   flowOutcome = null;
+  clearReplay();
   // A verdict only applies to the exact inputs used in that calculation.
   // Every reset/edit clears both the result card and the live status above it.
   $('#message').textContent = label;
@@ -300,9 +348,10 @@ function resetKem() {
   $('#kem-bob-cipher').value = '';
   $('#kem-bob-secret').textContent = '等待解封装'; result();
 }
-function resetSig() { actionTime = null; $('#signature').value = ''; $('#verify-signature').value = ''; $('#verify-message').value = ''; result(); }
+function resetSig() { $('#verify-format').value = 'text'; actionTime = null; $('#signature').value = ''; $('#verify-signature').value = ''; $('#verify-message').value = ''; result(); }
 function resetFields({ blankMessage = false } = {}) {
   resetSerial++;
+  $('#sign-format').value = 'text';
   $('#link-feedback').textContent = '';
   resetTransfers();
   document.querySelectorAll('[data-field]').forEach(input => { input.value = ''; input.removeAttribute('aria-invalid'); });
@@ -608,6 +657,7 @@ for (const [button, from, to, clear] of [
 }
 $('#sig-send-result').addEventListener('click', () => attempt(() => {
   write('verify-signature', read('signature'));
+  $('#verify-format').value = messageFormat('sign');
   $('#verify-message').value = $('#sign-message').value;
   result(); animateTransfer('sig-route-bundle', ['verify-signature']); status('消息与签名已送达 Bob。', 'success');
 }));
@@ -649,8 +699,8 @@ $('#kem-decapsulate').addEventListener('click', () => attempt(() => {
   });
 }));
 $('#sign-button').addEventListener('click', () => attempt(() => {
+  const message = readMessage('sign');
   const privateKey = read('sig-private');
-  const message = new TextEncoder().encode($('#sign-message').value);
   operation('sign', { privateKey, message }, output => {
     resetSig(); write('signature', output.signature); actionTime = output.ms;
     $('#fact-one').textContent = '已生成'; $('#fact-one').className = 'good';
@@ -659,25 +709,93 @@ $('#sign-button').addEventListener('click', () => attempt(() => {
     status('签名已生成。将公钥、消息和签名交给验证方。', 'success');
   });
 }));
-$('#verify-button').addEventListener('click', () => attempt(() => {
+function verifySignature(previous) {
   const publicKey = read('sig-verifier-public');
   const signature = read('verify-signature');
-  const message = new TextEncoder().encode($('#verify-message').value);
-  operation('verify', { publicKey, signature, message }, output => {
+  const message = readMessage('verify');
+  const inputs = { publicKey, signature, message };
+  return operation('verify', inputs, output => {
     flowOutcome = output.valid ? 'pass' : 'fail';
     $('#manual-result').classList.remove('pass', 'fail');
     $('#manual-result').classList.add(output.valid ? 'pass' : 'fail');
     $('#manual-summary').textContent = output.valid ? '验证通过 · 签名与公钥、消息匹配' : '验证失败 · 签名与公钥或消息不匹配';
-    $('#fact-one').textContent = $('#signature').value ? '本页或外部签名' : '外部签名';
+    if (isMlDsa()) recordVerification(inputs, output.valid, previous);
+    $('#fact-one').textContent = previous ? 'JSON 重放' : $('#signature').value ? '本页或外部签名' : '外部签名';
     $('#fact-two').textContent = output.valid ? '有效' : '无效';
     $('#fact-two').className = output.valid ? 'good' : 'bad';
-    $('#fact-time').textContent = `生成 ${elapsed(keyTime)} · 签名 ${elapsed(actionTime)} · 验签 ${elapsed(output.ms)}`;
+    $('#fact-time').textContent = previous ? `验签 ${elapsed(output.ms)}` : `生成 ${elapsed(keyTime)} · 签名 ${elapsed(actionTime)} · 验签 ${elapsed(output.ms)}`;
     status($('#manual-summary').textContent, output.valid ? 'success' : 'error');
   });
-}));
+}
+$('#verify-button').addEventListener('click', () => attempt(() => verifySignature()));
+
+for (const side of ['sign', 'verify']) {
+  const input = $(`#${side}-message`);
+  const format = $(`#${side}-format`);
+  const fileInput = $(`#${side}-file`);
+  format.addEventListener('change', () => {
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  });
+  $(`#${side}-binary`).addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file || busy || !isMlDsa()) return;
+    result('正在读取消息…');
+    setBusy(true);
+    try {
+      if (file.size > MAX_MESSAGE) throw new Error('消息不能超过 64 KiB。');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      format.value = 'hex';
+      input.value = hex(bytes);
+      input.dispatchEvent(new Event('input'));
+      status(`已读取 ${bytes.length} 字节的消息。请重新${side === 'sign' ? '签名' : '验签'}。`);
+    } catch (error) {
+      result('等待有效消息');
+      status(error.message, 'error');
+      replayNote(error.message, 'error');
+    } finally { setBusy(false); }
+  });
+}
+$('#replay-import').addEventListener('click', () => $('#replay-file').click());
+$('#replay-file').addEventListener('change', async () => {
+  const picker = $('#replay-file');
+  const file = picker.files[0];
+  picker.value = '';
+  if (!file || busy || !isMlDsa()) return;
+  result('正在检查验签用例…');
+  setBusy(true);
+  let data;
+  try {
+    if (file.size > MAX_CASE) throw new Error('用例不得超过 160 KiB。');
+    data = importCase(await file.text(), $('#variant').value);
+    write('sig-verifier-public', data.publicKey);
+    write('verify-signature', data.signature);
+    $('#verify-format').value = 'hex';
+    $('#verify-message').value = hex(data.message);
+  } catch (error) {
+    result('等待有效用例');
+    replayNote(error.message, 'error');
+    return;
+  } finally { setBusy(false); }
+  await verifySignature(data);
+  if (!completedCase) replayNote('验签未完成，请检查当前运行状态。', 'error');
+});
+$('#replay-export').addEventListener('click', () => {
+  if (!completedCase || busy || !isMlDsa()) return;
+  const url = URL.createObjectURL(new Blob([completedCase], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `ml-dsa-${$('#variant').value}-verify.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 
 document.querySelectorAll('[data-import]').forEach(input => input.addEventListener('change', async () => {
   const file = input.files?.[0]; if (!file) return;
+  if (isMlDsa()) result('等待验证');
   const id = input.dataset.import, selected = `${$('#library').value}/${$('#family').value}/${$('#variant').value}/${$('#hash').value}`, currentReset = resetSerial;
   try {
     if (file.size > 256 * 1024) throw new Error('文件超过 256 KiB，请导入单个原始密钥或签名');

@@ -5,10 +5,12 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { usePathname } from "next/navigation";
 import { projectGroups } from "./project-groups";
 import { searchDestinations } from "./destinations";
-import { normalizeSearchQuery, searchPublishedNews, type NewsSearchResult } from "../../public/assets/news-search.js";
+import { normalizeSearchQuery, searchPublishedNews, searchResearch, type ResearchHit, type NewsSearchResult } from "../../public/assets/news-search.js";
 import { defaultLocale, formatMessage } from "../i18n/locales";
 import { useSiteLanguage } from "../i18n/LocaleProvider";
 import "./jump-navigation.css";
+
+type ResearchLookup = { query: string; results: ResearchHit[]; total: number };
 
 const noSubscription = () => () => {};
 const platformShortcut = () => /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
@@ -17,6 +19,7 @@ export default function JumpNavigation() {
   const shortcut = useSyncExternalStore(noSubscription, platformShortcut, () => "Ctrl K");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [research, setResearch] = useState<ResearchLookup>({ query: "", results: [], total: 0 });
   const [news, setNews] = useState<{ query: string; results: NewsSearchResult[]; total: number; status: "loading" | "ready" | "error" }>({ query: "", results: [], total: 0, status: "ready" });
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -34,14 +37,22 @@ export default function JumpNavigation() {
   ];
   const searching = !!normalizedQuery && (news.query !== normalizedQuery || news.status === "loading");
   const searchFailed = news.query === normalizedQuery && news.status === "error";
-  const results = [
-    ...articleResults.map(item => ({
-      ...item,
-      kind: "article" as const,
-      detail: [copy.article, item.date, Object.hasOwn(categories, item.category) ? categories[item.category] : "", item.source].filter(Boolean).join(" · "),
-    })),
-    ...destinations.map(item => ({ ...item, kind: "destination" as const, detail: copy.section })),
-  ];
+  const researchTitle = chrome.destinations["/research"].name;
+  const researchPending = !!normalizedQuery && research.query !== normalizedQuery;
+  const studies = !researchPending && normalizedQuery ? research.results.map(hit => ({
+    kind: "study" as const, href: "/research/" + hit.slug, name: hit.title,
+    description: hit.subtitle, detail: researchTitle + " · " + hit.date,
+  })) : [];
+  const articlesFound = articleResults.map(item => ({
+    ...item,
+    kind: "article" as const,
+    detail: [copy.article, item.date, Object.hasOwn(categories, item.category) ? categories[item.category] : "", item.source].filter(Boolean).join(" · "),
+  }));
+  const sectionsFound = destinations.map(item => ({ ...item, kind: "destination" as const, detail: copy.section }));
+  // Direct matches are useful immediately. Body-only matches follow the named destinations.
+  const results = research.results[0]?.direct
+    ? [...studies, ...articlesFound, ...sectionsFound]
+    : [...articlesFound, ...sectionsFound, ...studies];
   const number = new Intl.NumberFormat(locale);
   const articles = number.format(articleResults.length);
   const sections = number.format(destinations.length);
@@ -60,6 +71,20 @@ export default function JumpNavigation() {
         if (!controller.signal.aborted) setNews({ query: normalizedQuery, ...payload, status: "ready" });
       } catch {
         if (!controller.signal.aborted) setNews({ query: normalizedQuery, results: [], total: 0, status: "error" });
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [open, normalizedQuery]);
+  useEffect(() => {
+    if (!open || !normalizedQuery) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const payload = await searchResearch(normalizedQuery, controller.signal);
+        if (!controller.signal.aborted) setResearch({ ...payload, query: normalizedQuery });
+      } catch {
+        // The full archive link stays usable even if the preview is unavailable.
+        if (!controller.signal.aborted) setResearch({ query: normalizedQuery, results: [], total: 0 });
       }
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
@@ -189,15 +214,16 @@ export default function JumpNavigation() {
               aria-controls="jump-results"
             />
           </label>
-          <p className="jump-result-count" role="status">
-            {resultStatus}
-          </p>
+          <div className="jump-status" role="status">
+            <span className="jump-result-count">{resultStatus}</span>
+            {studies.length > 0 && <span>{researchTitle} · {number.format(research.total)}</span>}
+          </div>
           <ul
             ref={items}
             id="jump-results"
             className="jump-results"
             onKeyDown={move}
-            aria-busy={searching}
+            aria-busy={searching || researchPending}
           >
             {!normalizedQuery ? groups.map(({ id, title, paths }) => (
               <li className="jump-collection" key={id}>
@@ -217,7 +243,8 @@ export default function JumpNavigation() {
                 </div>
               </li>
             )) : results.map((item, i) => {
-              const article = item.kind === "article";
+              const article = item.kind !== "destination";
+              const group = item.kind === "study" ? researchTitle : article ? copy.articles : copy.sections;
               const content = (
                 <>
                   <span className="jump-index">
@@ -238,7 +265,7 @@ export default function JumpNavigation() {
               };
               return (
                 <li key={item.href}>
-                  {(i === 0 || i === articleResults.length) && <p className="jump-group-label">{article ? copy.articles : copy.sections}</p>}
+                  {results[i - 1]?.kind !== item.kind && <p className="jump-group-label">{group}</p>}
                   {item.href === "/pqc-practice" ? (
                     <a href={item.href} {...props}>
                       {content}
@@ -255,12 +282,12 @@ export default function JumpNavigation() {
               <li className="jump-research">
                 <Link prefetch={false} onClick={() => setOpen(false)}
                   href={`/research?${new URLSearchParams({ q: normalizedQuery.slice(0, 100) })}#research-archive`}>
-                  {chrome.destinations["/research"].name} · “{normalizedQuery}”
+                  {researchTitle} · “{normalizedQuery}”{studies.length > 0 && ` (${number.format(research.total)})`}
                 </Link>
               </li>
             )}
           </ul>
-          {normalizedQuery && !searching && !searchFailed && !results.length && (
+          {normalizedQuery && !searching && !researchPending && !searchFailed && !results.length && (
             <p className="jump-empty">
               {copy.empty}
             </p>

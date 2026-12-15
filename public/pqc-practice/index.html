@@ -7,9 +7,9 @@
   <meta name="description" content="在浏览器中运行后量子算法，逐步验证密钥封装、数字签名、密钥交换和哈希。">
   <title>密码实验室 · 王一彪</title>
   <link rel="icon" href="/assets/liangzai-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./studio.css?v=20261215">
-  <script type="module" src="./navigation.js?v=20261215"></script>
-  <script type="module" src="./app.js?v=20261215"></script>
+  <link rel="stylesheet" href="./studio.css?v=20261215-replay">
+  <script type="module" src="./navigation.js?v=20261215-2"></script>
+  <script type="module" src="./app.js?v=20261215-replay"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -19,7 +19,7 @@
       <nav class="site-nav desktop-nav" aria-label="主导航">
         <a href="/news">前沿新闻</a>
         <a href="/research">深度研究</a>
-        <a href="/tracking">技术资料</a>
+        <a href="/knowledge">知识库</a>
         <a href="/pqc-practice" aria-current="page">密码实验室</a>
         <a href="/about">关于我</a>
       </nav>
@@ -48,8 +48,30 @@
     <p id="link-feedback" role="status"></p>
     <details class="input-help">
         <summary>输入格式</summary>
-        <p>密钥、密文和签名支持 HEX、Base64，也可导入 .bin、.hex、.txt、.b64 文件。消息按 UTF-8 编码。</p>
+        <p>密钥、密文和签名支持 HEX、Base64，也可导入 .bin、.hex、.txt、.b64 文件。文本按 UTF-8 编码。ML-DSA 还可输入 HEX 或导入原始消息文件。</p>
       </details>
+    <section class="replay" id="replay" hidden aria-labelledby="replay-title">
+      <div class="replay-heading">
+        <h3 id="replay-title">ML-DSA 验签复现</h3>
+        <div class="replay-actions">
+          <button class="quiet-button" type="button" id="replay-import">导入 JSON 并验签</button>
+          <input id="replay-file" type="file" hidden accept=".json,application/json">
+          <button class="quiet-button" type="button" id="replay-export" disabled>导出验签用例</button>
+        </div>
+      </div>
+      <p>仅支持普通消息和空上下文，不支持预哈希或外部 μ。导入会替换 Bob 的验签输入，并在本机重新计算。</p>
+      <p>验签后可导出公钥、完整消息、签名与参数，本次结果作为重放预期。用例不含私钥，请只使用可公开的测试消息。</p>
+      <p id="replay-status" role="status"></p>
+      <details id="replay-details" hidden>
+        <summary>核对输入长度、SHA-256 与实现版本</summary>
+        <dl>
+          <dt>公钥</dt><dd id="replay-public"></dd>
+          <dt>消息</dt><dd id="replay-message"></dd>
+          <dt>签名</dt><dd id="replay-signature"></dd>
+          <dt>实现</dt><dd id="replay-version"></dd>
+        </dl>
+      </details>
+    </section>
     <section class="catalog-detail hidden" id="catalog-detail" aria-live="polite"><div class="catalog-heading"><span class="catalog-tag" id="catalog-type">候选</span><h2 id="catalog-name">选择征集算法</h2><span class="catalog-id" id="catalog-id"></span></div><p class="catalog-notice" id="catalog-notice">正在读取候选的参考实现信息。</p><dl class="catalog-facts" id="catalog-facts"></dl><p class="catalog-team"><strong>提交团队成员</strong><span id="catalog-team"></span></p><p class="catalog-source">参数来自提交实现的参考目录：<code id="catalog-path"></code></p><div class="catalog-links"><a id="catalog-official" target="_blank" rel="noopener noreferrer">官方候选资料 </a><a id="catalog-archive" target="_blank" rel="noopener noreferrer">提交源码压缩包 </a><a href="https://ngcc.dev/reports/index.html" target="_blank" rel="noopener noreferrer">ngcc.dev 测试报告 </a></div></section>
     <section class="candidate-workbench hash-workbench hidden" id="candidate-workbench" aria-label="所选候选的本地运行"><div class="candidate-work-heading"><h2 id="candidate-work-title">本地验证</h2></div><p id="candidate-work-description"></p><div id="kex-exchange" class="kex-exchange hidden" aria-label="密钥交换双方会话教学">
       <div class="kex-guide" aria-live="polite"><span id="kex-step-number">准备阶段</span><strong id="kex-step-title">认识双方的本地材料</strong><p id="kex-step-detail">Alice 和 Bob 各持有自己的密钥与本地状态。点击下方按钮，沿协议顺序查看双方如何交换消息。</p></div>
@@ -104,7 +126,17 @@
       <div class="material-head"><label for="sig-private"><span class="symbol">sk</span>私钥<span class="local-only">仅本地</span></label><div class="field-tools"><label class="tool import-tool" for="file-sig-private">导入<input type="file" id="file-sig-private" data-import="sig-private" accept=".bin,.hex,.txt,.b64" /></label><button class="tool" data-copy="sig-private" type="button">复制</button></div></div>
       <textarea id="sig-private" data-field="sig-private" spellcheck="false" autocomplete="off"  placeholder="私钥只在 Alice 端用于签名" aria-describedby="size-sig-private"></textarea>
       <div class="material-foot"><span id="size-sig-private" class="byte-count">— B</span></div>
-    </div></section><section class="material-group"><div class="group-heading"><h3>待签名消息</h3></div><label class="sr-only" for="sign-message">待签名消息</label><textarea id="sign-message" class="message-input" placeholder="输入要发送的消息">这是一条测试消息。</textarea><p class="inline-hint">消息可留空。</p><button id="sign-button" class="primary" data-work disabled>生成签名</button></section><section class="material-group"><div class="material" id="material-signature">
+    </div></section><section class="material-group"><div class="group-heading"><h3>待签名消息</h3></div>
+      <div class="binary-controls" hidden>
+        <select id="sign-format" aria-label="待签名消息格式">
+          <option value="text">UTF-8 文本</option>
+          <option value="hex">HEX 字节</option>
+        </select>
+        <button class="tool" id="sign-binary" type="button" aria-label="导入待签名消息原始文件">导入文件</button>
+        <input type="file" id="sign-file" hidden>
+        <small>文件按原始字节读取，最多 64 KiB。切换格式会清空消息。</small>
+      </div>
+      <label class="sr-only" for="sign-message">待签名消息</label><textarea id="sign-message" class="message-input" spellcheck="false" autocomplete="off" placeholder="输入要发送的消息">这是一条测试消息。</textarea><p class="inline-hint">消息可留空。</p><button id="sign-button" class="primary" data-work disabled>生成签名</button></section><section class="material-group"><div class="material" id="material-signature">
       <div class="material-head"><label for="signature"><span class="symbol">sig</span>签名</label><div class="field-tools"><button class="tool" data-copy="signature" type="button">复制</button></div></div>
       <textarea id="signature" data-field="signature" spellcheck="false" autocomplete="off" readonly placeholder="签名完成后显示原始签名字节" aria-describedby="size-signature"></textarea>
       <div class="material-foot"><span id="size-signature" class="byte-count">— B</span></div>
@@ -122,11 +154,26 @@
       <div class="material-head"><label for="sig-verifier-public"><span class="symbol">pk</span>收到的公钥</label><div class="field-tools"><label class="tool import-tool" for="file-sig-verifier-public">导入<input type="file" id="file-sig-verifier-public" data-import="sig-verifier-public" accept=".bin,.hex,.txt,.b64" /></label><button class="tool" data-copy="sig-verifier-public" type="button">复制</button></div></div>
       <textarea id="sig-verifier-public" data-field="sig-verifier-public" spellcheck="false" autocomplete="off"  placeholder="接收公钥，也可直接粘贴或导入" aria-describedby="size-sig-verifier-public"></textarea>
       <div class="material-foot"><span id="size-sig-verifier-public" class="byte-count">— B</span></div>
-    </div></section><section class="material-group"><div class="group-heading"><h3>收到的消息</h3></div><label class="sr-only" for="verify-message">收到的消息</label><textarea id="verify-message" class="message-input" placeholder="接收消息，或粘贴需要验签的原文"></textarea><div class="material" id="material-verify-signature">
+    </div></section><section class="material-group"><div class="group-heading"><h3>收到的消息</h3></div>
+      <div class="binary-controls" hidden>
+        <select id="verify-format" aria-label="收到的消息格式">
+          <option value="text">UTF-8 文本</option>
+          <option value="hex">HEX 字节</option>
+        </select>
+        <button class="tool" id="verify-binary" type="button" aria-label="导入收到的消息原始文件">导入文件</button>
+        <input type="file" id="verify-file" hidden>
+        <small>文件按原始字节读取，最多 64 KiB。切换格式会清空消息。</small>
+      </div>
+      <label class="sr-only" for="verify-message">收到的消息</label><textarea id="verify-message" class="message-input" spellcheck="false" autocomplete="off" placeholder="接收消息，或粘贴需要验签的原文"></textarea><div class="material" id="material-verify-signature">
       <div class="material-head"><label for="verify-signature"><span class="symbol">sig</span>收到的签名</label><div class="field-tools"><label class="tool import-tool" for="file-verify-signature">导入<input type="file" id="file-verify-signature" data-import="verify-signature" accept=".bin,.hex,.txt,.b64" /></label><button class="tool" data-copy="verify-signature" type="button">复制</button></div></div>
       <textarea id="verify-signature" data-field="verify-signature" spellcheck="false" autocomplete="off"  placeholder="从传输区接收，或粘贴 / 导入签名" aria-describedby="size-verify-signature"></textarea>
       <div class="material-foot"><span id="size-verify-signature" class="byte-count">— B</span></div>
     </div><button id="verify-button" class="primary" data-work disabled>验证签名</button></section><div class="verification-card" id="signature-verdict"><span class="verification-mark">σ</span><div><strong id="signature-verdict-title">等待验证</strong><p id="signature-verdict-detail">公钥、消息和签名就绪后，即可核对。</p></div></div></div></article></section><section class="result-panel" id="manual-result" tabindex="-1" aria-live="polite"><div class="result-heading"><div><h2 id="manual-summary">等待本次会话</h2></div></div><div class="result-facts"><div><span id="fact-one-label">公私钥对应关系</span><strong id="fact-one">待检查</strong></div><div><span id="fact-two-label">共享密钥比较</span><strong id="fact-two">待比较</strong></div><div><span>计算耗时</span><strong id="fact-time">—</strong></div></div></section>
+    <nav class="lab-reading" aria-label="实验参考">
+      <a href="./index.html?algorithm=ml-dsa&amp;variant=65#replay">ML-DSA 验签复现</a>
+      <a href="/knowledge#algorithms">算法标准与参数</a>
+      <a href="/research/tlcp-benchmark">TLCP 性能测试工具</a>
+    </nav>
     <section class="report-panel hidden" id="report-panel" aria-label="所选算法的安全报告"><div class="report-head"><h2 id="report-title">安全报告索引</h2><a id="report-index-link" href="https://ngcc.dev/reports/index.html" target="_blank" rel="noopener noreferrer">查看报告原文 </a></div><p class="report-intro" id="report-intro">正在读取报告目录…</p><p id="report-topic" class="report-intro"></p><div id="report-list"></div></section>
       </div>
     </div>

@@ -60,12 +60,13 @@ function drawRoute(id, materials, state) {
   const bytes = materials[source], receipt = receipts.get(id);
   const bundle = id === 'sig-route-bundle';
   const received = !!bytes && receipt?.source === value(source) && receipt?.destination === value(destination)
-    && (!bundle || (receipt.message === messageValue('sign-message') && receipt.message === messageValue('verify-message')));
+    && (!bundle || (receipt.message === messageValue('sign-message') && receipt.message === messageValue('verify-message') && state.messageFormat('sign') === state.messageFormat('verify')));
   const modified = !!bytes && receipt?.source === value(source) && !received;
   route.dataset.state = received ? 'delivered' : modified ? 'modified' : bytes ? 'ready' : 'empty';
   route.querySelector('.route-state').textContent = received ? '已送达' : modified ? '接收端已改' : bytes ? '待发送' : '等待生成';
   const message = bundle ? messageValue('sign-message') : '';
-  const messageBytes = new TextEncoder().encode(message).length;
+  const binary = bundle && state.messageFormat('sign') === 'hex';
+  const messageBytes = bundle && bytes ? state.readMessage('sign').length : 0;
   route.querySelector('.packet-size').textContent = bytes ? (bytes.length + (bundle ? messageBytes : 0)) + ' B' : '';
   route.querySelector('.packet-preview').classList.toggle('hidden', !bytes);
   route.querySelector('.packet-details').classList.toggle('hidden', !bytes);
@@ -74,7 +75,7 @@ function drawRoute(id, materials, state) {
     ? bundle ? 'm: ' + (message ? short(message) : '〈空消息〉') + '\nσ: ' + short(normalized) : short(normalized)
     : bundle ? '等待消息与签名' : '等待数据';
   route.querySelector('.packet-data').textContent = bytes
-    ? bundle ? '消息 · UTF-8 · ' + messageBytes + ' B\n' + message + '\n\n签名 · HEX · ' + bytes.length + ' B\n' + normalized
+    ? bundle ? '消息 · ' + (binary ? 'HEX' : 'UTF-8') + ' · ' + messageBytes + ' B\n' + message + '\n\n签名 · HEX · ' + bytes.length + ' B\n' + normalized
       : 'HEX · ' + bytes.length + ' B\n\n' + normalized
     : '尚无数据';
   route.querySelector('.send-button').disabled = state.busy || !state.ready || !bytes;
@@ -102,9 +103,23 @@ export function renderDialogue(state) {
   }
   Object.keys(routes).forEach(id => drawRoute(id, materials, state));
   const has = id => !!materials[id];
+  const messageOK = side => {
+    const field = $('#' + side + '-message');
+    try {
+      state.readMessage(side);
+      field.removeAttribute('aria-invalid');
+      field.setCustomValidity('');
+      return true;
+    } catch (error) {
+      field.setAttribute('aria-invalid', 'true');
+      field.setCustomValidity(error.message);
+      return false;
+    }
+  };
+  const canSign = messageOK('sign'), canVerify = messageOK('verify');
   const prerequisites = {
     'kem-encapsulate': has('kem-alice-public'), 'kem-decapsulate': has('kem-private') && has('kem-bob-cipher'),
-    'sign-button': has('sig-private'), 'verify-button': has('sig-verifier-public') && has('verify-signature'),
+    'sign-button': canSign && has('sig-private'), 'verify-button': canVerify && has('sig-verifier-public') && has('verify-signature'),
   };
   for (const [id, available] of Object.entries(prerequisites)) $('#' + id).disabled = state.busy || !state.ready || !available;
   const passed = state.outcome === 'pass', failed = state.outcome === 'fail';
@@ -188,7 +203,7 @@ export function renderDialogue(state) {
       target = invalid;
       label = '检查输入';
       $('#guide-title').textContent = '有一项输入需要修正';
-      $('#guide-detail').textContent = '请核对标红的字节数，使用 HEX 或 Base64 格式。';
+      $('#guide-detail').textContent = invalid.validationMessage || '请核对标红的字节数，使用 HEX 或 Base64 格式。';
     } else if (stage === 0 && state.kem && value('kem-private')) {
       target = $('#kem-public');
       label = '补入公钥';

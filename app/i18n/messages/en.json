@@ -94,6 +94,18 @@
       "/news/subscribe": {
         "name": "Subscribe",
         "description": "Choose your topics and get the daily briefing by email or group chat."
+      },
+      "/knowledge": {
+        "name": "Knowledge base",
+        "description": "Explore standards, studies and experiments by engineering question."
+      },
+      "/notebook": {
+        "name": "Notebook",
+        "description": "Keep questions, evidence and next steps in this browser."
+      },
+      "/research/tlcp-benchmark": {
+        "name": "Compare TLCP handshakes",
+        "description": "Compare sample latency under matching conditions and export results."
       }
     }
   },
@@ -128,7 +140,8 @@
       "algorithm": "Algorithm",
       "publicKey": "Public key",
       "output": "Ciphertext or signature"
-    }
+    },
+    "focus": "My interests"
   },
   "about": {
     "metadata": {
@@ -172,6 +185,14 @@
         "description": "I work on combining PQC and QKD and connecting libraries, interfaces and cross-platform adaptations into usable systems."
       }
     },
-    "contact": "Visit my GitHub"
+    "contact": "Visit my GitHub",
+    "projects": {
+      "replay": "Replay ML-DSA verification",
+      "smtp": "Review the SMTP experiment",
+      "sources": "Experiments and code",
+      "heading": "Reproducing the results",
+      "invitation": "Did your setup give a different result? Share a public test case, the implementation version and the outcome you expected.",
+      "discuss": "Discuss on GitHub"
+    }
   }
 }

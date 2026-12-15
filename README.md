@@ -1,16 +1,25 @@
 # 王一彪 · 抗量子密码与安全协议
 
-[wangyibiao.com](https://wangyibiao.com) 收录我的协议研究、技术简报和浏览器密码实验。首页展示最近的研究记录、前沿简报、技术资料和三组可直接运行的示例。量仔是站点标识。
+[wangyibiao.com](https://wangyibiao.com) 收录我的协议研究、技术简报和浏览器密码实验。我关注一条连接协商了什么、不同实现如何互通，以及抗量子改造的实际开销。量仔是站点标识。
 
 | 入口 | 主要内容 | 相关页面 |
 | --- | --- | --- |
 | [前沿新闻](/app/news) | 按日期和栏目读简报，打开原文或继续阅读同一期 | [专题追踪](/app/topics)、[每周回顾](/app/news/weekly)、[订阅](/app/news/subscribe) |
 | [深度研究](/app/research) | 围绕一个工程问题记录实验方法、结果、原始证据和限制 | [研究原稿](/research)、[专题追踪](/app/topics) |
-| [技术资料](/app/tracking) | 查阅标准与协议、组件支持情况、性能数据和迁移政策 | [资料目录](/app/tracking/data)、[性能数据](/public/assets/tracking) |
+| [知识库](/app/knowledge) | 按协议、算法、证书和迁移问题找研究、资料及验证工具 | [技术资料](/app/tracking)、[时延对比](/app/research/tlcp-benchmark) |
 | [密码实验室](/public/pqc-practice) | 在本机运行密钥封装、签名、密钥交换与哈希 | [算法图鉴](/app/pqc-arsenal)、[参数接入记录](/public/pqc-practice/audit.html)、[证书实验](/app/naiwa-certificate) |
 | [关于我](/app/about) | 研究方向、学习和工作经历、GitHub | [作者主页](https://github.com/yibiaowangsd) |
 
 搜索可用 Ctrl / ⌘ K 打开。首页、作者、导航和搜索界面支持八种语言，新闻与研究原文保留中文。
+
+## 把问题带到实验里
+
+- [TLCP 握手时延对比](https://wangyibiao.com/research/tlcp-benchmark)按认证方式、密钥交换与计时范围整理两组数据。合成算例用于演示统计方法。
+- [SMTP 混合协商](https://wangyibiao.com/research/smtp-starttls-hybrid-offer#reproduction)附[脚本和记录](research/experiments/2026-12-14)以及 32 条对照样例。研究页可下载带出处的 Markdown 摘要。
+- [ML-DSA 验签复现](https://wangyibiao.com/pqc-practice/index.html?algorithm=ml-dsa&variant=65#replay)支持二进制消息与 JSON 回放。请使用公开测试消息，导出包含完整消息、公钥和签名。仅适用普通消息及空上下文。
+- [复测与勘误](https://github.com/yibiaowangsd/liangzai-homepage/issues/new?template=reproduction.md)欢迎注明公开用例、版本、预期结果与观察到的差异。不要提交密钥、内部地址或未公开的运行记录。
+
+[研究手记](https://wangyibiao.com/notebook)和[新闻关注](https://wangyibiao.com/news#focus)使用当前浏览器本地存储，不同步、不加密。手记支持导出 Markdown 与 JSON 备份，恢复时只添加尚不存在的编号。清除站点数据前请先备份。
 
 ## 密码实验
 

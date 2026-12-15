@@ -19,7 +19,7 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
   return <main id="main-content" className="research-page reading-page">
     <PageIntro
       title="深度研究"
-      actions={<><span>{researchEntries.length} 篇研究</span><Link href="/topics">专题追踪</Link><Link href="/tracking">技术资料</Link></>}
+      actions={<><span>{researchEntries.length} 篇研究</span><Link href="/research/tlcp-benchmark">TLCP 握手时延对比</Link><Link href="/topics">专题追踪</Link><Link href="/knowledge">知识库</Link><Link href="/notebook">研究手记</Link></>}
     />
     <div className="research-wrap">
       <section id="research-archive" className="research-archive" aria-label="研究记录">

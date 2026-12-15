@@ -1,4 +1,4 @@
-import { normalizeSearchQuery, searchPublishedNews } from '/assets/news-search.js?v=20261010-article-search';
+import { normalizeSearchQuery, searchPublishedNews, searchResearch } from '/assets/news-search.js?v=20261215-research';
 import { searchKey } from './lab-selection.js';
 
 const source = document.querySelector(".site-nav");
@@ -23,6 +23,9 @@ if (searchTrigger && source) {
   nav.setAttribute("aria-label", "栏目导航");
   for (const [label, href] of [
     ['首页', '/'],
+    ['技术资料', '/tracking'],
+    ['研究手记', '/notebook'],
+    ['TLCP 握手时延对比', '/research/tlcp-benchmark'],
     ['订阅日报', '/news/subscribe'],
     ['算法图鉴', '/pqc-arsenal'],
     ['证书实验', '/naiwa-certificate'],
@@ -52,6 +55,9 @@ if (searchTrigger && source) {
   const articles = document.createElement('nav');
   articles.className = 'practice-news-results';
   articles.setAttribute('aria-label', '新闻文章');
+  const studies = document.createElement('nav');
+  studies.className = 'practice-news-results';
+  studies.setAttribute('aria-label', '深度研究');
   let searchTimer, searchController;
   function stopSearch() {
     clearTimeout(searchTimer);
@@ -65,6 +71,8 @@ if (searchTrigger && source) {
       link.hidden = Boolean(query) && (!key || !searchKey(link.textContent).includes(key));
     });
     const destinations = nav.querySelectorAll('a:not([hidden])').length;
+    studies.replaceChildren();
+    studies.hidden = true;
     articles.replaceChildren();
     articles.hidden = true;
     feedback.textContent = query ? '正在搜索新闻…' : '所有栏目';
@@ -72,11 +80,30 @@ if (searchTrigger && source) {
     const controller = new AbortController();
     searchController = controller;
     searchTimer = setTimeout(async () => {
+      const archive = document.createElement('a');
+      archive.href = '/research?' + new URLSearchParams({ q: query.slice(0, 100) }) + '#research-archive';
+      archive.textContent = '在研究全文中查找';
+      const archiveEntry = document.createElement('p');
+      archiveEntry.append(archive);
+      studies.append(archiveEntry);
+      studies.hidden = false;
+      searchResearch(query, controller.signal).then(({ results, total }) => {
+        if (controller.signal.aborted || !opened || !results.length) return;
+        const heading = document.createElement('h3');
+        heading.textContent = '深度研究 · ' + total;
+        studies.insertBefore(heading, archiveEntry);
+        for (const item of results) {
+          const link = document.createElement('a');
+          link.href = '/research/' + encodeURIComponent(item.slug);
+          link.textContent = item.title;
+          studies.insertBefore(link, archiveEntry);
+        }
+      }).catch(() => { /* The full-text search link is still available. */ });
       try {
         const { results, total } = await searchPublishedNews(query, { signal: controller.signal });
         if (controller.signal.aborted || !opened) return;
         feedback.textContent = `${total > results.length ? `显示 ${results.length} / ${total}` : results.length} 篇新闻 · ${destinations} 个栏目`;
-        if (!results.length && !destinations) feedback.textContent = '没有找到匹配的文章或栏目。试试其他关键词。';
+        if (!results.length && !destinations) feedback.textContent = '暂无匹配的新闻或栏目。';
         if (results.length) {
           articles.hidden = false;
           const title = document.createElement('h3');
@@ -101,7 +128,7 @@ if (searchTrigger && source) {
     }, 250);
   }
   input.addEventListener('input', updateSearch);
-  menu.append(heading, search, feedback, nav, articles);
+  menu.append(heading, search, feedback, nav, articles, studies);
   document.body.append(menu);
   let opened = false;
   let previousOverflow = "";
@@ -150,6 +177,7 @@ if (searchTrigger && source) {
     }
   });
   menu.addEventListener("keydown", event => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       setSearchOpen(false);
