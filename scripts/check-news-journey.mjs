@@ -52,7 +52,11 @@ async function asset(input) {
 }
 const server = createServer(async (incoming, outgoing) => {
   try {
-    const request = new Request(`http://${incoming.headers.host}${incoming.url}`, { headers: incoming.headers });
+    const body = [];
+    if (incoming.method === 'POST') for await (const chunk of incoming) body.push(chunk);
+    const request = new Request(`http://${incoming.headers.host}${incoming.url}`, {
+      headers: incoming.headers, method: incoming.method, body: body.length ? Buffer.concat(body) : undefined,
+    });
     const file = await asset(request);
     const response = file.status === 404 ? await worker.fetch(request, { ASSETS: { fetch: asset } }, { waitUntil(promise) { void promise.catch(console.error); }, passThroughOnException() {} }) : file;
     outgoing.writeHead(response.status, Object.fromEntries(response.headers));
@@ -178,6 +182,8 @@ try {
 
         await page.locator('.jump-trigger').click();
         const labSearch = page.getByRole('dialog', { name: '搜索全站' });
+        await labSearch.getByRole('searchbox').fill('ML-DSA 换钥');
+        await expect(labSearch.locator('a[href="/research/mldsa-external-mu-key-binding"]')).toBeVisible();
         await labSearch.getByRole('searchbox').fill('AWS');
         await expect(labSearch.locator('.practice-search-status')).toHaveText('2 篇新闻 · 0 个栏目');
         await labSearch.getByRole('searchbox').fill('tongsou');
