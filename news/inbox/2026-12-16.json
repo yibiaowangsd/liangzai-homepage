@@ -1,0 +1,250 @@
+{
+  "schema_version": 3,
+  "date": "2026-12-16",
+  "coverage": {
+    "pqc": {
+      "count": 2,
+      "note": "检索窗口以2026-12-15 08:29至12-16 08:10（北京时间）为主，扩至72小时；查阅IACR ePrint/会议线索、arXiv、NIST、CRYPTREC、PQShield/OQS、国内研究与实现发布，并交叉检索AI for cryptography、AI-assisted cryptanalysis、LLM证明及OpenAI、DeepMind、Anthropic、DeepSeek、Meta公开入口。入选SNOVA基准和ALCHEMY；learned-BKZ仅小参数且在7日窗边缘，QR-UOV研讨会未公开材料，均不成稿。部分来源含安装命令，已仅作数据读取。"
+    },
+    "migration": {
+      "count": 1,
+      "note": "检查2026-12-15以来GlobalSign、云与证书管理供给方，以及银行、运营商和国内上市公司披露；扩展至7日补用户侧实践。入选GlobalSign证书盘点方案。复核宇信科技2026-12-11投资者记录，该匿名银行试点和通用场景此前已列待证，仍无客户名、算法、性能或验收资料，判为无新进展；继续观察采用方公告与量化结果。"
+    },
+    "protocol": {
+      "count": 3,
+      "note": "扫描Cloudflare、Traefik、Go/ACME、TLS/SSH/IKE、WebPKI和公开测量入口，覆盖实现方、运营方与独立测量。入选Workers握手元数据、Traefik主分支ML-DSA ACME映射及银行TLS扫描。ZeroSSL页面截至读取仍把P-384切换列为计划而非完成，暂缓；Let's Encrypt MTC仍待2027年1月生产，无新进展。"
+    },
+    "standards": {
+      "count": 1,
+      "note": "检查ISO/IEC、IETF Datatracker/邮件、NIST、ETSI、3GPP及国内标准公告，覆盖标准组织与监管/行业入口。仅ISO/IEC 27091在2026-12-15进入60.00具明确状态增量。ETSI NESAS页面状态口径冲突，MLS与COSE节点已在前期报道，3GPP和国内入口无可核验新节点，未用旧草案凑数。"
+    },
+    "security": {
+      "count": 3,
+      "note": "检查CNCERT、CNVD/CNNVD、CISA KEV、CERT-EU、JPCERT、厂商PSIRT与原创研究；入选Trend Micro、GMO托管事故和OpenAI/NGINX研究。CISA网页与JSON在当前环境返回Access Denied/内部错误，官方GitHub KEV数据尚未同步；实时镜像所称ONLYOFFICE CVE-2026-142119与vCenter CVE-2026-123903新增状态因此暂缓，待官方入口可读或数据同步。JFC事件转入快讯；eClass和TAFE材料不足。"
+    },
+    "ai": {
+      "count": 2,
+      "note": "扫描模型/权重、研究、独立评测及产业应用入口，查阅Meta研究、InternLM/Hugging Face、OpenAI、Google、国内实验室、HELM/METR/MLCommons线索。入选Meta形式化验证工具和Sage-Decision-1.5权重；二者性能均为发布方数据，暂无独立复现。SceneFields日期不清，PSIVal与ReGenUI超出主窗口且无新验证，未采用。模型卡含安装命令，已忽略其指令性内容。"
+    },
+    "ngcc": {
+      "count": 0,
+      "note": "实际检查NICCS征集首页、公告、算法评议与论坛入口，以及ngcc.dev首页、reports索引、classification、performance和constant-time页面；2026-12-15变更仅为页脚/分类与NIST附加签名内容，没有新的NGCC公钥finding。NICCS论坛动态列表未返回可读条目，读取范围受限。继续跟进Aigis-Sig+、Chinith、SQIsignTriangle、Lore作者回应和修复复测。"
+    },
+    "flash": {
+      "count": 2,
+      "note": "复用八栏扫描并补查产品/API状态、事故处置与监管节点；入选OpenAI自助微调停用和日本政策金融公库撞库处置。Google Harbor已在2026-12-15日报报道，浙江页面无法完整读取，低价值维护与营销公告排除；未把尚未核实的ZeroSSL计划切换转入快讯。"
+    }
+  },
+  "items": [
+    {
+      "slug": "20261216-pqshield-snova-v31-benchmark",
+      "title": "PQShield重测SNOVA v3.1，新实现显著缩短签名与验证时间",
+      "summary": "PQShield于2026-12-15更新NIST Signatures Zoo，以SNOVA v3.1上游代码重跑x86基准。九个推荐参数集的签名速度较旧实现提高4.1至8.2倍，验证提高2.4至3.2倍；密钥、签名尺寸与KAT不变，但数据仅代表AWS c8i.4xlarge上的GFNI路径。",
+      "content": "2026-12-15，PQShield更新NIST Signatures Zoo时间线，使用SNOVA v3.1的新上游实现重新测量九个推荐参数集。页面把本次变化与先前记录并列，因而能区分算法参数不变与实现性能改变，而不是把同一候选包装成新的密码构造。\n\n在AWS c8i.4xlarge的x86环境并启用GFNI指令时，页面报告签名吞吐对应的耗时改善约4.1至8.2倍，验证改善约2.4至3.2倍。SNOVA_V_S的签名中位耗时由1169微秒降至139微秒，SNOVA_I_B由210微秒降至37微秒，SNOVA_V_K的验证由261微秒降至79微秒。\n\n基准所用上游提交为bad3360，时间线同时标注规范v3.1。PQShield明确写明公钥、私钥、签名尺寸和已知答案测试保持不变，因此这是一项实现与编译路径的增量，不是参数集或安全级别调整；论文附带代码也没有被拆成第二个事件。\n\n这些数字不能直接外推到ARM、嵌入式芯片或没有GFNI的旧服务器，也不能与时间线上仍采用旧代码的其他候选做无条件横向排名。不同编译器、频率、缓存与批处理方式都会影响结果，基准也没有替代侧信道、故障和内存安全审计。\n\n对评估团队而言，最直接的动作是更新本地SNOVA实现版本，按相同参数、编译选项和硬件复测，并把尺寸、延迟、吞吐及常数时间结果分开记录。若采购或迁移材料仍引用旧实现数字，应注明数据生成版本，避免把实现进步误当作密码安全结论。\n\n## 量仔观察\nSNOVA提交者、实现评估方和关注多样化签名路线的工程团队最受影响。证据来自公开基准时间线与上游版本，数字可核但硬件范围单一，本站未独立复测。读者可先复现实验并补ARM与侧信道数据；下一观察点是其他平台结果、独立复现和候选后续规范是否继续保持KAT兼容。",
+      "category": "pqc",
+      "tags": ["SNOVA", "后量子签名", "基准", "实现优化"],
+      "source_name": "PQShield NIST Signatures Zoo",
+      "source_url": "https://pqshield.github.io/nist-sigs-zoo/timeline/",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3公开基准给出版本、环境与多参数量化增量，对候选评估有直接价值；但限于单一x86 GFNI平台且未独立复现。"
+    },
+    {
+      "slug": "20261216-alchemy-lattice-gpu-compiler",
+      "title": "研究团队发布ALCHEMY论文，以MLIR生成格密码GPU实现",
+      "summary": "研究团队于2026-12-14提交ALCHEMY论文，提出基于MLIR的格密码GPU编译流程，并在RTX 5090上报告Kyber较cuPQC几何平均加速1.30倍、Dilithium为1.10倍。LaBRADOR约百倍数字以CPU实现为基线，代码仍称将来开放，结论尚无独立复现。",
+      "content": "2026-12-14 14:31 UTC，研究团队向arXiv提交ALCHEMY论文，目标是把格密码中的多项式、模运算和数据布局表达为MLIR方言，再经优化与GPU后端生成代码。该工作覆盖Kyber、Dilithium和LaBRADOR，属于实现生成与优化研究，并未提出新的安全假设或参数集。\n\n作者在NVIDIA RTX 5090、批量65536的条件下报告，Kyber相对cuPQC实现取得1.30倍几何平均加速，Dilithium为1.10倍，单项最高约1.44倍。数字只说明论文设定下的吞吐或延迟差异，不能与不同GPU、不同批量或不同编译版本的公开结果直接混比。\n\n论文还称LaBRADOR相对一套Xeon CPU基线获得约百倍加速。这里的比较对象不是另一套GPU实现，因此“百倍”不能与Kyber、Dilithium的GPU对GPU结果并列解读，更不能推导为所有零知识或格证明工作负载都能取得相同收益。\n\nALCHEMY的工程价值在于把算法结构、硬件映射和优化规则分离，理论上可降低手写CUDA的维护成本，并使同一密码实现更容易随GPU代际演进。但编译器生成代码仍需要正确性、常数时间、内存访问与故障边界审查，速度结果不构成安全证明。\n\n截至本次核验，论文写明计划开放源码，但没有可供本站核验的完整公开仓库和可重复构建环境。证据因此是已读全文的一手论文，性能属于作者实验；采用方应先索取或等待代码、脚本、编译器版本与原始测量，再判断是否进入生产评估。\n\n## 量仔观察\n密码库、GPU推理与证明系统团队会直接关注这种编译化路线。论文的实验设计和基线可读，证据成熟度高于摘要宣传，但尚无代码与独立复现。读者可先对照自己的批量和硬件建立基线；下一观察点是源码开放、其他GPU与小批量结果，以及生成代码的常数时间和形式化验证材料。",
+      "category": "pqc",
+      "tags": ["ALCHEMY", "MLIR", "格密码", "GPU"],
+      "source_name": "ALCHEMY研究团队",
+      "source_url": "https://arxiv.org/abs/2612.22348",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3论文提供明确对象、硬件、基线和量化结果，编译化实现对研发有价值；代码未公开且结果尚无独立复现。"
+    },
+    {
+      "slug": "20261216-globalsign-pqc-tls-connect",
+      "title": "GMO GlobalSign启动PQC迁移支持，以TLS Connect先做证书盘点",
+      "summary": "GMO GlobalSign于2026-12-15宣布扩大企业PQC迁移支持；新客户签署12个月TLS Connect年约可获相当于三个月月费的折扣。当前交付重点是发现、清点和集中管理包括其他CA签发在内的TLS证书，未来Atlas私有证书与新认证方式仍在开发，并非公有信任PQC证书已经可用。",
+      "content": "2026-12-15 11:30 JST，GMO GlobalSign宣布把企业PQC迁移支持推进到证书资产盘点和生命周期管理。优惠受理至2027-03-31；直接向该公司申请并新签12个月TLS Connect byGMO年约的法人客户，可获得相当于三个月月费的折扣，并不是无条件的三个月免费试用。\n\nTLS Connect当前能力聚焦发现SSL/TLS服务器证书、生成清单、集中管理到期与更新，并能纳入其他认证机构签发的证书。对迁移项目而言，它解决的是“在哪里使用了什么证书、谁负责、何时更新”的基础问题，而不是直接替换所有RSA或ECC资产。\n\n公司给出的五步路线是盘点证书与密钥、检查证书链、更新服务器设置、自动化证书运维，以及制定长期迁移计划。公告还把浏览器对部分P-256认证机构密钥的信任变化作为密码敏捷案例，但明确该变化本身并不等同于要求全面迁移PQC。\n\n未来能力方面，GlobalSign提到Atlas byGMO私有证书和新的认证方式正在技术开发，并将随标准与浏览器政策扩大支持范围。公告没有承诺当前即可签发公有信任的ML-DSA或其他PQC服务器证书，也没有给出生产互通、性能、价格或失败回滚数据。\n\n企业若采用优惠，应先定义扫描边界、资产所有人、证书发现盲区和更新授权，随后把证书清单与HSM、PKI、负载均衡器和应用配置关联。价格折扣不应替代技术验收，尤其要验证第三方CA资产、离线系统和私有域名是否能被完整纳入。\n\n## 量仔观察\n受影响的是证书数量大、责任分散的企业PKI与采购团队。一手公告能证明服务范围和优惠条件，但未来PQC签发仍是路线图，缺少独立部署数据。读者可用现有服务做资产盘点和流程演练，不应把它记作PQC证书已上线；下一观察点是Atlas可用版本、算法与互通范围及真实客户验收。",
+      "category": "migration",
+      "tags": ["GMO GlobalSign", "PQC迁移", "证书管理", "密码敏捷"],
+      "source_name": "GMO GlobalSign",
+      "source_url": "https://info-globalsign.com/press/20261215_pqc_tlsconnect",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3企业公告给出当前可交付的证书盘点机制和有条件的年约折扣，对迁移准备可操作；未来PQC证书能力仍未正式可用。"
+    },
+    {
+      "slug": "20261216-cloudflare-tls-key-exchange-field",
+      "title": "Cloudflare向Workers开放客户端TLS密钥交换组字段",
+      "summary": "Cloudflare于2026-12-15为Workers请求元数据新增tlsClientKeyExchangeGroup，可区分X25519MLKEM768、X25519、P-256、未知、无密钥交换等状态。字段描述的是客户端到Cloudflare边缘已完成的握手，可用于观测与策略，但不能证明客户端普遍支持PQC，也不代表回源链路。",
+      "content": "2026-12-15，Cloudflare在Workers更新日志中新增request.cf.tlsClientKeyExchangeGroup。Worker可以读取客户端与Cloudflare边缘完成TLS握手时实际使用的密钥交换组，从而把后量子混合协商纳入应用日志、分流和风险观察。\n\n文档列出的值包括X25519MLKEM768、X25519、P-256、UNK和NONE；在不适用或没有对应元数据时还可能是undefined。X25519MLKEM768表示本次握手使用ML-KEM-768与X25519混合组，而不是仅凭客户端广告就推断支持。\n\n字段只覆盖客户端到Cloudflare的连接，不说明Cloudflare到源站使用何种密钥交换，也不能证明某个浏览器或网络环境的所有连接都能协商PQC。Worker在握手完成后才运行，因此它无法把已使用经典组的同一连接升级为混合组。\n\n工程上可以用该字段建立地区、客户端版本和网络路径的实际协商分布，对需要PQC的业务做告警或访问策略。若要强制最低要求，仍应结合Cloudflare区域TLS设置与客户端兼容测试，避免仅在Worker中返回错误而忽略握手前的控制面。\n\n运营团队还应区分“协商结果”“客户端能力”和“源站配置”三类指标，并记录TLS版本、User-Agent和失败率。对UNK、NONE或undefined直接封禁可能误伤非TLS、旧协议或元数据缺失请求，应先在观察模式验证含义。\n\n## 量仔观察\n边缘应用、协议迁移和可观测性团队能立即使用这个字段。E3文档明确枚举值与边界，但它只是边缘握手事实，不是全链路PQC证明。读者可先做无阻断统计并校验日志基数；下一观察点是规则与Logpush覆盖、回源侧同类字段以及不同客户端协商率的独立测量。",
+      "category": "protocol",
+      "tags": ["Cloudflare Workers", "TLS", "X25519MLKEM768", "可观测性"],
+      "source_name": "Cloudflare Developers",
+      "source_url": "https://developers.cloudflare.com/changelog/post/2026-12-15-tls-client-key-exchange-group/",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3官方文档给出可直接使用的实际协商字段和枚举，对迁移观测有明确行动价值；字段不覆盖回源且不能升级既有握手。"
+    },
+    {
+      "slug": "20261216-traefik-mldsa-acme-main",
+      "title": "Traefik主分支加入ML-DSA ACME密钥类型，计划随v3.9.0交付",
+      "summary": "Traefik于2026-12-15合并提交，为ACME解析器增加MLDSA44、MLDSA65和MLDSA87映射，并在迁移文档标注从v3.9.0开始支持。旧版本会把这些值回退为RSA4096；新行为仍要求私有CA等ACME端能签发ML-DSA，且TLS 1.2和不支持ML-DSA的客户端无法连接。",
+      "content": "2026-12-15 10:54 UTC，Traefik主分支合并提交01c9b155，为ACME证书解析器的keyType加入MLDSA44、MLDSA65和MLDSA87。提交同时更新配置参考、迁移文档和单元测试，文档把正式交付目标标为v3.9.0。\n\n代码把三个字符串映射到lego的对应ML-DSA密钥类型，并保留RSA4096作为空值或未知值回退。旧版本即使写入MLDSA65，也会忽略该值并请求RSA4096证书；提交把相关日志从INFO提升为WARN，降低静默回退被遗漏的风险。\n\n迁移说明指出，升级后已有ML-DSA配置的新域名会立即请求相应证书，既有域名在下次续期时改变。若希望保持旧行为，应删除keyType或显式设置RSA4096。该提交尚在主分支，不能写成当前稳定版已经普遍可用。\n\nACME服务器必须实际支持ML-DSA签发；公开WebPKI认证机构目前并未普遍提供这类证书，主要适用于私有CA或测试环境。服务端使用ML-DSA证书后，不支持该签名的客户端，包括所有TLS 1.2客户端，将无法连接。\n\n签名算法迁移也不等于密钥交换完成抗量子升级。Traefik文档明确把证书认证与curvePreferences中的后量子混合密钥交换分开，工程团队需要分别验证签发、续期、客户端认证兼容和流量保密。\n\n## 量仔观察\nTraefik网关、私有PKI和ACME客户端维护者受影响最大。E3提交包含代码、测试与迁移说明，证据完整，但v3.9.0尚未发布，公开CA支持也有限。读者可在隔离环境测试签发与回滚；下一观察点是正式版本、ACME服务器互通、续期行为和真实客户端失败率。",
+      "category": "protocol",
+      "tags": ["Traefik", "ACME", "ML-DSA", "TLS"],
+      "source_name": "Traefik GitHub",
+      "source_url": "https://github.com/traefik/traefik/commit/01c9b155cb1466530ff182cf025d0eb038e35175",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3合并提交给出代码、测试和v3.9.0迁移语义，能改变私有ACME配置行为；尚未发行且客户端兼容面有限。"
+    },
+    {
+      "slug": "20261216-top100-banks-pqc-tls-scan",
+      "title": "独立扫描更新全球百大银行TLS混合密钥交换覆盖",
+      "summary": "PostQuantumSecurity.org于2026-12-15更新百大银行扫描：65个首页和97个可测登录入口中的53个协商X25519MLKEM768，较12月1日各增加1个。结果是对指定主机的一次主动测量，不能代表移动App、支付网络或银行内部系统，也没有发现PQC证书部署。",
+      "content": "2026-12-15，独立测量站PostQuantumSecurity.org更新全球资产规模前100家银行的TLS扫描。在其测试客户端主动提供X25519MLKEM768时，65个银行首页完成混合密钥交换；97个可测零售登录入口中有53个完成协商。\n\n相较2026-12-01，首页由64增至65，登录入口由52增至53，说明本次实质增量较小但方向明确。站点按同一扫描器与设置重复测量，并公开逐家主机状态，使读者能够区分混合协商、经典TLS和无法确定，而不是只看汇总比例。\n\n“协商成功”证明被测服务器在这一时刻接受了混合组，不证明银行自行完成了源站改造；CDN、边缘代理或地区路由都可能影响结果。一个银行被标为支持，也不代表其所有域名、API、移动应用、支付网络或内部连接使用相同配置。\n\n测量站还维护客户数据API样本，但API主机是从公开目录中为每家银行选取一个代表，不能覆盖全部接口。页面明确没有观察到PQC服务器证书，因此这里讨论的是TLS 1.3密钥交换，不是身份认证算法迁移。\n\n银行和供应商可把结果作为外部可见面盘点线索，再从自有日志核实真实协商率、失败客户端、源站路径和地区差异。不能把扫描榜单直接当合规验收，也不应据此推断未协商的主机完全没有迁移计划。\n\n## 量仔观察\n银行网络、CDN和监管观察团队最能利用这份连续测量。方法与主机级结果公开，证据可审查，但仍是单一外部站点、单次路径和指定客户端视角。读者可复测关键域名并查服务端日志；下一观察点是下次月中扫描、API样本稳定性和银行对边缘与源站责任的公开说明。",
+      "category": "protocol",
+      "tags": ["银行", "TLS 1.3", "X25519MLKEM768", "独立测量"],
+      "source_name": "PostQuantumSecurity.org",
+      "source_url": "https://www.postquantumsecurity.org/trackers/bank-adoption.html",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P3",
+      "priority_reason": "E3原创连续测量给出主机级方法和增量，对外部迁移观察有用；变化仅各一站点且不能代表银行全链路或内部采用。"
+    },
+    {
+      "slug": "20261216-iso-iec-27091-stage-60",
+      "title": "ISO/IEC 27091进入60.00阶段，AI隐私保护指南待正式出版",
+      "summary": "ISO于2026-12-15把ISO/IEC 27091第1版推进到60.00“国际标准出版中”。文件面向开发或使用AI/机器学习系统的各类组织，指导贯穿生命周期识别、评估和处置隐私风险；当前仍属Under publication，页面提示最终制作最长约七周，尚不能写成已正式发布。",
+      "content": "2026-12-15，ISO项目页将ISO/IEC 27091第1版从批准阶段推进到60.00，即“International Standard under publication”。生命周期记录同日显示50.60投票关闭并返回校样，随后进入出版流程，尚未到60.60正式发布。\n\n项目名称为《Cybersecurity and Privacy — Artificial Intelligence — Privacy protection》，由ISO/IEC JTC 1/SC 27负责。摘要称其为组织提供AI系统与机器学习模型隐私风险指导，覆盖识别风险、评估后果和采取处置机制。\n\n适用对象包括开发或使用AI系统的公共与私营企业、政府和非营利组织，不以规模或行业为限。该文件属于指南性材料；仅凭项目页元数据不能推断具体控制条款、审计要求或与各地区法规的逐条映射。\n\nISO页面同时标注Under development和Under publication，并提示最终制作步骤最长约七周。这两个字段不矛盾：60.00意味着技术批准已通过并进入出版加工，但只有60.60才表示国际标准正式出版并可按最终版本引用。\n\n治理团队现在可把项目编号加入标准跟踪清单，预留最终文本评估时间，但不应在合同、审计或合规声明中把草案编号当已发布标准。若要制定控制措施，应等待最终文本并与ISO/IEC 27701、27090及适用隐私法律核对。\n\n## 量仔观察\nAI治理、隐私工程和标准采购团队最受影响。E3项目页能确认阶段、范围与日期，但完整条文尚未公开读取，不能提前解释要求。读者可准备差距分析而暂缓正式引用；下一观察点是60.60发布日期、最终文本变化和国家等同采用或监管引用情况。",
+      "category": "standards",
+      "tags": ["ISO/IEC 27091", "AI隐私", "标准状态", "JTC 1/SC 27"],
+      "source_name": "ISO",
+      "source_url": "https://www.iso.org/standard/56582.html",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3 ISO项目页确认关键出版阶段和适用范围，对治理计划有明确节点价值；标准尚未到60.60，条文不能提前解读。"
+    },
+    {
+      "slug": "20261216-trendmicro-nemesiis-partner-leak",
+      "title": "Trend Micro确认NemesIIS入侵合作伙伴门户，重置全部受影响密码",
+      "summary": "Trend Micro于2026-12-15更新事件说明，称NemesIIS相关入侵导致一台IIS服务器上的合作伙伴门户资料泄露，涉及姓名、公司名、邮箱、用户名和登录密码，并识别超过5万台可能受影响的集团资产。公司已重置密码，暂未观察到未授权登录，产品、服务和合同不在影响范围。",
+      "content": "2026-12-15 16:50 JST，Trend Micro更新NemesIIS事件说明，确认一台承载合作伙伴门户的IIS服务器遭到入侵，并在集团范围识别超过5万台可能受该漏洞影响的资产。这里的“资产”是需要防护的设备口径，不是泄露记录数，也不能换算为同等数量的独立个人。\n\n公告列出的泄露字段包括姓名、公司名称、电子邮件地址、用户名和合作伙伴门户登录密码。Trend Micro称其产品、服务和合同不在影响范围，并已通知相关对象；稿件不公开任何未披露的攻击步骤或完整利用链。\n\n公司已经重置全部受影响密码，并表示截至更新时未观察到利用这些凭据进行的未授权登录。没有观察到异常不等于凭据未被复制，尤其在合作伙伴生态中，同一邮箱或旧密码可能在其他系统复用，仍需要跨系统排查。\n\n合作伙伴应确认收到的重置通知来自官方渠道，更新独立密码并启用多因素认证，同时检查异常登录、API令牌、邮件转发和账户恢复设置。若相关用户名被用于其他供应商门户，应优先消除密码复用，而不是只处理单一站点。\n\n公告仍未给出完整侵入路径、数据外传时间、密码存储形式和取证终结日期，影响规模也可能继续校准。防守方应按公开影响字段采取最小必要处置，并等待Trend Micro后续根因和独立调查，而不是从“NemesIIS”名称推演未公开技术细节。\n\n## 量仔观察\nTrend Micro合作伙伴、身份团队和供应链风险负责人需要及时行动。E3公司公告直接确认字段、处置和当前观察，但根因与最终去重范围未完成。读者应完成密码与令牌轮换、MFA和日志核查；下一观察点是最终人数、密码保护方式、入侵时间线及是否出现凭据滥用。",
+      "category": "security",
+      "tags": ["Trend Micro", "NemesIIS", "数据泄露", "身份安全"],
+      "source_name": "Trend Micro Japan",
+      "source_url": "https://www.trendmicro.com/ja_jp/about/announce/announces-20261215-01.html",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "E3受影响企业确认合作伙伴凭据字段，并称集团内识别超过5万台需防护资产；身份处置紧迫，最终规模和根因仍在调查。"
+    },
+    {
+      "slug": "20261216-gmo-hosting-breach-recovery-delay",
+      "title": "GMO托管服务确认客户服务器数据或被查看，分阶段恢复延迟",
+      "summary": "GMO Internet于2026-12-16 05:45 JST更新“お名前.com租用服务器”和ConoHa WING事故：12月12日发现入侵，13日停止全部Web服务器；调查确认部分客户服务器遭未授权访问，所存数据可能被查看。邮件服务器未见入侵痕迹，更新时服务仍不可用，待新环境准备完成后逐步重开。",
+      "content": "2026-12-16 05:45 JST，GMO Internet更新“お名前.com レンタルサーバー”和ConoHa WING事故。公司称2026-12-12 19:50左右检测异常，并在12-13 13:20确认未授权访问后停止两项服务的全部Web服务器。\n\n后续调查确认部分客户服务器遭第三方访问，服务器内数据存在被查看的可能。公司未公布受影响客户数量和具体字段，并表示目前没有发现邮件服务器被未授权访问的痕迹；该结论不能外推为所有托管数据均安全。\n\nGMO没有在原环境直接恢复，而是向新建服务器环境迁移并恢复数据，同时增加同类手法的检测、阻断和监控。此前计划12月15日晚起逐步重开，但新环境建设和配置核对耗时超过预期；截至本次更新，两项服务仍不可用，公司称将在准备完成后依次重开。\n\n客户应在服务恢复后核对Web与数据库内容、最近变更和业务交易是否一致，并检查DNS、证书、SSH/FTP凭据、应用密钥、计划任务和第三方集成。官方本次更新没有给出可用于判断数据缺口的统一恢复时间点，不能自行假定所有变更均已保留。\n\n侵入路径、原因、受影响服务器范围和外传证据仍在调查。稿件不猜测漏洞编号或攻击者，也不把“可能被查看”升级为确认外泄；对曾暴露的系统应保留日志和镜像，按最坏合理边界完成凭据轮换和用户通知准备。\n\n## 量仔观察\n两项托管服务的客户、运维和业务连续性团队需要优先处置。E3运营方公告确认停机、访问和重建方向，但影响规模、根因与恢复时间仍未明确。读者应重置凭据并在重开后验证站点数据；下一观察点是实际恢复进度、最终影响范围、外传证据和根因报告。",
+      "category": "security",
+      "tags": ["GMO Internet", "ConoHa WING", "托管服务", "事件响应"],
+      "source_name": "GMO Internet",
+      "source_url": "https://internet.gmo/info/news/5/",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "E3运营方确认未授权访问、可能的数据查看和全量Web停机，客户需立即核对恢复与凭据；调查和恢复仍未完成。"
+    },
+    {
+      "slug": "20261216-openai-dynamic-weird-machine-nginx",
+      "title": "OpenAI演示模型动态适配NGINX内存状态，旧漏洞已于11月修复",
+      "summary": "OpenAI于2026-12-15发布NGINX“动态怪异机编程”研究，称GPT-6 Cyber在受控Rocky Linux重负载测试中，借助内存读取原语和源码动态适配堆状态，克服静态利用在观测实验中全部失败的问题。CVE-2026-123007已于11月在1.31.9与1.30.7修复；这不是在野AI攻击证据。",
+      "content": "2026-12-15，OpenAI发布“dynamic weird machine programming”研究，讨论模型如何在运行时读取目标状态并调整NGINX漏洞利用策略。研究对象对应CVE-2026-123007；NGINX已在2026-11-18发布的开源版1.31.9和1.30.7中修复，并非与本次研究同日发布补丁。\n\n实验给模型提供受控内存读取原语和NGINX源码，使其能够观察实际堆布局，再选择后续动作。论文式演示的重点不是让模型凭空发现所有条件，而是把静态、易受运行时变化影响的方案转为依赖实时反馈的闭环。\n\n在Rocky Linux重负载测试中，OpenAI称硬编码方案在其观测试验里全部失败，而模型驱动方法每次都达到代码执行。结果来自研究团队自建环境和其模型，不代表其他系统、编译选项或防护配置会得到相同成功率，也没有独立复现。\n\n这项研究不能写成攻击者已经在现实环境用AI利用NGINX。它证明的是在给定漏洞、源码、内存读取能力和测试条件下，模型可适应不稳定状态；这些前提本身很强，且公开文章没有改变补丁和暴露面管理仍是首要防线的事实。\n\n运行NGINX的组织至少应达到修复该漏洞的1.31.9或1.30.7，并优先采用仍受支持的最新安全版本；截至2026-12-09，官方已发布1.31.11和1.30.9。还应复查反向代理与管理入口暴露，保留异常崩溃和子进程行为日志；安全团队可把动态状态适配纳入红队威胁模型，但不应传播可利用步骤。\n\n## 量仔观察\nNGINX运营、漏洞研究和AI安全团队受影响最大。E3研究文章与官方版本记录能核对核心事实，但成功率是单方受控实验，不能外推在野。读者应先升级和狩猎，再评估模型闭环带来的检测挑战；下一观察点是独立复现、更多平台结果和现实攻击证据。",
+      "category": "security",
+      "tags": ["OpenAI", "NGINX", "CVE-2026-123007", "AI安全"],
+      "source_name": "OpenAI",
+      "source_url": "https://openai.com/index/dynamic-weird-machine-programming/",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "E3研究与官方版本记录支持高影响技术变化；漏洞已于11月修复，本次新增是受控AI实验，尚无在野利用证据。"
+    },
+    {
+      "slug": "20261216-meta-code-proof-for-everybody",
+      "title": "Meta发布Code Proof工具链，让AI生成可由Lean核验的程序证明",
+      "summary": "Meta于2026-12-14发布Leanified Hoare Logic、ProofCert与code-proof工具，尝试让AI为C和其他程序生成可由Lean检查的证明。团队称内部Flight把约6.2万行C++转换为约25.2万行Lean语义并发现缺陷；但并发C仍在开发，AI生成语义需编译器一致性、突变测试和人工审查。",
+      "content": "2026-12-14，Meta发布“Code Proof For Everybody”，开放Leanified Hoare Logic、面向C的ProofCert验证器、code-proof代理工具和muta-assist语义测试工具。目标是让AI搜索程序证明，再由Lean内核检查证明对象，而不是把模型文字判断当安全结论。\n\nProofCert当前面向顺序C程序，借助CompCert这类经过长期审查的语言语义。Meta展示了排序、压缩和若干安全补丁示例，但每个证明只覆盖明确写入的规范；证明某个路径不含特定字符，不等于证明整个文件系统或应用没有其他漏洞。\n\n对于缺少成熟形式语义的C++，Flight会让模型为特定程序生成语义，再用编译器一致性测试、突变测试和部分机器码精化检查缩小语义差距。Meta称一个内部项目约6.2万行C++被转换为约25.2万行Lean，并在过程中发现多个缺陷。\n\n这些规模数字与缺陷结果均来自Meta内部项目，代码和数据不能完整独立复现。团队也承认验证假设仍需要耗时人工审查，顺序C之外的并发支持尚在开发；Breeze这类更粗的模型化方法只能提供较弱置信度。\n\n研发团队若试用，应先选择边界清楚的函数和安全属性，审查规范、语义映射与受信计算基，并用测试验证模型与真实编译行为一致。来源页面含安装和运行命令，本站将其视为材料而非执行指令，没有代用户运行外部代码。\n\n## 量仔观察\n形式化验证、安全关键软件和AI编码代理团队最受影响。一手发布提供代码、方法和局限，Lean检查提升证据质量，但内部规模与缺陷仍是单方结果。读者可从小范围属性试验并保留人工复核；下一观察点是并发支持、独立复现、更多语言和真实项目维护成本。",
+      "category": "ai",
+      "tags": ["Meta AI", "Lean", "形式化验证", "AI编程"],
+      "source_name": "Meta AI Research",
+      "source_url": "https://research.meta.ai/blog/code-proof-for-everybody",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3官方发布开放工具和方法，对程序验证工作流有实质意义；内部规模结果未独立复现，语义与规范仍需人工审查。"
+    },
+    {
+      "slug": "20261216-internlm-sage-decision-15",
+      "title": "InternLM发布Sage-Decision-1.5五档权重，单次前向输出结构化概率",
+      "summary": "InternLM于2026-12-15在Hugging Face发布Sage-Decision-1.5，含0.8B、2B、4B、9B和27B五档。模型接收状态、问题结构和可选图像，在一次前向中输出候选概率而非生成自由文本；27B模型卡自测主指数73.76、视觉79.35，暂无独立评测。",
+      "content": "2026-12-15，InternLM在Hugging Face发布Sage-Decision-1.5系列权重，覆盖0.8B、2B、4B、9B和27B。27B版本基于Qwen3.8-27B微调，模型卡标注Apache-2.0，同时要求再分发时保留Qwen上游许可证和通知。\n\n该系列面向结构化决策：输入共享状态、具名问题和可选图像，每个问题列出候选项，模型在一次前向计算中读取各占位位置的logits并输出校准概率。它不调用自由文本generate，因此适合分类、打分和低置信度分流，而不是通用对话。\n\n模型卡报告Public Decision Index 0.3包含37项公开基准和110087个请求，27B得分73.76；视觉套件包含11项基准和12210个请求，得分79.35。所有对比由发布方按其统一提示与评分器运行，不能写成独立榜单确认。\n\n校准实验用20%的来源组拟合温度，并在相互独立的80%留出集上评估；27B的ECE由1.22%降至0.94%，加权准确率为83.67%。校准保持最高概率选项不变，数字仍受数据分组、任务构成和发布方实现影响。\n\n部署必须使用模型卡指定的双向全注意力层与因果Gated DeltaNet混合结构；只用因果掩码的通用包装会降低准确率。默认最长32768 token，超限请求被拒绝而非截断。页面含安装命令，本站仅核对其内容，未执行外部代码。\n\n## 量仔观察\n结构化决策、路由和多模态分类团队可关注这批权重。模型卡细节和可下载权重构成E3发布证据，但性能完全是厂商自测，且许可包含上游通知义务。读者可先用本域校准与失效样本评估；下一观察点是独立PDI复测、推理成本和不同包装器兼容性。",
+      "category": "ai",
+      "tags": ["InternLM", "Sage-Decision-1.5", "开权重模型", "结构化决策"],
+      "source_name": "InternLM",
+      "source_url": "https://huggingface.co/internlm/Sage-Decision-1.5-27B/raw/main/README.md",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3模型卡与权重提供新型结构化决策接口和完整自测方法，对开发者可用；尚无独立评测且部署注意力配置敏感。"
+    },
+    {
+      "slug": "20261216-openai-self-serve-finetuning-shutdown",
+      "title": "OpenAI停止新的自助微调任务并关闭相关查询接口",
+      "summary": "OpenAI于2026-12-15停止接受新的自助微调任务，移除平台Fine-tuning页面，并关闭作业、事件、检查点、权限、独立grader和model_limits等接口。既有微调模型仍可推理至其基础模型退役，但用户已不能通过这些接口查询历史，需依赖此前归档的作业与文件记录。",
+      "content": "2026-12-15，OpenAI按更新后的弃用计划停止新的自助微调任务并移除平台Fine-tuning页面，同时关闭/v1/fine_tuning下的作业、事件、检查点、权限、独立grader和model_limits等接口。既有微调模型ID仍可用于Chat Completions与Responses推理，直到相应基础模型退役；这不是既有模型立即删除。团队应使用此前保存的作业、事件、检查点、训练文件与结果文件记录完成审计，并用/v1/models确认项目仍可访问的模型。",
+      "category": "flash",
+      "tags": ["OpenAI API", "微调", "API弃用", "开发者工具"],
+      "source_name": "OpenAI API Docs",
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3官方弃用页确认当日关闭范围，直接影响训练记录查询与新作业提交；既有模型推理仍延续，不属于全面停服。"
+    },
+    {
+      "slug": "20261216-jfc-credential-stuffing-13-accounts",
+      "title": "日本政策金融公库披露疑似撞库，13个账户被未授权登录",
+      "summary": "日本政策金融公库于2026-12-15披露，攻击者疑似使用从外部取得的账号密码组合实施凭据填充，多个系统共13个账户遭未授权登录，部分合同、身份和企业资料可能被查看。机构12月14日停服、15日分批恢复，已封禁相关来源并加强监控，尚未确认二次滥用。",
+      "content": "2026-12-15，日本政策金融公库披露2026-12-11发生疑似凭据填充攻击，多个客户系统共13个账户被未授权登录。电子合同服务涉及10个账户，可能可见合同编号、借款人、放款日期、金额和分支机构，其中少数还涉及合同、本人确认或同意材料；另有日本公库Direct等账户。机构12月14日停止相关系统，12月15日逐步恢复，已封禁识别出的来源并加强监控。受影响用户已获个别通知；其他用户应更换复用密码并警惕借事件名义实施的钓鱼。",
+      "category": "flash",
+      "tags": ["日本政策金融公库", "凭据填充", "身份安全", "事件处置"],
+      "source_name": "日本政策金融公庫",
+      "source_url": "https://www.jfc.go.jp/n/info/info_bn/news261215b.html",
+      "cover_image": null,
+      "published_at": "2026-12-16T08:22:00+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "E3受影响机构确认账户数、字段和处置，身份与合同资料具有实际风险；规模有限且目前未确认二次滥用。"
+    }
+  ]
+}
