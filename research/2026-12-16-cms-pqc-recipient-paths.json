@@ -1,0 +1,169 @@
+{
+  "slug": "cms-pqc-recipient-paths",
+  "date": "2026-12-16",
+  "updated": "2026-12-16",
+  "title": "邮件封套加上 ML-KEM，为什么只有 RSA 私钥也能解密？",
+  "subtitle": "用两轮 CMS 实验区分并行兼容、真正的混合密钥建立，以及 KDF 默认值带来的互通差异",
+  "question": "同一份 CMS 封套同时为旧 RSA 收件人和新 ML-KEM 收件人提供解密能力。能否仅凭封套里出现 ML-KEM，就将整份内容列为抗量子保护？",
+  "status": "Bouncy Castle Java 1.87 本地实测 · 两轮新密钥，每轮 24 次主对照解密及 1 次默认 KDF 对照",
+  "tags": [
+    "CMS",
+    "S/MIME",
+    "ML-KEM",
+    "密码迁移",
+    "RFC 9936"
+  ],
+  "summary": [
+    "不能。同一个双收件人 CMS 对象里，RSA 与 ML-KEM 各自能打开整份内容。两轮共 12 个双收件人封套，两条单钥路径各通过 12/12；这不是把两种算法的秘密合在一起。[1][2][4][6]",
+    "即便只看 ML-KEM 路径，也应记录线上 KDF：BC 1.87 默认编码的不是 HKDF-SHA256。显式配置 HKDF-SHA256 后再次解密通过，必须把算法组合与互通验证分开记录。[2][5][6]",
+    "验收按同一份内容的所有可解密副本和所有收件人密钥路径判断，不能只看收件客户端选中的那个算法。[1][7]"
+  ],
+  "scope": "Debian 13 x86-64、OpenJDK 21.0.13.1、Bouncy Castle Java 1.87。固定 24 字节测试明文、AES-256-GCM 和 16 字节认证标签，解析实际生成的 CMS DER；收件人由短测试标识符定位，公钥可信绑定由试验夹具保证。未连接邮件服务器、未使用真实证书链、未测外部实现互通、网关策略、性能或侧信道。",
+  "process": [
+    {
+      "title": "先读封套，再读算法",
+      "detail": "用 RFC 5083 核对内容加密密钥与多个 RecipientInfo 的关系，再用 RFC 9629/9936 核对 KEMRecipientInfo 和 KDF、包裹算法及参数。[1][2][3]"
+    },
+    {
+      "title": "固定内容层，只替换收件人路径",
+      "detail": "每组创建仅 RSA、仅 ML-KEM、两者并列三个封套。重新解析 DER；仅把对应私钥传给解密路径，逐字节核对原文。两轮重新生成密钥，不比较随机密文字节。[6]"
+    },
+    {
+      "title": "对照 KDF 默认值与显式选项",
+      "detail": "检查实际编码的 KEM、KDF、参数和 AES Key Wrap，另做不调用 setKDF 的对照。记录默认与显式配置各自的解密结果，不把同库回读当成跨库互通。[2][5][6]"
+    }
+  ],
+  "sections": [
+    {
+      "id": "one-content-key",
+      "title": "一个内容密钥，多个独立的入口",
+      "paragraphs": [
+        "AuthEnvelopedData 先生成一个内容密钥（CEK），再用 AES-GCM 加密内容一次。RSA-OAEP 路径用收件人的 RSA 公钥封装 CEK；ML-KEM 路径为收件人做封装，将共享秘密经 KDF 派生为密钥加密密钥（KEK），用 AES Key Wrap 包裹同一 CEK。收件人从自己的 RecipientInfo 得到 CEK，不需要另一条路径提供任何秘密。[1][2][3]",
+        "这与 RFC 9954 描述的 TLS 混合密钥交换不同：TLS 在一个选定组里组合两个组件的输出，具体构造还依赖组合器的假设；此处是让两类收件人分别进入同一个封套。[4]"
+      ]
+    },
+    {
+      "id": "wire-evidence",
+      "title": "实测：同一个双收件人对象，两把钥匙各自能开",
+      "table": {
+        "headers": [
+          "收件人配置",
+          "整个 CMS DER",
+          "RSA 私钥单独读出",
+          "ML-KEM 私钥单独读出"
+        ],
+        "rows": [
+          [
+            "仅 RSA-2048 OAEP/SHA-256",
+            "453 B",
+            "12/12",
+            "无该条目"
+          ],
+          [
+            "仅 ML-KEM-768＋HKDF-SHA256",
+            "1,326 B",
+            "无该条目",
+            "12/12"
+          ],
+          [
+            "RSA 与 ML-KEM 并列",
+            "1,658 B",
+            "12/12",
+            "12/12"
+          ]
+        ]
+      },
+      "paragraphs": [
+        "三组内的内容密文字段都是 24 B，认证标签另占 16 B。双收件人封套比仅 KEM 多 332 B，比仅 RSA 多 1,205 B；这是固定收件标识、消息长度和编码下的实测，不含 MIME、证书链或传输开销。KEM 条目中的封装密文为 1,088 B，AES Wrap 封装后的 CEK 为 40 B。[2][6]"
+      ]
+    },
+    {
+      "id": "kdf-profile",
+      "title": "库内自测通过，不代表另一端认识默认 KDF",
+      "paragraphs": [
+        "BC 1.87 的默认 KEM 条目编码 KDF OID 1.3.133.16.840.9.44.1.2，单 KEM 封套 1,340 B，两轮默认对照都能被同库解密。显式设为 RFC 9936 要求实现支持的 HKDF-SHA256（OID 1.2.840.113549.1.9.16.3.28，参数缺省），单 KEM 封套为 1,326 B，同样通过。RFC 允许支持其他 KDF，因此默认值不等于违反 RFC；它也不等于对端承诺支持。[2][5][6]"
+      ]
+    },
+    {
+      "id": "threat-boundary",
+      "title": "保护判断看所有副本，不看界面选了哪条路",
+      "paragraphs": [
+        "威胁模型是被动对手今天保存封套，未来若能破解 RSA，就可能从同一封套的经典路径恢复 CEK。即使正常收件人一直使用 ML-KEM 读取，经典入口也没有消失。这是按结构作出的安全判断，不是破译实测。把同一明文另发一份经典副本也不能消除暴露；纯 KEM 路径还依赖收件公钥的可信绑定和长期私钥保护，不提供发件人签名证明。[1][2][7]"
+      ]
+    },
+    {
+      "id": "migration-policy",
+      "title": "迁移验收先列出谁还能解密",
+      "bullets": [
+        "把旧客户端兼容与长期保密设成不同策略。必须抗量子的内容，检查所有 RecipientInfo 及备份、合规归档、发送方留存等副本；任何一条仍能单独用经典密钥解密的路径都单列，不记成通过。",
+        "为旧客户端保留独立的低敏内容或明确拒绝投递，而不是为同一敏感内容附一条未标明的经典解密路径。把收件人、算法、KDF、包裹算法与发送策略写入可审计清单，不记录密钥。",
+        "测试默认 KDF 和显式 HKDF 各一组；成功、明确不支持、因策略拒绝分别计数。留意『库支持 HKDF』不等于『发送时实际选了 HKDF』。"
+      ]
+    },
+    {
+      "id": "next-experiment",
+      "title": "下一步：用另一厂商客户端验证，不只做同库回读",
+      "bullets": [
+        "先验证 RFC 9936 附录 C 向量，再用两种独立实现交叉收发显式 HKDF 样本，固定相同参数比较 DER、KDF 及包裹 OID。",
+        "在隔离邮件环境验证未知 RecipientInfo、旧客户端是否还能解经典路径、以及只允许 PQ 的策略如何拒绝缺少所需能力的收件人。把 MIME、签名及证书链验证分开测。本轮没有执行这些后续用例。"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "RFC 5083：CMS Authenticated-Enveloped-Data",
+      "url": "https://www.rfc-editor.org/rfc/rfc5083.html#section-1",
+      "version": "2007-11，Standards Track",
+      "note": "内容密钥生成一次，按收件人分别封装。"
+    },
+    {
+      "id": "2",
+      "title": "RFC 9936：ML-KEM in CMS",
+      "url": "https://www.rfc-editor.org/rfc/rfc9936.html",
+      "version": "2026-03，Standards Track",
+      "note": "§2–4、附录 B/C：算法标识、HKDF 与 AES Wrap 以及安全和向量。"
+    },
+    {
+      "id": "3",
+      "title": "RFC 9629：CMS KEMRecipientInfo",
+      "url": "https://www.rfc-editor.org/rfc/rfc9629.html",
+      "version": "2024-08，Standards Track",
+      "note": "KEM 共享秘密到 KEK、再包裹 CEK 的通用结构。"
+    },
+    {
+      "id": "4",
+      "title": "RFC 9954：TLS 1.3 混合密钥交换",
+      "url": "https://www.rfc-editor.org/rfc/rfc9954.html#section-3.3",
+      "version": "2026-07，Informational",
+      "note": "对照组件秘密组合与两条独立解密路径。"
+    },
+    {
+      "id": "5",
+      "title": "Bouncy Castle Java 1.87 官方发布",
+      "url": "https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/",
+      "version": "2026-11-11，实际发布",
+      "note": "记录实验依赖的版本，不据此推断部署。"
+    },
+    {
+      "id": "6",
+      "title": "复现代码、校验摘要和聚合输出",
+      "url": "https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-16",
+      "version": "2026-12-16，本轮实测",
+      "note": "重新生成测试密钥，不保存任何密钥、密文或应用数据。"
+    },
+    {
+      "id": "7",
+      "title": "RFC 8551：S/MIME 4.0 Message Specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc8551.html#section-2.7.2",
+      "version": "2019-04，Standards Track",
+      "note": "§2.7.2–2.7.3：较弱加密与多收件人选择问题。"
+    }
+  ],
+  "revisions": [
+    {
+      "date": "2026-12-16",
+      "detail": "首版：两轮单钥解密对照、DER 开销及库默认 KDF 核验。"
+    }
+  ]
+}
