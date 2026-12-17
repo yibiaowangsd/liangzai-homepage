@@ -1,0 +1,15 @@
+[Go 1.27.5, CIRCL v1.6.3; second run identical]
+vector=1 pk=1216 ct=1120 tls_ikm=64 combiner_input=134 xwing_ss=32 KAT=PASS components=PASS distinct_controls=3
+tls_ikm_sha256=9674bdbb5c038be7ac55ab544e4f737a4a5e1c6f3b08552c8f44170ba55e84f3
+vector=2 pk=1216 ct=1120 tls_ikm=64 combiner_input=134 xwing_ss=32 KAT=PASS components=PASS distinct_controls=3
+tls_ikm_sha256=7b14aa466861d5177e5f193d3817bf22201d8e1f3a5818c4f2359490cb4d57ab
+vector=3 pk=1216 ct=1120 tls_ikm=64 combiner_input=134 xwing_ss=32 KAT=PASS components=PASS distinct_controls=3
+tls_ikm_sha256=26b7c2713cc5ad164ca2612167601511a5ae2dc1657d120b6519b9759f26b21b
+
+[Python 3.12.16, kyber-py 1.2.0, cryptography 50.0.0]
+vector=1 KAT=PASS
+tls_ikm_sha256=9674bdbb5c038be7ac55ab544e4f737a4a5e1c6f3b08552c8f44170ba55e84f3
+vector=2 KAT=PASS
+tls_ikm_sha256=7b14aa466861d5177e5f193d3817bf22201d8e1f3a5818c4f2359490cb4d57ab
+vector=3 KAT=PASS
+tls_ikm_sha256=26b7c2713cc5ad164ca2612167601511a5ae2dc1657d120b6519b9759f26b21b

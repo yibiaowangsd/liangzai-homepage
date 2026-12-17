@@ -1,0 +1,212 @@
+{
+  "slug": "xwing-tls-hybrid-profile",
+  "date": "2026-12-17",
+  "updated": "2026-12-17",
+  "title": "同样的混合密钥材料，X-Wing 为什么不能当作 TLS 混合组？",
+  "subtitle": "复现三组 X-Wing 官方向量，用相同的公钥、密文和组件秘密，区分独立 KEM、TLS 密钥调度与通用组合器",
+  "question": "X-Wing 与 TLS 1.3 的 X25519MLKEM768 都使用 X25519 和 ML-KEM-768，且两段密钥材料的长度和顺序完全相同。迁移中能否让两者共用同一密码套件或把输出直接互换？",
+  "status": "离线实测 · CIRCL v1.6.3 与 Python 独立重算均匹配 -11 三组公开向量 · 未运行 TLS 或 HPKE 握手",
+  "tags": [
+    "X-Wing",
+    "混合 KEM",
+    "TLS 1.3",
+    "密码敏捷",
+    "ML-KEM"
+  ],
+  "summary": [
+    "不能互换。相同的 1,216 B 公钥材料和 1,120 B 封装材料既能按 X-Wing 排列，也符合 TLS 对应 key_share 的组件布局，但 X-Wing 输出 32 B，TLS 组交给密钥调度的是 64 B。前者不是后者的截断版，也不是 TLS 的最终密钥。[1][2][3]",
+    "CIRCL v1.6.3 对草案 -11 附录 C 的 3 组公钥、密文和共享秘密逐字节匹配，解封装 3/3；以 Python 的另一套 ML-KEM 与 X25519 路径重算也全部匹配。更改组合器的标签位置或组件顺序，正向向量不再匹配。[1][6][7]",
+    "迁移接口应把组件实现和协议配置分开：复用 ML-KEM/X25519 实现，但把协议命名空间、组合器、输入/输出类型和认证边界列为独立验收项。[2][3][5][8]"
+  ],
+  "scope": "Debian 13 x86-64，Go 1.27.5＋Cloudflare CIRCL v1.6.3；独立复核使用 Python 3.12.16、kyber-py 1.2.0 和 cryptography 50.0.0。只用规范公开种子，比较序列化与密码派生输入/输出；未发起 TLS、HPKE 或生产连接，未验证异常输入、侧信道、时延、正式认证或部署。",
+  "process": [
+    {
+      "title": "先固定两种配置的边界",
+      "detail": "核对 RFC 10024 §4、RFC 9954 §3.3/§6 和 X-Wing -11 §5/§6；分别记录线格式、秘密输入、域分隔和适用上下文，区分 RFC 与草案。[1][2][3]"
+    },
+    {
+      "title": "从规范正文提取公开向量",
+      "detail": "按草案版本固定下载正文 SHA-256，提取附录 C 的三组固定种子；经 CIRCL 生成公钥并封装，再对规范密文解封装，与规范逐字节对照。Go 复跑两次，输出一致。[1][6][7]"
+    },
+    {
+      "title": "固定组件，再变更组合方式",
+      "detail": "用组件接口重算两段秘密。在相同输入上分别保留 TLS 64 B 输入、重构 X-Wing 32 B 输出，并对照只改变标签位置、去掉标签或反转组件秘密顺序。Python 独立重构复核。[7]"
+    }
+  ],
+  "sections": [
+    {
+      "id": "shared-wire",
+      "title": "两段材料看起来一样，不意味着协议相同",
+      "paragraphs": [
+        "令 M 为 ML-KEM-768，X 为 X25519。X-Wing 的封装公钥按 pkM ∥ pkX 排列，密文按 ctM ∥ ctX 排列；这里 ctX 是封装方临时 X25519 公钥。RFC 10024 的 TLS 客户端和服务器 key_exchange 字段恰好也采用这两个布局。TLS 外层还包含 NamedGroup 等协议字段，不能把这两段裸字节视为完整报文。[1][2]",
+        "因此只看组件清单、长度或先后顺序，都不能分辨配置。在 TLS 中 X25519MLKEM768 的组号是 0x11EC；IANA 在 HPKE KEM 命名空间里登记 X-Wing 为 0x647A，登记引用 -06，登记不等于 -11 已成为 RFC。[1][2][5]"
+      ],
+      "table": {
+        "headers": [
+          "比较边界",
+          "X-Wing -11",
+          "TLS 1.3 / X25519MLKEM768"
+        ],
+        "rows": [
+          [
+            "公钥材料",
+            "pkM ∥ pkX，1,216 B",
+            "客户端 key_exchange，1,216 B"
+          ],
+          [
+            "返回材料",
+            "ctM ∥ ctX，1,120 B",
+            "服务器 key_exchange，1,120 B"
+          ],
+          [
+            "双组件秘密的下一站",
+            "SHA3-256 组合器，32 B 输出",
+            "ssM ∥ ssX，64 B，进入 TLS HKDF 密钥调度"
+          ],
+          [
+            "身份",
+            "该 KEM 不提供 HPKE Auth 接口",
+            "由 TLS 握手的认证机制和配置负责，不由组名决定"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "combiner-boundary",
+      "title": "实质区别：在哪里、用什么数据组合",
+      "paragraphs": [
+        "X-Wing 将两个 32 B 组件秘密、X25519 临时公钥、接收方 X25519 公钥以及 6 B 固定标签送进 SHA3-256。它在 KEM 边界交付 32 B；若用于其他协议，仍需遵守那个协议的派生、认证和上下文绑定规则。[1]",
+        "RFC 10024 给出的 64 B 结果是 TLS 密钥调度的输入，不是拿去加密的裸密钥。RFC 9954 在已选定组、长度固定、既有 TLS 1.3 HKDF 和相应安全假设的边界内论述拼接；这与独立 KEM 的设计目标不同。[2][3]"
+      ],
+      "code": "X-Wing secret = SHA3-256(ssM ∥ ssX ∥ ctX ∥ pkX ∥ hex(5c2e2f2f5e5c))\n                                  32 + 32 + 32 + 32 + 6 = 134 B\nTLS group input = ssM ∥ ssX                                      = 64 B"
+    },
+    {
+      "id": "verified-matrix",
+      "title": "实测：把组件固定，逐层对照",
+      "table": {
+        "headers": [
+          "断言",
+          "结果",
+          "证据"
+        ],
+        "rows": [
+          [
+            "CIRCL 与 -11 官方向量：完整公钥、密文、秘密、解封装",
+            "每项 3/3",
+            "两轮输出一致；源代码头自述 -05，本次仅证实这些 -11 向量兼容"
+          ],
+          [
+            "Python 独立重构：完整公钥、密文、秘密、解封装",
+            "每项 3/3",
+            "ML-KEM 与 X25519 后端均独立于 CIRCL"
+          ],
+          [
+            "两路重建 64 B TLS 组原始输入",
+            "3/3",
+            "逐组对照 SHA-256；不含 TLS 握手或 HKDF"
+          ],
+          [
+            "Go 只改标签位置 / 去标签 / 交换组件秘密",
+            "各 3/3 不匹配",
+            "相同组件秘密下改变组合规则，不是生产故障复现"
+          ]
+        ]
+      },
+      "paragraphs": [
+        "1,216 / 1,120 / 64 / 134 / 32 B 是本次对固定夹具测得的字节长度，不是整包网络开销。未收集任何延时，不能据此比较速度或推断侧信道安全。两路只输出公开夹具的校验摘要，不输出可用业务秘密。[7]"
+      ]
+    },
+    {
+      "id": "proof-scope",
+      "title": "威胁模型：算法组件强，不等于替换任意组合方式仍然强",
+      "paragraphs": [
+        "按草案讨论的主动选择密文攻击模型，不能因为某个组件安全就给任意组合打上“至少一个安全就行”的标签。-11 §6 使用其明确的哈希建模与 ML-KEM-768 IND-CCA、Curve25519 gap-CDH 假设；不显式纳入 ctM 的理由依赖 ML-KEM 的具体 Fujisaki–Okamoto 构造。不能照搬到任意新 KEM、可变长度拼接或交换输入次序的实现。CFRG 通用组合器草案也区分纳入组件密文和公钥的构造与带额外条件的优化构造。[1][8]",
+        "2024 年同行评议论文和 -11 的序列化不是同一版：论文图 12 的标签在前，-11 将它放在末尾。实验只把 -11 组件字节上的标签挪到前面，说明版本差异可以改变输出；不是对原论文实现、证明或性能的复现。草案的绑定属性段落仍留待补充证明引用，不能把三组向量当作公钥/密文绑定证明，也不能当成身份认证或降级防护认证。[1][4][7]",
+        "原论文 §8 报告封装、解封装分别约快 8%、9%，对照是同一 X-Wing 实现额外哈希 ML-KEM 密文的变体；作者采用 Debian 12、i7-11700K、GCC 13.2 与 AVX2，取 100 次中位数。这个对照不包含 TLS、网络或证书。本次没有重跑作者的性能结果。[4]"
+      ]
+    },
+    {
+      "id": "integration-contract",
+      "title": "迁移设计：复用原语，不复用模糊的 suite",
+      "paragraphs": [
+        "实现可共享 ML-KEM 和 X25519 的底层提供者，但在注册表把 tls13:0x11EC 与 hpke-kem:0x647A 分开，保留版本、业务接口、编码边界与输出类型。用独立的 TlsGroupIkm 和 KemSharedSecret 表示两种输出，不提供只凭长度或名称自动识别的路径。审计记录协议 ID 和组件后端，不记录共享秘密。[2][5]"
+      ],
+      "bullets": [
+        "上线验收：固定明确套件与对端实现，正向同时核对协议 ID、端到端握手或解封装、上层业务结果；将身份认证结果另列，不用组名代替。",
+        "回归用例：给协议适配器提供长度正确但属于另一命名空间的测试配置，应在配置/套件层拒绝，而不是走兼容回退；检查版本标签与派生类型都不能意外互换。",
+        "下一步待验证：使用独立 TLS 和 HPKE 实现各做一次正常互通，单独工程化异常输入与身份绑定验收，再固定硬件、编译版本和基线测性能。这些都不是本次实测。"
+      ]
+    },
+    {
+      "id": "takeaway",
+      "title": "结论",
+      "paragraphs": [
+        "所谓“同一个混合算法”至少要问三次：是否同一对组件、是否同一套线格式、是否同一个协议派生契约。X-Wing 与这个 TLS 组在前两点高度相似，第三点不同。在迁移清单里应列为两种协议配置，而不是两个可互换的别名。[1][2][3][7]"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "X-Wing -11：独立混合 KEM 草案",
+      "url": "https://datatracker.ietf.org/doc/html/draft-connolly-cfrg-xwing-kem-11",
+      "version": "2026-09-23，个人草案，Independent Submission",
+      "note": "§5 规范、§6 安全假设，附录 C 三组向量。附录仍留有替换向量的 TODO。"
+    },
+    {
+      "id": "2",
+      "title": "RFC 10024：TLS 1.3 PQ/T 混合组",
+      "url": "https://www.rfc-editor.org/rfc/rfc10024.html#section-4",
+      "version": "2026-08，Proposed Standard",
+      "note": "§4 客户端/服务器份额和组件秘密顺序；§7.1 注册组号。"
+    },
+    {
+      "id": "3",
+      "title": "RFC 9954：TLS 1.3 混合密钥交换框架",
+      "url": "https://www.rfc-editor.org/rfc/rfc9954.html#section-3.3",
+      "version": "2026-07，Informational",
+      "note": "§3.3 拼接与 HKDF 接口；§6 长度和组合安全假设。"
+    },
+    {
+      "id": "4",
+      "title": "Barbosa 等：X-Wing",
+      "url": "https://cic.iacr.org/p/1/1/21/pdf",
+      "version": "2024，IACR Communications in Cryptology 1(1)，同行评议",
+      "note": "原始论文的安全论证与 §7.3 图 12。论文早于最终 FIPS 203，编码对照不等于重放其证明。"
+    },
+    {
+      "id": "5",
+      "title": "IANA HPKE KEM 标识注册表",
+      "url": "https://www.iana.org/assignments/hpke/hpke.xhtml",
+      "version": "2026-11-10 注册表更新",
+      "note": "X-Wing 0x647A，Auth=no；该表不是 TLS Supported Groups。"
+    },
+    {
+      "id": "6",
+      "title": "Cloudflare CIRCL v1.6.3 官方源码",
+      "url": "https://github.com/cloudflare/circl/blob/v1.6.3/kem/xwing/xwing.go",
+      "version": "v1.6.3（固定 tag）",
+      "note": "原语接口与该版本实现；并不据此推断厂商部署。"
+    },
+    {
+      "id": "7",
+      "title": "复现实验：向量提取、Go 和 Python 对照",
+      "url": "https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-17",
+      "version": "2026-12-17，本轮实测",
+      "note": "原始公开向量哈希、两套实现、可比较的输出；未运行 TLS 或 HPKE。"
+    },
+    {
+      "id": "8",
+      "title": "CFRG Hybrid PQ/T KEMs -12",
+      "url": "https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-hybrid-kems-12#section-5.1.3",
+      "version": "2026-07-06，IRTF CFRG 研究组草案",
+      "note": "通用与条件优化组合器的输入及适用边界；不是 RFC。"
+    }
+  ],
+  "revisions": [
+    {
+      "date": "2026-12-17",
+      "detail": "首发：三组规范向量、双实现复核、相同组件下的派生对照与迁移验收建议。"
+    }
+  ]
+}
