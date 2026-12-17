@@ -46,7 +46,7 @@
       "source_name": "Hexagon",
       "source_url": "https://hexagonmath.org/2612.03048v1",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "对象关系到ECC安全基础且主张变化显著，但材料主要由AI生成、无人类完整理解，也没有独立复核或现实攻击证据，故列重要待验证而非重大确证。"
@@ -61,7 +61,7 @@
       "source_name": "arXiv",
       "source_url": "https://arxiv.org/abs/2612.20452",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "论文提出可核验的新训练框架并给出多组量化结果，但仅限降轮与特定实验，暂无代码和独立复现，对生产密码没有即时处置要求。"
@@ -76,7 +76,7 @@
       "source_name": "arXiv",
       "source_url": "https://arxiv.org/abs/2612.21510",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "研究把机器学习泄漏映射与时序SAT结合并给出量化恢复实验，对硬件评估有方法价值；但物理访问、特定FPGA和低噪声前提限制了现实影响。"
@@ -91,7 +91,7 @@
       "source_name": "Stripe",
       "source_url": "https://stripe.com/pqc",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P1",
       "priority_reason": "全球支付基础设施给出已运行状态、具体算法和近期截止节点，影响广且可行动；但覆盖比例与独立测量未公开，稿中保留单方证据限定。"
@@ -106,7 +106,7 @@
       "source_name": "Dunamu",
       "source_url": "https://static.dunamu.com/assets/esg/archive/Upbit_Security_Report_KOR.pdf",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "大型交易平台首次以正式报告披露混合PQC传输和冷钱包预防动作，采用价值明确；但算法、覆盖率与外部验证均缺失，列重要而非重大。"
@@ -121,7 +121,7 @@
       "source_name": "Google Cloud",
       "source_url": "https://docs.cloud.google.com/api-gateway/docs/release-notes",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "云网关后端链路默认协商变化会直接影响连接兼容与可观测性，官方资料完整；但只覆盖部分链路且允许经典回退，故列P2。"
@@ -136,7 +136,7 @@
       "source_name": "Smallstep",
       "source_url": "https://www.globenewswire.com/news-release/2026/12/16/3422625/0/en/smallstep-launches-post-quantum-early-access-and-operation-silent-night-to-restore-sanity-to-the-pqc-conversation.html",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "参数、ACME路径与限制均有官方文档支撑，对私有PKI测试可行动；但仍是开发测试早期访问，未形成公共WebPKI或端到端生产互操作。"
@@ -151,7 +151,7 @@
       "source_name": "Maple",
       "source_url": "https://maple.ai/blog/post-quantum-key-exchange",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "文章给出自定义传输、TLS、QUIC与证明绑定的具体部署细节，工程价值明确；但认证仍依赖经典曲线，且只有厂商说明无独立审计。"
@@ -166,7 +166,7 @@
       "source_name": "IETF Datatracker",
       "source_url": "https://datatracker.ietf.org/doc/draft-ietf-sidrops-pqc-rpki/00/",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "个人实验稿转为SIDROPS工作组文档并给出完整对象测量，标准流程和工程价值明确；但尚无RFC类别、Last Call或生产授权。"
@@ -181,7 +181,7 @@
       "source_name": "Cisco PSIRT",
       "source_url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P1",
       "priority_reason": "厂商确认未经认证RCE已遭在野利用、影响VPN边界设备且没有变通措施，需立即识别暴露配置并按完整关联公告升级。"
@@ -196,7 +196,7 @@
       "source_name": "CISA KEV GitHub",
       "source_url": "https://github.com/cisagov/kev-data/commit/f7557c4f3e7289932a90157563301709d3cefa49",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P1",
       "priority_reason": "vCenter控制面认证绕过已由CISA确认在野利用，厂商无变通措施且处置期限仅到12月18日，需立即升级和检查目录异常。"
@@ -211,7 +211,7 @@
       "source_name": "CISA KEV raw data",
       "source_url": "https://raw.githubusercontent.com/cisagov/kev-data/f7557c4f3e7289932a90157563301709d3cefa49/known_exploited_vulnerabilities.json",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "CISA已确认在野利用且期限临近，补丁和版本边界明确；但权限为服务账户、影响特定Linux/Mono部署，公开攻击范围仍有限。"
@@ -226,7 +226,7 @@
       "source_name": "NHN Techorus",
       "source_url": "https://nhn-techorus-support.zendesk.com/hc/ja/articles/65139309710105--%E7%AC%AC4%E5%A0%B1-MMDS-%E4%B8%8D%E6%AD%A3%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%AB%E4%BC%B4%E3%81%86%E5%80%8B%E4%BA%BA%E6%83%85%E5%A0%B1%E6%BC%8F%E6%B4%A9%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P1",
       "priority_reason": "服务商确认共同中继服务器被侵害、部分数据已外传，并把全部34家客户按泄露处理；DKIM私钥和长时间停服带来直接供应链风险。"
@@ -241,7 +241,7 @@
       "source_name": "Google DeepMind",
       "source_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P1",
       "priority_reason": "专用网络安全模型进入受限API和伙伴工作流，能力与双用途治理影响广泛；但主要性能证据来自Google和合作伙伴，仍需独立审计。"
@@ -256,7 +256,7 @@
       "source_name": "Together AI",
       "source_url": "https://www.together.ai/blog/multi-teacher-on-policy-distillation",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "一手实现给出任务、模型、成绩、时间与成本，并公开reward hack等失败信号，工程可复现价值高；但任务窄且无独立对照。"
@@ -271,7 +271,7 @@
       "source_name": "n8n",
       "source_url": "https://blog.n8n.io/n8n-assistant-for-enterprise-more-builders-same-governance-2/",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "自托管企业版新增可审计工作流、审批、凭据与沙箱边界，落地价值明确；但仍为公测且官方标注企业就绪度有限。"
@@ -286,7 +286,7 @@
       "source_name": "火山方舟",
       "source_url": "https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "闭源多模态API给出明确上下文、输出、限流和价格，选型可行动；但缺少模型卡、训练说明与独立评测，能力结论不能升级。"
@@ -301,7 +301,7 @@
       "source_name": "ngcc.dev",
       "source_url": "https://ngcc.dev/reports/index.html",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "四个稳定finding揭示同一最坏情形证明缺口，参数评审价值明确；但没有实际失败攻击、作者回应或外部复测，不能按攻破处理。"
@@ -316,7 +316,7 @@
       "source_name": "Cloudflare Changelog",
       "source_url": "https://developers.cloudflare.com/changelog/post/2026-12-16-federated-credential-bindings/",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "可减少Worker与Agent代码持有长期云和模型API密钥的需要，安全收益直接；但功能仍为Beta，治理配置和运行稳定性需自行验证。"
@@ -331,7 +331,7 @@
       "source_name": "Google Kubernetes Engine",
       "source_url": "https://docs.cloud.google.com/kubernetes-engine/docs/release-notes-new-features",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "Agent工作负载身份从预览转为GA并给出具体集群版本门槛，可直接影响平台选型与凭证治理；仍需验证客户端库和令牌格式。"
@@ -346,7 +346,7 @@
       "source_name": "Japan Vulnerability Notes",
       "source_url": "https://jvn.jp/en/jp/JVN57289356/index.html",
       "cover_image": null,
-      "published_at": "2026-12-17T08:22:00+08:00",
+      "published_at": "2026-12-17T08:36:32+08:00",
       "status": "published",
       "priority": "P2",
       "priority_reason": "协调披露给出明确版本边界和修复节点，多租户AI网关可立即升级；但攻击需已认证低权限，且没有在野利用或泄露证据。"
