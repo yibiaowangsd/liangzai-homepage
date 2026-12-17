@@ -1,3 +1,4 @@
+import xwingTlsProfileEntry from "../../research/2026-12-17-xwing-tls-hybrid-profile.json";
 import cmsRecipientPathsEntry from "../../research/2026-12-16-cms-pqc-recipient-paths.json";
 import mldsaExternalMuEntry from "../../research/2026-12-15-mldsa-external-mu-key-binding.json";
 import smtpStarttlsEntry from "../../research/2026-12-14-smtp-starttls-hybrid-offer.json";
@@ -36,4 +37,4 @@ import recoveryEntry from "../../research/2026-11-15-tls-keyupdate-recovery.json
 import firstEntry from "../../research/2026-11-08-tls-hybrid-binding.json";
 import type { ResearchEntry } from "./types";
 /** Explicit imports keep publishing deterministic; latest research appears first. */
-export const researchEntries: ResearchEntry[] = [cmsRecipientPathsEntry, mldsaExternalMuEntry, smtpStarttlsEntry, qruovCacheEntry, postgresEvidenceEntry, mlkemCorrectnessEntry, dtlsCookieEntry, dtlsDatagramEntry, tlsPostAuthEntry, javaSshMlKemEntry, pskHistoricalGroupEntry, javaTlsGroupsEntry, asyncWakeupEntry, cmpCertconfEntry, sshRekeyPolicyEntry, twoHopsEntry, javaKemEntry, providerActivationEntry, ticketCutoverEntry, fipsTlsEntry, mldsaImportEntry, pretzelEntry, sshIdentityEntry, cadiRuntimeEntry, edhocKemEntry, pqOweEntry, ikePpkEntry, qkdPoolEntry, rejectionEntry, compressionEntry, sshEntry, recoveryEntry, quicEntry, pskEntry, ikeEntry, firstEntry].sort((a, b) => b.date.localeCompare(a.date));
+export const researchEntries: ResearchEntry[] = [xwingTlsProfileEntry, cmsRecipientPathsEntry, mldsaExternalMuEntry, smtpStarttlsEntry, qruovCacheEntry, postgresEvidenceEntry, mlkemCorrectnessEntry, dtlsCookieEntry, dtlsDatagramEntry, tlsPostAuthEntry, javaSshMlKemEntry, pskHistoricalGroupEntry, javaTlsGroupsEntry, asyncWakeupEntry, cmpCertconfEntry, sshRekeyPolicyEntry, twoHopsEntry, javaKemEntry, providerActivationEntry, ticketCutoverEntry, fipsTlsEntry, mldsaImportEntry, pretzelEntry, sshIdentityEntry, cadiRuntimeEntry, edhocKemEntry, pqOweEntry, ikePpkEntry, qkdPoolEntry, rejectionEntry, compressionEntry, sshEntry, recoveryEntry, quicEntry, pskEntry, ikeEntry, firstEntry].sort((a, b) => b.date.localeCompare(a.date));
