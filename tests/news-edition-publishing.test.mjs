@@ -177,3 +177,40 @@ test('flash migration retains historical manifest contents and timestamps', () =
     assert.throws(() => db.prepare('UPDATE news_editions SET schema_version = 4').run());
   } finally { db.close(); }
 });
+
+const jpeg = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABAAEADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCFAU6eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/2Q==';
+test('bounded previews, immutable URLs, cache, read limit and retry without duplicates', async t => {
+  const f = fixture(t), data = payload(3);
+  f.db.exec(readFileSync(new URL('../news-worker/migrations/0013_news_previews.sql', import.meta.url), 'utf8'));
+  const [a,b,c] = data.items;
+  data.cover_previews = { [a.slug]: jpeg, [b.slug]: jpeg, [c.slug]: '%%%bad' };
+  assert.equal((await (await f.publish(data)).json()).previews, 2);
+  assert.equal((await (await f.publish(data)).json()).skipped, data.items.length);
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM news_previews').get().n, 1);
+  const url = f.rows().find(row => row.slug === a.slug).cover_image;
+  assert.match(url, /^https:\/\/api\.wangyibiao\.com\/api\/news\/previews\/[0-9a-f]{64}\.jpg$/);
+  const cache = new Map(), old = globalThis.caches;
+  t.after(() => { if (old) globalThis.caches = old; else delete globalThis.caches; });
+  globalThis.caches = { default: {
+    match: async req => cache.get(req.url)?.clone(),
+    put: async (req, result) => cache.set(req.url, result),
+  } };
+  const response = await worker.fetch(new Request(url), f.env);
+  assert.equal(response.headers.get('content-type'), 'image/jpeg');
+  assert.match(response.headers.get('cache-control'), /immutable/);
+  assert.equal(Buffer.from(await response.arrayBuffer()).toString('base64'), jpeg);
+  f.env.NEWS_READ_LIMITER = { limit: async () => ({ success: false }) };
+  assert.equal((await worker.fetch(new Request(url+'?ignored=true'), f.env)).status, 200);
+  assert.equal((await worker.fetch(new Request(url.replace(/[0-9a-f]{64}/, '0'.repeat(64))), f.env)).status, 429);
+  assert.equal((await worker.fetch(new Request(url+'x'), f.env)).status, 404);
+});
+
+test('optional thumbnail outages cannot block an edition or change its article links', async t => {
+  const f = fixture(t), data = payload(3);
+  const item = data.items[0];
+  item.cover_image = 'https://wangyibiao.com/news-covers/pqc.svg';
+  data.cover_previews = { [item.slug]: jpeg };
+  assert.equal((await (await f.publish(data)).json()).previews, 0);
+  assert.equal(f.rows().find(row => row.slug === item.slug).cover_image, item.cover_image);
+  assert.equal(f.rows().length, data.items.length);
+});

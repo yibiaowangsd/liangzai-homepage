@@ -6,6 +6,7 @@ import { previewResendCampaign, startResendCampaign, stepResendCampaign, getRese
 import { getNewsSearch, parseNewsSearch } from "./news-search.js";
 import { editionDatesSql } from "./news-queries.js";
 import { publicNewsRead } from "./news-read-controls.js";
+import { attachPreviews, servePreview } from "./previews.js";
 import { priorityTags, byPriority } from "./priority.js";
 import { publishWeeklyReport, readWeeklyReport, sendWeeklyReport } from "./weekly.js";
 
@@ -199,6 +200,7 @@ async function publishItems(env, rawItems, edition = null) {
   }
 
   const manifest = edition ? validateEdition(edition, items, { publishing: true }) : null;
+  const previewCount = await attachPreviews(env, items, edition?.cover_previews);
   const changes = [];
   let skipped = duplicateSlugs.length;
 
@@ -284,6 +286,7 @@ async function publishItems(env, rawItems, edition = null) {
     skipped,
     duplicate_slugs: duplicateSlugs,
     changed_slugs: changes.map((change) => change.slug),
+    ...(edition?.cover_previews ? { previews: previewCount } : {}),
   };
 }
 
@@ -437,6 +440,10 @@ export default {
           news_release: env.NEWS_RELEASE_SHA || null,
           news_read_controls: { cache: typeof caches !== 'undefined', rate_limit: Boolean(env.NEWS_READ_LIMITER && env.NEWS_SEARCH_LIMITER && env.NEWS_SEARCH_MISS_LIMITER) },
         });
+      }
+
+      if (request.method === "GET" && url.pathname.startsWith("/api/news/previews/")) {
+        return await servePreview(request, env, ctx);
       }
 
       if (url.pathname === "/api/admin/robot/status" || url.pathname === "/api/admin/robot/send" || url.pathname === "/api/admin/robot/test") {
