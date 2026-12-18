@@ -1,4 +1,5 @@
 """Before the editorial run, produce public leads only. No publishing credentials."""
+import hashlib
 import json
 import re
 from datetime import datetime, timezone
@@ -64,7 +65,7 @@ def forum():
         method = 'rendered'
         threads = forum_links(page.url, render(page.url))
     return {'status': 'index' if threads else 'no_threads', 'method': method, 'url': FORUM,
-            'count': len(threads), 'threads': list(threads.items())[:40]}
+            'count': len(threads), 'threads': list(threads.items())[:240]}
 
 
 def archive_link(page, identifier):
@@ -102,6 +103,7 @@ def document(identifier, meeting=None):
             if not text.strip():
                 status = 'partial'
             docs.append({'name': name, 'characters': len(text.strip()),
+                         'sha256': hashlib.sha256(text.encode()).hexdigest(),
                          'mentions': sorted({m.group().upper() for m in TOPIC.finditer(text)})})
     except Exception as e:
         status = str(e) if isinstance(e, Unavailable) else 'parse_failed'
@@ -136,6 +138,9 @@ def emit(name, read):
         out = read()
     except Exception as e:
         out = {'status': str(e) if isinstance(e, Unavailable) else 'parse_failed'}
+    threads = out.pop('threads', [])
+    for start in range(0, len(threads), 12):
+        print('SOURCE_THREADS', json.dumps(threads[start:start+12], ensure_ascii=True), flush=True)
     print('SOURCE_CHECK', json.dumps({'source': name, **out}, ensure_ascii=True), flush=True)
     return out
 

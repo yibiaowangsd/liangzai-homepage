@@ -32,9 +32,17 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/source-reader"
           "$RUNNER_TEMP/source-reader/bin/pip" install --disable-pip-version-check --quiet playwright==1.56.0
       - name: Run acquisition tests
-        run: /usr/bin/python3 -m unittest discover -s news/pipeline
+        run: /usr/bin/python3 -m unittest discover -b -s news/pipeline
       - name: Read public indexes and meeting documents
         run: |
           reader="$RUNNER_TEMP/source-reader/bin/python"
           if [[ ! -x "$reader" ]]; then reader=/usr/bin/python3; fi
           "$reader" news/pipeline/collect.py
+      - name: Dry-run covers on the latest edition
+        if: github.event_name != 'schedule'
+        timeout-minutes: 5
+        run: |
+          file="$(find news/inbox -maxdepth 1 -name '????-??-??.json' | sort | tail -1)"
+          python3 news/validate-edition.py "$file"
+          timeout 240 /usr/bin/python3 news/pipeline/covers.py "$file" --dry-run
+          git diff --exit-code -- "$file"
