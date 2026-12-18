@@ -31,7 +31,7 @@ export async function attachPreviews(env, items, previews) {
   try {
     await env.DB.batch([...blobs].map(([digest, bytes]) =>
       env.DB.prepare('INSERT OR IGNORE INTO news_previews (digest, jpeg) VALUES (?, ?)')
-        .bind(digest, bytes.buffer)));
+        .bind(digest, bytes)));
   } catch {
     console.warn('news_preview_storage_unavailable');
     return 0;

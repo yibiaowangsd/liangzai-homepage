@@ -29,8 +29,18 @@ class Acquisition(unittest.TestCase):
             result = collect.forum()
             self.assertEqual(result['count'], 1)
             self.assertIn('Aigis-Sig+', result['threads'][0][1])
-        with patch.object(collect, 'get', return_value=page('<html></html>')):
+        with patch.object(collect, 'get', return_value=page('<html></html>')), patch.object(collect, 'render', return_value=''):
             self.assertEqual(collect.forum()['status'], 'no_threads')
+
+    def test_dynamic_forum_and_download_bridge(self):
+        link = collect.FORUM + 'thread/XYZ/'
+        with patch.object(collect, 'get', return_value=page('')), patch.object(collect, 'render', return_value=f'<a href="{link}">Aigis</a>'):
+            self.assertEqual(collect.forum()['method'], 'rendered')
+        bridge = page('<a href="https://www.3gpp.org/ftp/TSG/Docs/SP-261123.zip">Download</a>')
+        self.assertEqual(collect.archive_link(bridge, 'SP-261123'), 'https://www.3gpp.org/ftp/TSG/Docs/SP-261123.zip')
+        self.assertIsNone(collect.archive_link(bridge, 'SP-261124'))
+        with patch.object(collect, 'get', return_value=page('TSGS_114_Boston_2026-12')):
+            self.assertTrue(collect.meeting_link(114, 'SP-261123').endswith('TSGS_114_Boston_2026-12/Docs/SP-261123.zip'))
 
     def test_change_requests(self):
         html = '<tr><td>33.210</td><td>0105</td><td>1</td><td><a href="a"> SP-261123</a> approved</td></tr>'
