@@ -4,6 +4,7 @@ import ipaddress
 import socket
 import ssl
 import time
+import zlib
 from dataclasses import dataclass
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
@@ -77,7 +78,24 @@ class PublicHTTPS(http.client.HTTPSConnection):
         self.sock = TLS.wrap_socket(sock, server_hostname=self.host)
 
 
-def get(url, *, limit=2*MIB, seconds=14, hosts=None, prefix=False, accept='*/*'):
+def decode_content(data, encoding, limit):
+    if encoding == 'identity':
+        return bytes(data)
+    if encoding not in ('gzip', 'x-gzip', 'deflate'):
+        raise Unavailable('unsupported_encoding')
+    try:
+        decoder = zlib.decompressobj(zlib.MAX_WBITS if encoding == 'deflate' else 16 + zlib.MAX_WBITS)
+        body = decoder.decompress(data, limit+1)
+        if len(body) > limit:
+            raise Unavailable('too_large')
+        if not decoder.eof or decoder.unused_data:
+            raise Unavailable('bad_encoding')
+        return body
+    except zlib.error:
+        raise Unavailable('bad_encoding') from None
+
+
+def get(url, *, limit=2*MIB, seconds=14, hosts=None, accept='*/*'):
     deadline = time.monotonic() + seconds
     retry = True
     for _ in range(6):
@@ -89,7 +107,7 @@ def get(url, *, limit=2*MIB, seconds=14, hosts=None, prefix=False, accept='*/*')
         try:
             connection.request('GET', p.path + ('?' + p.query if p.query else ''), headers={
                 'User-Agent': 'LiangzaiNews/2.0 (+https://wangyibiao.com/news)',
-                'Accept': accept, 'Accept-Encoding': 'identity', 'Connection': 'close',
+                'Accept': accept, 'Accept-Encoding': 'gzip, deflate, identity', 'Connection': 'close',
             })
             response = connection.getresponse()
             if response.status in (301, 302, 303, 307, 308):
@@ -104,9 +122,8 @@ def get(url, *, limit=2*MIB, seconds=14, hosts=None, prefix=False, accept='*/*')
                 continue
             if response.status != 200:
                 raise Unavailable(f'http_{response.status}')
-            if response.getheader('Content-Encoding', 'identity').lower() != 'identity':
-                raise Unavailable('encoding')
-            if not prefix and response.length and response.length > limit:
+            encoding = response.getheader('Content-Encoding', 'identity').strip().lower()
+            if response.length and response.length > limit:
                 raise Unavailable('too_large')
             data = bytearray()
             while len(data) <= limit:
@@ -115,11 +132,12 @@ def get(url, *, limit=2*MIB, seconds=14, hosts=None, prefix=False, accept='*/*')
                 if not chunk:
                     break
                 data.extend(chunk)
-            if len(data) > limit and not prefix:
+            if len(data) > limit:
                 raise Unavailable('too_large')
-            if not data:
+            body = decode_content(data, encoding, limit)
+            if not body:
                 raise Unavailable('empty')
-            return Resource(url, response.headers.get_content_type(), bytes(data[:limit]),
+            return Resource(url, response.headers.get_content_type(), body,
                             response.headers.get_content_charset() or 'utf-8')
         except socket.gaierror:
             raise Unavailable('dns') from None

@@ -38,11 +38,19 @@ jobs:
           reader="$RUNNER_TEMP/source-reader/bin/python"
           if [[ ! -x "$reader" ]]; then reader=/usr/bin/python3; fi
           "$reader" news/pipeline/collect.py
+      - uses: actions/setup-node@v5
+        if: github.event_name != 'schedule'
+        with:
+          node-version: 22
       - name: Dry-run covers on the latest edition
         if: github.event_name != 'schedule'
         timeout-minutes: 5
         run: |
           file="$(find news/inbox -maxdepth 1 -name '????-??-??.json' | sort | tail -1)"
           python3 news/validate-edition.py "$file"
-          timeout 240 /usr/bin/python3 news/pipeline/covers.py "$file" --dry-run
+          export NEWS_DRY_RUN="$RUNNER_TEMP/$(basename "$file")"
+          cp "$file" "$NEWS_DRY_RUN"
+          timeout 240 /usr/bin/python3 news/pipeline/covers.py "$NEWS_DRY_RUN"
+          python3 news/validate-edition.py "$NEWS_DRY_RUN"
+          node --experimental-strip-types --test tests/news-edition-publishing.test.mjs
           git diff --exit-code -- "$file"

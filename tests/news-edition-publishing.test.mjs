@@ -214,3 +214,34 @@ test('optional thumbnail outages cannot block an edition or change its article l
   assert.equal(f.rows().find(row => row.slug === item.slug).cover_image, item.cover_image);
   assert.equal(f.rows().length, data.items.length);
 });
+
+// Optional integration check for the actual production resolver output. Only
+// the in-memory binding above receives writes, with no network or delivery.
+if (process.env.NEWS_DRY_RUN) {
+  test('round-trip a resolved edition without changing any story text', async t => {
+    const f = fixture(t);
+    const data = JSON.parse(readFileSync(process.env.NEWS_DRY_RUN, 'utf8'));
+    const original = JSON.parse(readFileSync(new URL('../news/inbox/'+data.date+'.json', import.meta.url)));
+    f.db.exec(readFileSync(new URL('../news-worker/migrations/0013_news_previews.sql', import.meta.url), 'utf8'));
+    const response = await f.publish(data);
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    const previews = Object.keys(data.cover_previews || {});
+    assert.equal(result.previews || 0, previews.length);
+    assert.equal(result.inserted, original.items.length);
+    assert.deepEqual(data.coverage, original.coverage);
+    const rows = f.rows();
+    for (const item of original.items) {
+      const row = rows.find(x => x.slug === item.slug);
+      for (const key of ['title', 'summary', 'content', 'source_url', 'category', 'status'])
+        assert.equal(row[key], item[key].trim());
+      if (previews.includes(item.slug)) {
+        const image = await worker.fetch(new Request(row.cover_image), f.env);
+        assert.equal(image.status, 200);
+        assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'), data.cover_previews[item.slug]);
+      }
+    }
+    assert.equal((await (await f.publish(data)).json()).skipped, rows.length);
+    console.log('EDITION_ROUNDTRIP', JSON.stringify({ stories: rows.length, previews: previews.length }));
+  });
+}

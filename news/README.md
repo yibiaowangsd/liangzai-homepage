@@ -34,7 +34,7 @@
 
 每篇含 `slug`、`title`、`summary`、`content`、`category`、`tags`、`source_name`、`source_url`、`cover_image`、`published_at`、`status`。slug 为当日 `YYYYMMDD-` 开头的小写字母/数字/单连字符，唯一且稳定。前七个专题 `summary` 为 100—180 字；`content` 通常 600—1600 字，至少 600 字符、5 个至少 50 字符的实质段落，开头有 ISO 来源日期，独立 `## 量仔观察` 后至少 80 字针对性分析。快讯 `summary` 为 40—180 字符，`content` 为 80—599 字符，通常 1—3 段，开头同样有 ISO 来源日期；不要求五段或 `## 量仔观察`。禁止重复段落、相同一手 URL 拆条或同一事件同时作长文与快讯，详见选编规则。
 
-`source_url` 使用实际阅读、直接支持核心事实的具体 HTTPS 原始发布、原创调查或原始评测页面，不能为示例链接、首页或聚合入口；技术规格/安全证明/标准状态仍须回到原始技术材料。正文给出其他关键证据的Markdown链接，不改变现有Schema。`tags` 为非空字符串数组，可注明“实现发布”“互通测试”“部署实践”等实际事件类型。`cover_image` 可为 null，流水线抓取原文社交配图，失败使用相应栏目已有图片。`published_at` 用本站实际发布时间 ISO8601，全期均属同一北京时间日期；来源日期写正文，`status` 必须为 `published`。
+`source_url` 使用实际阅读、直接支持核心事实的具体 HTTPS 原始发布、原创调查或原始评测页面，不能为示例链接、首页或聚合入口；技术规格/安全证明/标准状态仍须回到原始技术材料。正文给出其他关键证据的Markdown链接，不改变现有Schema。`tags` 为非空字符串数组，可注明“实现发布”“互通测试”“部署实践”等实际事件类型。`cover_image` 可为 null，流水线检查原文配图和可用的 PDF 首页预览，失败使用栏目已有图片。`published_at` 用本站实际发布时间 ISO8601，全期均属同一北京时间日期；来源日期写正文，`status` 必须为 `published`。
 
 ## 发布与完整性
 
@@ -46,6 +46,20 @@
 6. `/api/news/editions?page=N&pageSize=1` 返回一整天，v2/v3 还返回 `schema_version` 和 `coverage`；前端显示实际条数和新闻内容，不展示 `coverage.note`。所有日期以北京时间分组。来源日期与本站发布日期分开。
 7. 邮件和机器人对照已提交清单与实际完整条目判定可发送，不再要求每类至少五条。`coverage.note` 仅用于内部核验，不进入邮件或机器人正文；保留已有审核、确认、退订和防重复机制。新增栏目需由订阅者自行选择，不扩大现有订阅。发布任务不主动调用发送端点。
 8. 提交后检查对应 Publish news to Cloudflare D1 的最终状态、inserted/updated/skipped/removed，并核对 API 全期实际数量、八类计数与 coverage；commit 成功不等于网站发布成功。失败查日志修正数据后重试，不为凑数或绕过校验改代码。
+
+## 采集预检和配图检查
+
+- 每日北京时间 07:17，`news-sources.yml` 以只读权限检查 NICCS 公钥归档和 3GPP PQC 工作项。此步骤只给 08:10 的编辑任务提供线索。查看 `SOURCE_TIME`、`SOURCE_CHECK`、`SOURCE_THREADS`，逐项复核状态和时间。它不写入仓库、不接触发布令牌、不发送消息。来源失败时仍检查其余来源。采集范围和替代入口详见[来源指南第七节](source-guide.md)。
+- 预检脚本改动或人工运行时还会在最新一期执行配图试跑，在内存数据库中核对全文、图片和重复写入，原 JSON 保持不变。日常定时检查跳过这次试跑。运行环境为 Linux、Python 3.11+、Pillow、Poppler 及 antiword。只读预检另使用 Playwright 和 Chrome 渲染公开索引。
+- 正式发布先校验日报。配图依次检查指定图、Open Graph、Twitter、JSON-LD、页面图片声明和正文候选；自动发现的图须通过格式、尺寸及可读性检查。过滤通用标志等无关图片。直接 PDF、部分论文站明确声明的 PDF，或正文明确引用且同一发布方的公开技术报告 PDF 可生成首页标题区 JPEG 缩略图。解析器限制下载、解包、转换时间与大小。快讯不主动取图。
+- 仅在运行副本中加入 `cover_previews`，由既有管理员批量接口处理。D1 的 `news_previews` 按 SHA-256 去重，每张上限 64 KiB。对外仅提供固定摘要路径的 JPEG，命中边缘缓存无需读取 D1，未命中复用新闻读取限流。文章依然只存 URL，预览不可用时保留栏目图。旧版正文、期次和订阅规则保持不变。
+- `COVER_ITEM` 记录单条选择与异常代码。汇总的 `illustrated` 是需要配图的条数，`verified` 是通过检查的远程图片数，`provided` 是指定图，`pdf_ready` 是生成的预览数，`fallback` 是栏目图，`flash` 是免配图快讯。实际预览入库以发布结果 `previews` 为准。浏览器加载原图失败时仍会切换本地主题图。
+
+```bash
+python3 -m unittest discover -b -s news/pipeline
+python3 news/pipeline/collect.py
+python3 news/pipeline/covers.py news/inbox/2026-12-18.json --dry-run
+```
 
 ## 运行配置
 

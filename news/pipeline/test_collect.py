@@ -1,4 +1,5 @@
 import io
+import gzip
 import socket
 import unittest
 import zipfile
@@ -6,7 +7,7 @@ from unittest.mock import patch
 
 import collect
 from documents import extract
-from public_http import clean_url, get, public_ips, Resource, Unavailable
+from public_http import decode_content, clean_url, get, public_ips, Resource, Unavailable
 
 
 def archive(name, data):
@@ -76,6 +77,14 @@ class Acquisition(unittest.TestCase):
             with self.assertRaises(Unavailable):
                 public_ips('example.org')
         self.assertIn('%E4', clean_url('https://example.org/中文'))
+
+    def test_compressed_resources(self):
+        payload = gzip.compress(b'abcd'*500)
+        self.assertEqual(decode_content(payload, 'gzip', 2048), b'abcd'*500)
+        with self.assertRaisesRegex(Unavailable, 'too_large'):
+            decode_content(payload, 'gzip', 100)
+        with self.assertRaisesRegex(Unavailable, 'bad_encoding'):
+            decode_content(payload[:-2], 'gzip', 2048)
 
     def test_recheck_redirect(self):
         with patch('public_http.PublicHTTPS') as conn:

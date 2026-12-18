@@ -176,19 +176,32 @@ def pdf_link(parser):
     return None
 
 
+def report_link(item):
+    # Only a public technical report explicitly cited as such in this story.
+    # No inferred URLs, different-site mirrors or arbitrary hyperlinks.
+    publisher = urlsplit(item['source_url']).hostname or ''
+    publisher = publisher.removeprefix('www.')
+    for href in re.findall(r'\[(?:技术报告|论文原文|研究报告|原始论文)\]\((https://[^\s)]+)\)', item.get('content','')):
+        p = urlsplit(clean_url(href))
+        if (p.path.lower().endswith('.pdf') and not p.query and p.hostname
+                and (p.hostname == publisher or p.hostname.endswith('.' + publisher))):
+            return href
+    return None
+
+
 def resolve(item, deadline):
     """Return URL, selection method, reason codes and optional JPEG."""
     fallback = DEFAULT.get(item['category'], DEFAULT['pqc'])
     current = item.get('cover_image')
-    if current and current not in DEFAULT.values() and not current.startswith('https://wangyibiao.com/news-covers/'):
-        if current.startswith('/') and not current.startswith('//'):
+    if item['category'] == 'flash':
+        return fallback, 'flash', [], None
+    if isinstance(current, str) and current and current not in DEFAULT.values():
+        if current.startswith(('/news-covers/', '/assets/')) and '..' not in current:
             return current, 'provided', [], None
         try:
             return clean_url(current), 'provided', [], None
         except Unavailable:
             pass
-    if item['category'] == 'flash':
-        return fallback, 'flash', [], None
     errors = []
     try:
         end = min(deadline, time.monotonic() + 30)
@@ -223,6 +236,15 @@ def resolve(item, deadline):
         errors.append(str(e))
     except Exception as e:
         errors.append('unexpected_'+type(e).__name__)
+    try:
+        linked = report_link(item)
+        if linked:
+            pdf = get(linked, limit=12*MIB, seconds=left(), accept='application/pdf')
+            return fallback, 'cited_pdf', errors, thumbnail(pdf.data)
+    except Unavailable as e:
+        errors.append('report_'+str(e))
+    except Exception as e:
+        errors.append('report_'+type(e).__name__)
     return fallback, 'fallback', errors, None
 
 
@@ -242,8 +264,9 @@ def enrich(data):
     if previews:
         data['cover_previews'] = previews
     total = len(data['items']) - counts['flash']
+    pdf_ready = counts['pdf'] + counts['cited_pdf']
     summary = {'date': data['date'], 'illustrated': total, 'verified': sum(counts[k] for k in ORDER),
-               'pdf_ready': counts['pdf'], 'provided': counts['provided'], 'fallback': counts['fallback'],
+               'pdf_ready': pdf_ready, 'provided': counts['provided'], 'fallback': counts['fallback'],
                'flash': counts['flash'], 'methods': dict(counts)}
     print('COVER_SUMMARY', json.dumps(summary, sort_keys=True))
     if os.getenv('GITHUB_STEP_SUMMARY'):
@@ -251,7 +274,7 @@ def enrich(data):
             report.write(f"### {data['date']} · 配图检查\n\n"
                          "|需图|已验证原图|PDF 预览已生成|指定图|栏目兜底|快讯免配图|\n"
                          "|---:|---:|---:|---:|---:|---:|\n"
-                         f"|{total}|{summary['verified']}|{counts['pdf']}|{counts['provided']}|"
+                         f"|{total}|{summary['verified']}|{pdf_ready}|{counts['provided']}|"
                          f"{counts['fallback']}|{counts['flash']}|\n\n")
     return summary
 

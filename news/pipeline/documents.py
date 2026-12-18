@@ -2,7 +2,6 @@
 import io
 import os
 import re
-import resource
 import subprocess
 import sys
 import tempfile
@@ -16,20 +15,16 @@ WORD = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 
 
 def convert(args, data, suffix):
-    def limits():
-        resource.setrlimit(resource.RLIMIT_AS, (512*MIB, 512*MIB))
-        resource.setrlimit(resource.RLIMIT_CPU, (8, 8))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (8*MIB, 8*MIB))
-
+    # prlimit avoids preexec_fn in the multi-threaded cover resolver.
+    limits = ['prlimit', '--as=' + str(512*MIB), '--cpu=8', '--fsize=' + str(8*MIB), '--']
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / ('source' + suffix)
         path.write_bytes(data)
         try:
             with (Path(tmp)/'result').open('wb') as out:
-                subprocess.run([*args, str(path), *(['-'] if args[0] == 'pdftotext' else [])], stdin=subprocess.DEVNULL, stdout=out,
+                subprocess.run([*limits, *args, str(path), *(['-'] if args[0] == 'pdftotext' else [])], stdin=subprocess.DEVNULL, stdout=out,
                                stderr=subprocess.DEVNULL, check=True, timeout=12, cwd=tmp,
-                               env={'PATH': os.defpath, 'HOME': tmp, 'LANG': 'C.UTF-8'},
-                               preexec_fn=limits)
+                               env={'PATH': os.defpath, 'HOME': tmp, 'LANG': 'C.UTF-8'})
             return (Path(tmp)/'result').read_bytes()
         except FileNotFoundError:
             raise Unavailable('converter_missing') from None

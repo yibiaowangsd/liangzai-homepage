@@ -69,6 +69,16 @@ class Covers(unittest.TestCase):
             self.assertEqual(resolve(story(category='flash'))[1], 'flash')
             read.assert_not_called()
 
+    def test_explicit_related_pdf_only(self):
+        report = 'https://cdn.press.test/research/title.pdf'
+        item = story(content=f'[技术报告]({report})')
+        self.assertEqual(covers.report_link(item), report)
+        self.assertIsNone(covers.report_link(story(content='[技术报告](https://other.test/title.pdf)')))
+        self.assertIsNone(covers.report_link(story(content=f'[相关文章]({report})')))
+        with patch.object(covers, 'get', side_effect=[Unavailable('http_403'), Resource(report, 'application/pdf', b'%PDF-')]), \
+             patch.object(covers, 'thumbnail', return_value='abc'):
+            self.assertEqual(resolve(item)[1:], ('cited_pdf', ['http_403'], 'abc'))
+
     def test_pdf_crop_and_size(self):
         image = Image.new('RGB', (750,1100), 'white')
         image.paste('black', (100,100,650,140))
