@@ -1,0 +1,201 @@
+{
+  "slug": "pqc-intermediate-rollover",
+  "date": "2026-12-19",
+  "updated": "2026-12-19",
+  "title": "首次抗量子握手少发约 4 KB，为什么换 CA 后却连不上？",
+  "subtitle": "用同名不同钥的中间 CA，实测完整证书链、正确预置、旧缓存和恢复路径。",
+  "question": "托管客户端预置 ML-DSA 中间证书后，能否让首次完整认证少发证书？签发 CA 换钥后，如何验证省流量没有换来登录失败？",
+  "status": "回环实测 · OpenSSL 3.5.10 · 每轮 12 次完整握手尝试，两轮重新生成测试身份，结果一致",
+  "tags": [
+    "TLS 1.3",
+    "ML-DSA",
+    "ML-KEM",
+    "证书轮换",
+    "EAP-TLS"
+  ],
+  "summary": [
+    "正确预置中间 CA 后，第一次完整认证也可少传 3,997 B：本例 TLS Certificate 消息从 8,047 B 降到 4,050 B。叶证书与 CertificateVerify 仍保留，不使用会话恢复。[1][3][7]",
+    "同名中间 CA 换钥后，只持旧证书的客户端收到新叶证书并看到混合组 0x11EC，但路径无法建立；发回所需中间证书后，同一旧缓存客户端恢复连接。混合密钥协商不能代替身份验证。[4][7]",
+    "把中间证书作为发行代次管理，不把它当新信任锚。上线验收同时保留冷启动、正确预置、旧缓存和恢复四条路径，分别测握手、分发与未更新客户端的接入结果。"
+  ],
+  "scope": "Debian 13.7 x86-64、Python 3.12.16、OpenSSL 3.5.10；只测 127.0.0.1 上真实 TLS 1.3 服务端认证，ML-DSA-44 根/中间/叶，单中间 CA。未测互认证、EAP 分片、EST 分发、TLCP、多实现互通、时延、吞吐或真实部署。本文的字节数是握手消息长度，不是网络流量。",
+  "process": [
+    {
+      "title": "先区分规范与草案",
+      "detail": "对照 TLS 1.3 与 EAP-TLS 已公开 RFC、EMU 工作组 -04 和 ML-DSA for TLS 草案。区分证书预置、证书压缩和会话恢复；草案中的管理流程不等同已发布标准。[1]–[5]"
+    },
+    {
+      "title": "固定根、叶和签名，只改链材料",
+      "detail": "生成同主题名但不同密钥的 A、B，固定由 B 签发的叶。关闭会话票据并禁用系统信任库；没有 AIA 路径。离线检查 B 单独不能替代根，正确根加 B 则通过主机名和用途检查。[7]"
+    },
+    {
+      "title": "交叉核对协商、身份和访问",
+      "detail": "每组各跑六个对照，用客户端 -msg 解析 ServerHello key_share、计量 Certificate 消息；同一连接还要求校验通过及 HTTP 200。换新证书和密钥再跑一轮，CSV 完全相同。[6][7]"
+    }
+  ],
+  "sections": [
+    {
+      "id": "mechanism",
+      "title": "提前分发中间证书，不是压缩，也不是恢复",
+      "paragraphs": [
+        "TLS 端点仍用本次握手的 Certificate 和 CertificateVerify 来提交身份及证明私钥持有。完整链基线指发送叶及建立路径所需的中间证书，不额外发送已被信任的根。把中间证书提前放到验证端，只改变链材料到达的时间；压缩则改变消息编码，恢复则不是这次完整的证书认证。[3]",
+        "EMU -04（2026-10-30，工作组草案，等待写作说明）建议托管 EAP 部署通过 EST 或已有设备管理通道分发中间证书。EST 响应只含中间证书，不授予新信任锚；应先验证 EST 服务器。省略须管理员显式配置，非草案已定义的 TLS 在线协商扩展。仅测服务端方向，不能推出双向 EAP-TLS 已验证。[1][2]"
+      ]
+    },
+    {
+      "id": "threat",
+      "title": "旧缓存是可用性问题，不能用关闭验证解决",
+      "paragraphs": [
+        "模型中根已可信，端点私钥未泄露，攻击者可阻断刷新、延迟设备上线或控制不可信网络，但不能凭缓存内容添加可信根。替换 CA 后只知道旧中间证书，不足以验证新签发的叶；保留严格失败，不因缺链放松主机名、有效期、用途或签名策略。测试中使用同主题名但不同公钥的 A/B，避免把主题名当作可直接替换的唯一身份。[1][3][7]"
+      ]
+    },
+    {
+      "id": "results",
+      "title": "十二个回环对照：组号已协商，不代表身份已认证",
+      "paragraphs": [
+        "两组分别只启用 X25519 和 X25519MLKEM768，解析最终 ServerHello 的组号 0x001D 和 0x11EC；每组六次、重复两轮。下表两组结果一致。成功行客户端均报告 mldsa44 并取到 HTTP 200；失败行缺链为 OpenSSL 验证码 20，错误主机名为 62。没有把已看到组号但被拒绝的连接记为成功。[4][6][7]",
+        "本例中间证书 DER 是 3,992 B，加 TLS 证书条目 3 B 长度和 2 B 扩展长度，正好少 3,997 B。Certificate 消息减少约 49.7%；成功行的 CertificateVerify 仍为 2,428 B。失败时客户端 trace 没有解析到 CertificateVerify，不等于服务器一定没发送。不要把 49.7% 当作整个握手、网络流量或时延的降幅。[3][7]"
+      ],
+      "table": {
+        "headers": [
+          "用例",
+          "客户端持有",
+          "发送中间证书 B",
+          "Certificate",
+          "验证并收到 HTTP 200"
+        ],
+        "rows": [
+          [
+            "基线：完整链",
+            "根",
+            "是",
+            "8,047 B",
+            "通过"
+          ],
+          [
+            "正确预置",
+            "根 + B",
+            "否",
+            "4,050 B",
+            "通过"
+          ],
+          [
+            "轮换后，缓存陈旧",
+            "根 + A",
+            "否",
+            "4,050 B",
+            "失败：缺签发者"
+          ],
+          [
+            "从未预置",
+            "根",
+            "否",
+            "4,050 B",
+            "失败：缺签发者"
+          ],
+          [
+            "旧缓存，恢复发链",
+            "根 + A",
+            "是",
+            "8,047 B",
+            "通过"
+          ],
+          [
+            "名字错误",
+            "根 + B",
+            "否",
+            "4,050 B",
+            "失败：名称不符"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "engineering",
+      "title": "把握手省掉的字节与轮换代价分开算",
+      "paragraphs": [
+        "建议先确认新中间证书分发完成，再切换其叶证书；过渡期对于无法确认代次的客户端保留随握手发送中间证书。若设备必须通过同一网络才能刷新证书，就不能把刷新当作唯一故障恢复手段。应预留重叠窗口或独立的、已认证的分发路径。分发台账以明确证书身份和发行代次标记，区分『已收到』『已生效』『完整握手已验证』。",
+        "EAP 的价值可能来自减少分片和逐片确认，临界点看实际有效载荷，而不是只看 DER 大小。证书链缩短但没有跨过分片边界时，交互次数未必下降；配置回退重新发送证书时也应单独记录成本。[2][8]"
+      ]
+    },
+    {
+      "id": "branch-boundaries",
+      "title": "先分清三种不同的失败",
+      "paragraphs": [
+        "缺中间证书时用新链补全材料；名字不符时检查连接目标与凭据；客户端不支持指定签名或混合组时应另查能力和策略。三种失败不能共用『关闭验证』或『退回经典模式』作为修复。这里前两类有回环负例，能力不匹配仅是建议增加的部署验收项。",
+        "在证书缓存中按证书指纹和发行版本识别材料，而不是仅按 CA 的显示名称覆盖。证书续签沿用旧公钥、交叉签发或存在其他可用路径时，不一定复现同样失败；本次用不同公钥和固定单路径隔离验证边界。"
+      ]
+    },
+    {
+      "id": "next",
+      "title": "下一步：实测真实承载中的轮换与离线设备",
+      "paragraphs": [
+        "在隔离 EAP-TLS 测试环境逐方向记录分片、确认、重传和接入结果；再加入上线期间离线的设备、旧新中间同时分发、以及独立分发路径不可用的控制。把授权成功、业务连通与字节成本分列。另行验证双向证书选择及 TLS 恢复的身份策略；不把恢复当作轮换后新证书验证。TLCP 要根据实际消息格式和身份模型重新建表。上述工作尚未执行。"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "Post-Quantum Cryptography in TLS-Based EAP Methods",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-emu-pqc-eap-tls-04#section-5",
+      "version": "EMU 工作组 Internet-Draft -04 · 2026-10-30",
+      "note": "EST 预取、管理员配置叶证书发送、轮换限制见 §7；不是 RFC。"
+    },
+    {
+      "id": "2",
+      "title": "Handling Large Certificates and Long Certificate Chains in TLS-Based EAP Methods",
+      "url": "https://www.rfc-editor.org/rfc/rfc9191.html",
+      "version": "RFC 9191 · Informational · 2022-02",
+      "note": "EAP 场景中证书链大小和分片的既有工程背景。"
+    },
+    {
+      "id": "3",
+      "title": "The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5",
+      "version": "RFC 9846 · 2026-07",
+      "note": "证书消息、证书签名及握手认证格式。"
+    },
+    {
+      "id": "4",
+      "title": "ECDHE-MLKEM Hybrid Key Agreement for TLS 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc10024.html",
+      "version": "RFC 10024 · Proposed Standard",
+      "note": "X25519MLKEM768 组以及与认证相独立的混合密钥建立。"
+    },
+    {
+      "id": "5",
+      "title": "Use of ML-DSA in TLS 1.3",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/",
+      "version": "TLS 工作组 Internet-Draft -06 · 2026-09-11",
+      "note": "ML-DSA 签名方案用法；实现能完成握手不等同于该草案已成为 RFC。"
+    },
+    {
+      "id": "6",
+      "title": "OpenSSL 3.5.10 官方发布",
+      "url": "https://github.com/openssl/openssl/releases/tag/openssl-3.5.10",
+      "version": "OpenSSL 3.5.10 · 2026-12-01",
+      "note": "本地 s_client/s_server 的实现版本。"
+    },
+    {
+      "id": "7",
+      "title": "可复测脚本、README 与逐握手 CSV",
+      "url": "https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-19",
+      "version": "2026-12-19 · Debian 13.7 / OpenSSL 3.5.10",
+      "note": "两轮相同结果；仅发布方法和计数。"
+    },
+    {
+      "id": "8",
+      "title": "The EAP-TLS Authentication Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc5216.html#section-2.1.5",
+      "version": "RFC 5216 · Standards Track · 2008-03",
+      "note": "按方向等待分片确认；本文未测 EAP 分片。"
+    }
+  ],
+  "revisions": [
+    {
+      "date": "2026-12-19",
+      "detail": "首次发布：核对工作组草案和 RFC，验证中间证书预置、换钥失败和完整链恢复。"
+    }
+  ]
+}

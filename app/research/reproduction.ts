@@ -29,6 +29,9 @@ function standalone(day: string, file: string, check: string, record?: string, s
 }
 
 const guides: Record<string, Guide> = {
+  "pqc-intermediate-rollover": { ...lab("2026-12-19",
+    "核对每组的完整链、正确预置、旧缓存、恢复发链与名称检查；比较 CSV 中的组号和 Certificate 字节数。", ["results.csv"]),
+    script: experiments + "2026-12-19/run.py", command: "python3 research/experiments/2026-12-19/run.py", section: "results" },
   "tls-hybrid-binding-and-downgrade": {
     section: "test-matrix", check: "从十二项测试中选一项，核对前置策略、预期行为和需要保留的握手证据。",
   },
