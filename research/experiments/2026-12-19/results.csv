@@ -1,0 +1,13 @@
+group,serverhello_group,case,client_bundle,intermediate_in_band,leaf_der,intermediate_der,certificate_message,client_observed_certificate_verify,verified_http,verify_code
+X25519,0x001D,in-band,root,1,4037,3992,8047,2428,1,0
+X25519,0x001D,preprovisioned,new,0,4037,3992,4050,2428,1,0
+X25519,0x001D,stale,old,0,4037,3992,4050,0,0,20
+X25519,0x001D,missing,root,0,4037,3992,4050,0,0,20
+X25519,0x001D,recover-in-band,old,1,4037,3992,8047,2428,1,0
+X25519,0x001D,wrong-name,new,0,4037,3992,4050,0,0,62
+X25519MLKEM768,0x11EC,in-band,root,1,4037,3992,8047,2428,1,0
+X25519MLKEM768,0x11EC,preprovisioned,new,0,4037,3992,4050,2428,1,0
+X25519MLKEM768,0x11EC,stale,old,0,4037,3992,4050,0,0,20
+X25519MLKEM768,0x11EC,missing,root,0,4037,3992,4050,0,0,20
+X25519MLKEM768,0x11EC,recover-in-band,old,1,4037,3992,8047,2428,1,0
+X25519MLKEM768,0x11EC,wrong-name,new,0,4037,3992,4050,0,0,62
