@@ -6,7 +6,12 @@
   "subtitle": "用 50 次真实握手拆开接收能力、实际发送格式和双向身份验证。",
   "question": "一次 mTLS 握手里，双方都声明能接收压缩证书，是否就能按两个方向同时压缩估算抗量子迁移流量？",
   "status": "本地回环实测 · OpenSSL 3.5.10 · 5 轮独立证书 × 10 个连接对照",
-  "tags": ["TLS 1.3", "mTLS", "ML-DSA", "证书压缩"],
+  "tags": [
+    "TLS 1.3",
+    "mTLS",
+    "ML-DSA",
+    "证书压缩"
+  ],
   "summary": [
     "双向压缩不是一个开关：ClientHello 的支持列表约束服务端发证书的方向，CertificateRequest 的列表约束客户端发证书的方向。接收端声明支持也不等于发送端使用。验收应逐方向记录扩展和实际消息类型。[1]",
     "同一 OpenSSL 构建、相同接收配置下，P-256 基线双向均发送 zlib 压缩证书；ML-DSA-44 双链却稳定表现为服务端普通 Certificate、客户端 zlib CompressedCertificate。5 轮均如此。[3]–[6]",
@@ -14,45 +19,156 @@
   ],
   "scope": "Debian 13.7 x86-64、Python 3.12.16、OpenSSL 3.5.10，127.0.0.1 TCP；每端两张传输证书（叶和单中间 CA），不发送根，不恢复会话。比较的是握手消息长度，不含 TLS 记录、TCP/IP、重传，也不测耗时、内存、DTLS、EAP、TLCP、QUIC 或生产兼容性。",
   "process": [
-    {"title": "明确与前两项研究的区别", "detail": "11 月 17 日用合成字节研究解压和缓存预算，12 月 19 日实测预置中间 CA。本次两端始终发送完整链，不复用之前的字节结论，改测同一轮 mTLS 中两个证书方向是否真的压缩。"},
-    {"title": "每轮固定链，独立控制两个方向", "detail": "每轮生成 P-256/X25519 和 ML-DSA-44/X25519MLKEM768 两套身份，分别跑四种接收配置及缺客户端证书对照。服务端配置预压缩，客户端方向由库按需处理。五轮重新生成身份。[3][6]"},
-    {"title": "直接读握手，不只看开关", "detail": "从同一连接的 OpenSSL -msg 解析 ServerHello 组号、两个扩展 27、两个证书消息类型及长度，逐一对照类型 15 和严格校验后的 HTTP 200；对观察到的 zlib 消息另核对解压长度。[1][6]"}
+    {
+      "title": "明确与前两项研究的区别",
+      "detail": "11 月 17 日用合成字节研究解压和缓存预算，12 月 19 日实测预置中间 CA。本次两端始终发送完整链，不复用之前的字节结论，改测同一轮 mTLS 中两个证书方向是否真的压缩。"
+    },
+    {
+      "title": "每轮固定链，独立控制两个方向",
+      "detail": "每轮生成 P-256/X25519 和 ML-DSA-44/X25519MLKEM768 两套身份，分别跑四种接收配置及缺客户端证书对照。服务端配置预压缩，客户端方向由库按需处理。五轮重新生成身份。[3][6]"
+    },
+    {
+      "title": "直接读握手，不只看开关",
+      "detail": "从同一连接的 OpenSSL -msg 解析 ServerHello 组号、两个扩展 27、两个证书消息类型及长度，逐一对照类型 15 和严格校验后的 HTTP 200；对观察到的 zlib 消息另核对解压长度。[1][6]"
+    }
   ],
   "sections": [
-    {"id": "mechanism", "title": "1. 一个 mTLS 连接，两个独立方向", "paragraphs": [
-      "RFC 8879 允许发送者用类型 25 的 CompressedCertificate 替换类型 11 的 Certificate，不要求收到支持列表就必须压缩。客户端在 ClientHello 广告的是自己能接收的格式；服务端在 CertificateRequest 广告的是自己能接收的格式。列表中的 1 为 zlib、3 为 zstd；类型 25 内实际使用的算法才是发送证据。[1]",
-      "压缩对象是当前 Certificate 的消息体。表中计入握手头，类型 25 比类型 11 多 8 B 结构开销；CertificateVerify 和 Finished 不属于这个压缩对象。混合密钥交换组也不是任意一端身份已认证的证明。[1][2]"
-    ]},
-    {"id": "trust", "title": "2. 信任与验收边界", "paragraphs": [
-      "预置固定实验根，端点测试密钥只存在于临时目录；服务端要求客户端证书，客户端核对服务端名称和链。观察目标是防止运营侧把支持声明或压缩标签误记为节省流量或认证成功，不把压缩当作访问策略。缺证书是正常协议负例，不是攻击复现。"
-    ]},
-    {"id": "results", "title": "3. 实测：双端宣告，实际只压了一边", "paragraphs": [
-      "下表是第 1 轮 ML-DSA-44，组号 0x11EC；其余四轮方向一致。每个允许接收的方向都在对应握手消息看到 1|3。P-256 正对照证明同一构建和开关确能在两个方向触发 zlib，第 1 轮双开时服务端 848→645 B、客户端 852→650 B。",
-      "ML-DSA 组双开时，两张链消息合计只节省 161–195 B；相对于两端链消息的 16,086 B，是约 1.0%–1.2%，不是整次握手的降幅。两端 CertificateVerify 都是 2,428 B。缺客户端证书时证书消息只有 8 B，且无客户端 CertificateVerify、无 HTTP 200。[6]"
-    ], "table": {"headers": ["允许接收压缩证书", "服务端发出", "客户端发出", "HTTP 200"], "rows": [
-      ["两端关闭", "普通 8,041 B", "普通 8,045 B", "通过"],
-      ["仅客户端", "普通 8,041 B", "普通 8,045 B", "通过"],
-      ["仅服务端", "普通 8,041 B", "zlib 7,884 B", "通过"],
-      ["双端开启", "普通 8,041 B", "zlib 7,884 B", "通过"],
-      ["双端开启、客户端无证书", "普通 8,041 B", "空 Certificate 8 B", "未通过"]
-    ]}},
-    {"id": "interpretation", "title": "4. 为什么不能解释成「ML-DSA 证书压不动」", "paragraphs": [
-      "把实测未压缩的服务端消息体离线交给 Python zlib，再加上 12 B 握手封装，五轮得到 7,861–7,869 B，比 8,041 B 更小。这个反证只说明这些实际字节可以压小；它不是服务端预压缩库路径，也不能用来填补线上测得的 0 B 节省。",
-      "固定标签源码显示，服务端发送决策查询被选中证书的预压缩对象，客户端则按当次请求上下文构造。实验没有读取服务端缓存槽或 API 返回值，不能断言具体原因，更不能推广到全部 OpenSSL 版本、所有 ML-DSA 链或其他实现。[3]–[6]"
-    ]},
-    {"id": "acceptance", "title": "5. 迁移验收应按两个方向分别放行", "bullets": [
-      "每条连接保留两列证据：接收端实际声明，发送端实际格式和长度。不能用一个全局 cert_comp=true 代表两边，更不能用临时离线压缩结果画网络预算。",
-      "限制证书大小时至少保留普通证书最坏情况、双向 CertificateVerify 和不携证书的拒绝对照。认证成功与业务授权仍单独验收。",
-      "下一轮先固定同一张服务端链，比对版本及应用的预压缩返回值、实际选中的证书与消息类型；再换实现、链长度和分发行程。时延和分片另做网络实验。"
-    ]}
+    {
+      "id": "mechanism",
+      "title": "1. 一个 mTLS 连接，两个独立方向",
+      "paragraphs": [
+        "RFC 8879 允许发送者用类型 25 的 CompressedCertificate 替换类型 11 的 Certificate，不要求收到支持列表就必须压缩。客户端在 ClientHello 广告的是自己能接收的格式；服务端在 CertificateRequest 广告的是自己能接收的格式。列表中的 1 为 zlib、3 为 zstd；类型 25 内实际使用的算法才是发送证据。[1]",
+        "压缩对象是当前 Certificate 的消息体。表中计入握手头，类型 25 比类型 11 多 8 B 结构开销；CertificateVerify 和 Finished 不属于这个压缩对象。混合密钥交换组也不是任意一端身份已认证的证明。[1][2]"
+      ]
+    },
+    {
+      "id": "trust",
+      "title": "2. 信任与验收边界",
+      "paragraphs": [
+        "预置固定实验根，端点测试密钥只存在于临时目录；服务端要求客户端证书，客户端核对服务端名称和链。观察目标是防止运营侧把支持声明或压缩标签误记为节省流量或认证成功，不把压缩当作访问策略。缺证书是正常协议负例，不是攻击复现。"
+      ]
+    },
+    {
+      "id": "results",
+      "title": "3. 实测：双端宣告，实际只压了一边",
+      "paragraphs": [
+        "下表是第 1 轮 ML-DSA-44，组号 0x11EC；其余四轮方向一致。每个允许接收的方向都在对应握手消息看到 1|3。P-256 正对照证明同一构建和开关确能在两个方向触发 zlib，第 1 轮双开时服务端 848→645 B、客户端 852→650 B。",
+        "ML-DSA 组双开时，两张链消息合计只节省 161–195 B；相对于两端链消息的 16,086 B，是约 1.0%–1.2%，不是整次握手的降幅。两端 CertificateVerify 都是 2,428 B。缺客户端证书时证书消息只有 8 B，且无客户端 CertificateVerify、无 HTTP 200。[6]"
+      ],
+      "table": {
+        "headers": [
+          "允许接收压缩证书",
+          "服务端发出",
+          "客户端发出",
+          "HTTP 200"
+        ],
+        "rows": [
+          [
+            "两端关闭",
+            "普通 8,041 B",
+            "普通 8,045 B",
+            "通过"
+          ],
+          [
+            "仅客户端",
+            "普通 8,041 B",
+            "普通 8,045 B",
+            "通过"
+          ],
+          [
+            "仅服务端",
+            "普通 8,041 B",
+            "zlib 7,884 B",
+            "通过"
+          ],
+          [
+            "双端开启",
+            "普通 8,041 B",
+            "zlib 7,884 B",
+            "通过"
+          ],
+          [
+            "双端开启、客户端无证书",
+            "普通 8,041 B",
+            "空 Certificate 8 B",
+            "未通过"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "interpretation",
+      "title": "4. 为什么不能解释成「ML-DSA 证书压不动」",
+      "paragraphs": [
+        "把实测未压缩的服务端消息体离线交给 Python zlib，再加上 12 B 握手封装，五轮得到 7,861–7,869 B，比 8,041 B 更小。这个反证只说明这些实际字节可以压小；它不是服务端预压缩库路径，也不能用来填补线上测得的 0 B 节省。",
+        "固定标签源码显示，服务端发送决策查询被选中证书的预压缩对象，客户端则按当次请求上下文构造。实验没有读取服务端缓存槽或 API 返回值，不能断言具体原因，更不能推广到全部 OpenSSL 版本、所有 ML-DSA 链或其他实现。[3]–[6]"
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "5. 压缩、预置与恢复要做三套预算",
+      "paragraphs": [
+        "压缩改变本次链消息的编码；提前分发中间证书改变传送时点；会话恢复则可能不再走这次完整的双向证书认证。这里使用两端完整链和新连接，只改变接收配置，与昨天的中间 CA 预置不同。对托管客户端，如果实际压缩收益不足，应单独比较预置覆盖率和轮换恢复成本，而不是将两类节省相加。"
+      ]
+    },
+    {
+      "id": "acceptance",
+      "title": "6. 迁移验收应按两个方向分别放行",
+      "bullets": [
+        "每条连接保留两列证据：接收端实际声明，发送端实际格式和长度。不能用一个全局 cert_comp=true 代表两边，更不能用临时离线压缩结果画网络预算。",
+        "限制证书大小时至少保留普通证书最坏情况、双向 CertificateVerify 和不携证书的拒绝对照。认证成功与业务授权仍单独验收。",
+        "下一轮先固定同一张服务端链，比对版本及应用的预压缩返回值、实际选中的证书与消息类型；再换实现、链长度和分发方式。时延和分片另做网络实验。"
+      ]
+    }
   ],
   "sources": [
-    {"id":"1","title":"TLS Certificate Compression","url":"https://www.rfc-editor.org/rfc/rfc8879.html","version":"RFC 8879 · 2020-12","note":"方向性声明、消息类型、字段和算法编号。"},
-    {"id":"2","title":"TLS 1.3 与混合组","url":"https://www.rfc-editor.org/rfc/rfc10024.html","version":"RFC 10024 · Standards Track","note":"X25519MLKEM768 密钥交换；此处并不指定身份签名。"},
-    {"id":"3","title":"OpenSSL 证书压缩 API","url":"https://docs.openssl.org/3.5/man3/SSL_CTX_set1_cert_comp_preference/","version":"OpenSSL 3.5 手册","note":"服务端预压缩和客户端按需压缩的不同生命周期。"},
-    {"id":"4","title":"OpenSSL 服务端发送决策","url":"https://github.com/openssl/openssl/blob/openssl-3.5.10/ssl/statem/statem_srvr.c#L366-L378","version":"openssl-3.5.10","note":"检查所选证书是否有对应压缩对象；不作为本实验根因的证明。"},
-    {"id":"5","title":"OpenSSL 固定版预压缩入口","url":"https://github.com/openssl/openssl/blob/openssl-3.5.10/apps/s_server.c#L2306-L2311","version":"openssl-3.5.10 · 2026-12-01","note":"命令行 -cert_comp 如何进入库调用。"},
-    {"id":"6","title":"复测脚本、环境说明和 50 次握手 CSV","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-20","version":"2026-12-20 · OpenSSL 3.5.10","note":"记录双向声明、实际消息类型、长度、组号和成功层级；不含密钥。"}
+    {
+      "id": "1",
+      "title": "TLS Certificate Compression",
+      "url": "https://www.rfc-editor.org/rfc/rfc8879.html",
+      "version": "RFC 8879 · 2020-12",
+      "note": "方向性声明、消息类型、字段和算法编号。"
+    },
+    {
+      "id": "2",
+      "title": "TLS 1.3 与混合组",
+      "url": "https://www.rfc-editor.org/rfc/rfc10024.html",
+      "version": "RFC 10024 · Standards Track",
+      "note": "X25519MLKEM768 密钥交换；此处并不指定身份签名。"
+    },
+    {
+      "id": "3",
+      "title": "OpenSSL 证书压缩 API",
+      "url": "https://docs.openssl.org/3.5/man3/SSL_CTX_set1_cert_comp_preference/",
+      "version": "OpenSSL 3.5 手册",
+      "note": "服务端预压缩和客户端按需压缩的不同生命周期。"
+    },
+    {
+      "id": "4",
+      "title": "OpenSSL 服务端发送决策",
+      "url": "https://github.com/openssl/openssl/blob/openssl-3.5.10/ssl/statem/statem_srvr.c#L366-L378",
+      "version": "openssl-3.5.10",
+      "note": "检查所选证书是否有对应压缩对象；不作为本实验根因的证明。"
+    },
+    {
+      "id": "5",
+      "title": "OpenSSL 固定版预压缩入口",
+      "url": "https://github.com/openssl/openssl/blob/openssl-3.5.10/apps/s_server.c#L2306-L2311",
+      "version": "openssl-3.5.10 · 2026-12-01",
+      "note": "命令行 -cert_comp 如何进入库调用。"
+    },
+    {
+      "id": "6",
+      "title": "复测脚本、环境说明和 50 次握手 CSV",
+      "url": "https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-20",
+      "version": "2026-12-20 · OpenSSL 3.5.10",
+      "note": "记录双向声明、实际消息类型、长度、组号和成功层级；不含密钥。"
+    }
   ],
-  "revisions": [{"date":"2026-12-20","detail":"首次发布：完成五轮 OpenSSL 双向证书压缩、严格 mTLS 及离线压缩对照。"}]
+  "revisions": [
+    {
+      "date": "2026-12-20",
+      "detail": "首次发布：完成五轮 OpenSSL 双向证书压缩、严格 mTLS 及离线压缩对照。"
+    }
+  ]
 }
