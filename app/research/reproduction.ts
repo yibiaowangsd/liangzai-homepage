@@ -29,6 +29,7 @@ function standalone(day: string, file: string, check: string, record?: string, s
 }
 
 const guides: Record<string, Guide> = {
+  "tls-exporter-resumption": { ...lab("2026-12-21", "分别对照当前 ServerHello、票据实际接受和同连接及跨连接的绑定比较。", ["results.csv"]), section: "results" },
   "mtls-directional-cert-compression": { ...lab("2026-12-20", "分别核对两个压缩声明、实际证书消息及严格 mTLS 验证后的 HTTP 结果。", ["results.csv"]),
     script: experiments + "2026-12-20/run.py", command: "python3 research/experiments/2026-12-20/run.py", section: "results" },
   "pqc-intermediate-rollover": { ...lab("2026-12-19",

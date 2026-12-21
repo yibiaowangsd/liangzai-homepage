@@ -1,0 +1,37 @@
+{
+  "slug": "tls-exporter-resumption",
+  "date": "2026-12-21",
+  "updated": "2026-12-21",
+  "title": "TLS 会话恢复后，应用还能用上一次的信道绑定吗？",
+  "subtitle": "用 60 条 TLS 连接区分票据恢复、当前混合密钥交换和应用层信道绑定。",
+  "question": "使用相同票据来源、服务端身份和混合组恢复 TLS 1.3 连接时，应用可否按票据或用户会话缓存旧的 tls-exporter？",
+  "status": "进程内 TLS 握手实测 · OpenSSL 3.5.10 · 60 条连接",
+  "tags": ["TLS 1.3", "混合密钥交换", "会话恢复", "信道绑定"],
+  "summary": [
+    "不能把旧的 tls-exporter 当作新连接的绑定值。混合组的 10 条恢复连接双端当前值全部一致，与对应的初始连接值全部不同；经典组的结果相同。这里比较标准 32 字节信道绑定值，不公开原值。",
+    "恢复不是旧连接继续传输：恢复组的 ServerHello 同时含 selected PSK 与新 key_share；混合组为 0x11EC。这两个字段证明的是本次交换路径，不证明某个应用请求已经绑定。",
+    "把票据是否恢复、当前 ServerHello 的组、上层绑定验证结果分列保留。应用身份会话可以延续，但使用信道绑定的认证步骤应在当前 TLS 连接上取值。"
+  ],
+  "scope": "Debian 13.7 x86-64 和 OpenSSL 3.5.10；真实 TLS 消息经进程内 BIO pair 传输，非 TCP 或生产链路。服务端 P-256 证书、专用信任与名称验证；只测普通 exporter 和带新 key_share 的票据恢复，不测 PSK-only、0-RTT、实际 SASL/令牌协议或性能。",
+  "process": [
+    {"title": "区分上一期的恢复观测", "detail": "此前研究问恢复时库报告的组是否来自本次 ServerHello。本次固定有新 key_share，专门核对同一连接双端的一致性和跨连接值的变化，而不是重复评估历史组标签。"},
+    {"title": "控制身份、组和恢复状态", "detail": "固定同一张本地 P-256 证书。对 X25519 与 X25519MLKEM768 分别重复 10 轮；每轮建初始连接、显式持票据恢复，再建一条不交票据的新连接。"},
+    {"title": "比对真实握手和公开 API", "detail": "消息回调核对 ServerHello 的 key_share 和 selected PSK；用 SSL_session_reused 核对双端恢复状态，完成握手后在两端计算 RFC 9266 的绑定。只写入比较结果。第二次完整运行的 CSV 与第一次一致。"}
+  ],
+  "sections": [
+    {"id":"mechanism","title":"1. 应用会话可以延续，TLS 信道实例不能混用","paragraphs":["RFC 9266 给出固定标签 EXPORTER-Channel-Binding、空上下文和 32 字节输出，由当前 TLS 连接的 exporter 产生。RFC 9846 §7.5 定义普通及早期 exporter 的接口与区别。这里使用普通 exporter，不把它当用户 ID 或应用通用密钥。[1][2]","票据是新握手可接受的 PSK 来源，不是导出值的索引。X25519MLKEM768 标识的是密钥交换，不指定证书公钥算法，本实验仍用 P-256 身份。[3]"]},
+    {"id":"threat-model","title":"2. 验收针对应用误关联，不测试密码攻击","paragraphs":["考虑同一用户经重拨、负载均衡或连接池调整后换了一条 TLS 连接，却仍带着上一条连接的绑定上下文。实验把旧值与当前服务端值做同进程比较，不复现攻击，不推断具体应用的访问控制结果。它假定终止端可信，且应用能够定位实际承载认证的连接。"]},
+    {"id":"results","title":"3. 实测：恢复接受票据，但绑定值没有复用","paragraphs":["每轮只与同组同轮的初始连接对照。初始连接提供绑定值基线；统计表中的 0/10 是跨连接比较，不是故障率，也不是服务端拒绝过的业务请求。两类恢复均观察到 selected PSK 和对应 key_share。[4][5]"],"table":{"headers":["组与路径","双端当前值一致","与初始连接值相同","ServerHello"],"rows":[["X25519 初始","10/10","不适用","0x001D，无选中 PSK"],["X25519 恢复","10/10","0/10","0x001D，有选中 PSK"],["X25519 再建","10/10","0/10","0x001D，无选中 PSK"],["混合初始","10/10","不适用","0x11EC，无选中 PSK"],["混合恢复","10/10","0/10","0x11EC，有选中 PSK"],["混合再建","10/10","0/10","0x11EC，无选中 PSK"]]}},
+    {"id":"comparison","title":"4. 三类证据各回答不同问题","bullets":["selected PSK 加恢复标记：票据实际参与了吗？只看到客户端提交票据不能作此结论。","当前 ServerHello key_share：这次有没有密钥份额，用的是哪一组？不把 exporter 改变当作新 ML-KEM 的证据。","应用在当前连接的绑定校验：应用声明是否属于这条连接？即使两端能算出一致的 exporter，也不代表上层调用了校验。"]},
+    {"id":"implementation","title":"5. 连接池怎么改验收口径","paragraphs":["由实际负责 TLS 的端点在认证所用连接上获取绑定。若连接池缓存计算结果，作用域应是可失效的实际 TLS 连接，而不是票据、用户、目标主机或密码组；断线重建后重新取值。TLS 终止代理前后是不同连接，不把前段值当后段通用凭据。","日志不保存导出值，只保存连接关联号、是否恢复、当前组和上层判定。标准规定的标签仅用于信道绑定；其他用途须遵循上层协议分配的标签和接口。[1][2][4]"]},
+    {"id":"limits","title":"6. 下一步：用真实应用协议验证换线","paragraphs":["最小扩展是选一个使用 tls-exporter 的真实应用协议：同连接正常认证、断线恢复后按新连接认证、在恢复连接交给应用一份旧连接的测试夹具。分别记录真实认证结果而非只比较字节。再独立覆盖代理终止、PSK-only 和 0-RTT，不能外推本实验结论。","单一 OpenSSL 构建、固定身份、无网络或跨库互通。本次没有测试证书签名迁移、客户端认证、性能或生产部署，也未评估攻击成本。"]}
+  ],
+  "sources": [
+    {"id":"1","title":"Channel Bindings for TLS 1.3","url":"https://www.rfc-editor.org/rfc/rfc9266.html#section-2","version":"RFC 9266 · 2022-07","note":"信道绑定标签、空上下文和长度。"},
+    {"id":"2","title":"TLS 1.3 · Exporters","url":"https://www.rfc-editor.org/rfc/rfc9846.html#section-7.5","version":"RFC 9846 · Standards Track","note":"当前 TLS 1.3 标准，替代 RFC 8446；普通与早期 exporter。"},
+    {"id":"3","title":"混合密钥交换组","url":"https://www.rfc-editor.org/rfc/rfc10024.html","version":"RFC 10024 · Standards Track","note":"X25519MLKEM768 与 IANA 组号 0x11EC。"},
+    {"id":"4","title":"OpenSSL TLS exporter API","url":"https://docs.openssl.org/3.5/man3/SSL_export_keying_material/","version":"OpenSSL 3.5 文档","note":"普通与 early API，TLS 1.3 的空上下文语义。"},
+    {"id":"5","title":"C 复测程序与 60 条记录","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-21","version":"2026-12-21 · OpenSSL 3.5.10","note":"包含两组、三路径、两次独立运行可复核的公开字段和比较结果。"}
+  ],
+  "revisions": [{"date":"2026-12-21","detail":"首次发布：完成经典与混合组的初始、恢复和重新建连对照。"}]
+}
