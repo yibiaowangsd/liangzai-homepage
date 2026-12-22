@@ -1,0 +1,39 @@
+{
+  "slug": "tls-certificate-signature-layers",
+  "date": "2026-12-22",
+  "updated": "2026-12-22",
+  "title": "后量子 CA 签了证书，TLS 握手就用了后量子签名吗？",
+  "subtitle": "固定混合密钥交换，用 40 条 TLS 连接拆开证书公钥、CA 签名和握手签名。",
+  "question": "资产清单把“证书签名算法是 ML-DSA”记为“服务端握手已用 ML-DSA”，这种判定会把哪些配置记错？",
+  "status": "进程内握手实测 · OpenSSL 3.5.10 · 40 条连接",
+  "tags": ["TLS 1.3","ML-DSA","X.509","身份认证"],
+  "summary": [
+    "会误记。ML-DSA CA 可以签发 P-256 叶子；实测证书签名是 ML-DSA-44，服务端 CertificateVerify 却是 ECDSA。反过来，经典 CA 签发 ML-DSA 叶子时，握手确实用 ML-DSA，但签发路径仍含经典签名。",
+    "固定 0x11EC 后，四种 CA × 叶子组合都在正确名称下完成 5 次握手，错误名称的 20 次在看到混合组后仍被拒绝。算法组不是身份校验结果。",
+    "验收应分列保存当前握手组、叶子 SPKI、验证链各签发边的签名算法、CertificateVerify 编号和身份校验结果，而非只保留一个 PQC=true。"
+  ],
+  "scope": "Debian 13.7 x86-64，OpenSSL 3.5.10；同进程 BIO pair 交换真实握手消息。根直接签发叶子，客户端预置指定根并核对 localhost。服务端单向认证，无会话恢复。未测复合证书、SM2、TLCP、证书中间链、真实网络、性能及跨实现互通。",
+  "process": [
+    {"title":"拆出相互独立的变量","detail":"参考 RFC 5280、RFC 9881 与 TLS 1.3，区分叶子公钥、颁发者签名和握手对当前私钥的证明；不同于此前有关 CA 预置及轮换的研究。"},
+    {"title":"固定混合组，交叉改变 CA 和叶子","detail":"每轮各生成 P-256 与 ML-DSA-44 CA、两种叶子，交叉签发四种证书。每种分别用正确与错误的主机名测试；重复五轮并用五套新密钥重跑比对 CSV。"},
+    {"title":"对照报文和通过验证的证书链","detail":"客户端回调提取 ServerHello 的组号和成功连接读到的 CertificateVerify 方案号；从已验证路径读取叶子的 SPKI OID 与证书签名 OID，同时要求双端握手完成且服务端能读到一个应用字节。"}
+  ],
+  "sections": [
+    {"id":"mechanism","title":"1. 同一张叶子证书，两个算法位置","paragraphs":["SPKI 描述叶子自己的公钥；证书 signatureAlgorithm 描述颁发者对 TBSCertificate 的签名。TLS CertificateVerify 是服务端用叶子私钥对本次握手作出的独立证明。三者所属对象不同，不要求用同一种算法。[1][2][3]","RFC 9881 为 ML-DSA-44 定义 OID 2.16.840.1.101.3.4.3.17；TLS 握手用另一套编号。工作组草案 -06 列出的 ML-DSA-44 编号是 0x0904，本实验也观察到该值；草案不是已发布 RFC。[2][4]"]},
+    {"id":"threat-model","title":"2. 观测目标：避免迁移验收误标","paragraphs":["固定实验信任锚和服务器名称；不使用系统默认根，不复现任何攻击。测试回答的是：哪些算法的证据能由当前成功连接给出？标签错误会让签发链升级、端点认证升级或保密迁移的完成度被混在一起。"]},
+    {"id":"results","title":"3. 实测：CA 和服务端握手签名可以不同","paragraphs":["四种配置均观察到 X25519MLKEM768（0x11EC），匹配名称时各 5/5 到达应用读。错误名称时四组各 0/5 到达应用读，验证代码均为 62；此时仍可观察到同一个组号。NEG 行不对未完成握手的 CertificateVerify 下结论。[5][6]"],"table":{"headers":["直接签发 CA","叶子 SPKI","叶子证书签名","服务端 CertificateVerify","正确名称可读"],"rows":[["P-256","P-256","ECDSA-SHA256","ECDSA P-256 0x0403","5/5"],["P-256","ML-DSA-44","ECDSA-SHA256","ML-DSA-44 0x0904","5/5"],["ML-DSA-44","P-256","ML-DSA-44","ECDSA P-256 0x0403","5/5"],["ML-DSA-44","ML-DSA-44","ML-DSA-44","ML-DSA-44 0x0904","5/5"]]}},
+    {"id":"comparison","title":"4. 两类混搭不能算作一张复合证书","paragraphs":["表中每张叶子只含一个公钥和一个颁发者签名。混合密钥交换、上下级分别使用不同签名、同一证书字段使用 Composite ML-DSA 编码，是三种不同概念。本实验不检验 RFC 10073 复合 OID、字段字节或两分量校验。[7]","若策略只要求端点本次持钥证明使用 ML-DSA，第二行满足这一单项观察；若还要求签发边使用 ML-DSA，第二行不满足。第三行则相反。该判断不替代部署策略、完整链或信任锚审计。"]},
+    {"id":"implementation","title":"5. 资产盘点和上线验收分开记","bullets":["证书样本记录 SPKI 的算法和参数、实际选择的证书链及每条签发边；P-256 不能仅从通用的 id-ecPublicKey OID 推出。","连接记录保留本次 ServerHello、CertificateVerify 方案、链验证、名称验证和应用层结果。不能用静态证书 OID 代替一次实际握手，也不能用客户端支持列表代替服务端所选方案。","告警区分混合交换已验证、端点签名已验证、证书路径已验证、路径算法满足迁移策略；未观察到的证据记未知，不折成一个布尔值。"]},
+    {"id":"limits","title":"6. 下一轮把路径变化纳入矩阵","paragraphs":["本次根直接签发，不比较备用中间 CA、交叉签发或不同验证器选择的链。下一轮在固定叶子与握手签名的前提下，让验证器在两条合法链之间选择，逐条记录实际使用的签发边；再将 RFC 10073 复合证书单列为格式和互通测试。","本次只代表 OpenSSL 3.5.10 的指定本地路径，不是浏览器或国产协议栈的兼容性结论，也没有测量认证成本。"]}
+  ],
+  "sources": [
+    {"id":"1","title":"X.509 PKI Certificate Profile","url":"https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1","version":"RFC 5280 · 2008-05","note":"证书主体公钥、颁发者签名和字段语义。"},
+    {"id":"2","title":"ML-DSA Algorithm Identifiers in X.509","url":"https://www.rfc-editor.org/rfc/rfc9881.html","version":"RFC 9881 · Standards Track","note":"纯 ML-DSA 公钥和证书签名的算法标识。"},
+    {"id":"3","title":"TLS 1.3 CertificateVerify","url":"https://www.rfc-editor.org/rfc/rfc9846.html#section-4.4.3","version":"RFC 9846 · Standards Track","note":"握手签名证明与证书的关系。"},
+    {"id":"4","title":"Use of ML-DSA in TLS 1.3","url":"https://datatracker.ietf.org/doc/html/draft-ietf-tls-mldsa-06","version":"TLS 工作组草案 -06","note":"纯 ML-DSA 的 TLS SignatureScheme 与编号。"},
+    {"id":"5","title":"PQ/T Hybrid Key Agreement Mechanisms for TLS 1.3","url":"https://www.rfc-editor.org/rfc/rfc10024.html","version":"RFC 10024 · Standards Track","note":"X25519MLKEM768 密钥交换组 0x11EC。"},
+    {"id":"6","title":"复现程序、环境与 40 条记录","url":"https://github.com/yibiaowangsd/liangzai-homepage/tree/main/research/experiments/2026-12-22","version":"2026-12-22 · OpenSSL 3.5.10","note":"原始握手和证书观测；CSV 不含密钥。"},
+    {"id":"7","title":"Composite ML-DSA in X.509 PKI","url":"https://www.rfc-editor.org/rfc/rfc10073.html","version":"RFC 10073 · Standards Track","note":"对照复合公钥与签名字段；本文未测复合格式。"}
+  ],
+  "revisions": [{"date":"2026-12-22","detail":"首次发布：记录四种根和叶组合，以及正确与错误名称的五轮实测。"}]
+}
