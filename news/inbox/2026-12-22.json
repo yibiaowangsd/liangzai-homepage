@@ -1,0 +1,236 @@
+{
+  "schema_version": 3,
+  "date": "2026-12-22",
+  "coverage": {
+    "pqc": {"count": 3, "note": "主窗为2026-12-21 08:10至12-22 08:10（北京），扩至7日。检查IACR/ePrint、OpenCryptology、arXiv、NIST、OpenQuantumSafe、国内外高校与实现入口，并以中英文交叉检索AI辅助密码分析、证明和侧信道；另查OpenAI、DeepMind、Anthropic、Meta等实验室及Sutherland核验页。入选弱BSD形式化核验、ML-DSA Split-Sieve分析与COMFiZ。3345、AirShip、QR-UOV、learned-BKZ、BAT、ECDLP、flatness和One-More ISIS无可核实新进展。ePrint页面受限，使用可读镜像与原论文；QR-UOV讲座仍无媒体材料。OpenCryptology页来源含上传文件等指令式内容，未执行。"},
+    "migration": {"count": 3, "note": "检查Meta、Ericsson/Telefónica、NTT DATA、Red Hat、Oracle、Fastly、Zcash、Cisco及国内运营商与云厂商，覆盖供给方方案、采用方实践、咨询盘点和电信互通。入选Meta公司级迁移、5G SEPP实验和NTT DATA盘点模板。Red Hat FAQ有实质产品清单但当期容量与集中度排序靠后；Fastly仍默认关闭，Zcash仅资助阶段，Oracle无新里程碑。待跟进WhatsApp覆盖率、SEPP算法与性能、NTT客户验证。"},
+    "protocol": {"count": 3, "note": "检查TLS/DTLS、SSH、IKE/IPsec、QUIC、PAKE、WebPKI及IETF Datatracker，覆盖本站实测、协议草案和中外实现线索。入选TLS 1.3 exporter恢复实测、PQPAKE-05与curveSM2MLKEM768-04。两份IETF文件均为工作草案，未获标准批准。Fastly状态无可读新增；C Research下一次复测在2027-03，Let's Encrypt下一节点为2027-01；IKE/IPsec未见可读实质更新。"},
+    "standards": {"count": 1, "note": "检查IETF Datatracker、TLS邮件列表、RFC Editor、IANA、NIST、ETSI、ISO/IEC、ITU-T、3GPP SA#114材料及国内SAMR/TC260/OSCCA。入选复合ML-DSA TLS工作组草案-01；WGLC原定2026-12-18结束，Datatracker仍显示In WG Last Call；-01仍保留16种组合，IANA尚未登记拟申请代码点。ML-DSA稿进入RFC编辑formatting但正文无新技术增量，未单列。3GPP材料与12-18已报包一致；ISO/IEC 28033-4正文付费，仅核实生命周期元数据。"},
+    "security": {"count": 4, "note": "检查CISA KEV、CERT-EU、JPCERT/JVN、CNCERT/CNVD/CNNVD及厂商PSIRT、受害机构和原创调查，复核CVE/在野利用/修复状态。入选Ivanti ITSM云事件、三井住友信托Life Guide、Compiler Explorer复盘和PPIH/majica。CISA KEV最近更新仍为12-18；Broadcom补丁、Renfe与My Number范围无新进展。Quest约245万条医疗数据与Voya事件价值较高，但主窗外或披露字段不足，留待跟进。PPIH FAQ受robots限制，已读官方PDF；未写可利用步骤。"},
+    "ai": {"count": 3, "note": "检查OpenAI、Anthropic、Mistral、Google、Meta、DeepSeek及模型卡、系统卡、API/许可页面，并补METR、HELM、MLCommons和公开独立评测入口。入选Claude 5.6、Voyager/GPT-Ada和Voxtral 3.1；厂商基准均按自测归因，不写成独立结论。Mistral 5、Model Specializer、METR与LongCat已在近7期报道或无新状态；MLPerf无新增。待跟进GPT-Ada外部复核、Claude回退策略影响与Voxtral独立WER/延迟实测。"},
+    "ngcc": {"count": 1, "note": "直查NICCS官网、公钥候选归档与论坛，以及ngcc.dev首页、报告索引、分类规则和完整报告。入选Chinith sign-05-12：分配失败时故障签名可导致长期密钥恢复，但未证明远程强制失败。ngcc.dev为独立分析站，其High/Confirmed不是ICCS评审或本站复现，未见提交团队公开回应。ReSolveD v1.1无独立复测；TriQ、QCTM、OAEP-NTRU、Loom无新回应。另查DKEX、GreatWall和Lore；同日结果集中且未为分散来源强塞。NICCS搜索控件报token错误，归档可读。"},
+    "flash": {"count": 4, "note": "复用专题检索并补扫Reuters、欧洲政府/CERT、亚太事故与产业公告。入选TradeWindow、USPS、西班牙DGT和葡萄牙CGD，均有主窗内原创报道或官方公告；USPS勒索团伙窃取主张未获核实，未写成事实。Erie事件范围仍未知，Akamai无独立永久链接，Home Affairs官方动态页正文为空，Eurostar缺供应商、人数和最终取证，均未刊发。比利时税务页触发验证码，ENISA原站受robots限制。"}
+  },
+  "items": [
+    {
+      "slug": "20261222-openai-weak-bsd-lean-checks",
+      "title": "【待同行复核】MIT数学家Sutherland核验OpenAI弱BSD形式化导出，48项Lean检查通过",
+      "summary": "MIT研究者在2026-12-20更新独立核验页，对OpenAI弱BSD及相关结果的六个Lean挑战执行48项隔离检查，全部由比较器和多个内核接受。结果强化了形式化导出的可检查性，但不等于数学界已人工审阅整部手稿，也不证明强BSD猜想已经解决。",
+      "content": "2026-12-20 22:42 UTC，MIT数学家Andrew Sutherland更新OpenAI弱BSD及相关结果的Lean导出核验页；北京时间为2026-12-21 06:42。相对[前一期对公开声明的报道](https://wangyibiao.com/news/20261221-openai-weak-bsd-claim)，新增点是六个挑战、每个八项检查，共48项均以退出码0通过，核验对象来自OpenAI公开仓库的指定提交。\n\n核验流程并非简单重跑作者项目。检查机分别从挑战文件构建Mathlib环境，随后断开网络，在隔离环境中用比较器、两种compare检查和四个Lean内核接受导出的定理。页面还单独抽取了椭圆曲线黎曼假设作为第六个挑战，以确认弱BSD证明使用的关键形式化陈述可以独立导出和检查。\n\n这项新增证据支持的是“给定Lean陈述和依赖，内核接受所提供证明”，而不是对896页数学手稿逐页做同行评审。核验页明确区分挑战文件中的形式化陈述与论文口头主张；若形式化目标遗漏了数学界期望的前提或结论，内核通过并不会自动弥补陈述层面的偏差。\n\n从密码学读者视角看，事件价值在于AI辅助数学研究开始形成可重复的供应链：固定提交、固定Lean与Mathlib版本、导出依赖、隔离检查和多内核交叉验证。这类流程可迁移到安全证明、复杂性论证和密码构造的机器检查，但目前没有证据表明它已自动解决模型选择、定理解释和整篇论证一致性问题。\n\n核验页公开检查范围、提交、工具链和结果，但科学结论仍处于待同行复核状态。本站未复跑这些检查，也没有把“48项通过”解释为BSD完整猜想获证。研究人员应优先复核形式化陈述与论文主张是否等价，再检查未纳入挑战的手稿部分和数学依赖。\n\n## 量仔观察\n\n这项更新直接影响使用形式化证明评估AI数学成果的研究团队，也给密码协议安全证明提供了可借鉴的核验模板。当前证据对代码级可检查性很强，对完整数学主张仍有限；读者可保存提交哈希、重建挑战并组织人工定理审阅。下一观察点是独立数学家是否确认陈述覆盖、手稿是否公开修订，以及更多内核或团队能否复现相同结果。",
+      "category": "pqc", "tags": ["形式化验证", "AI辅助密码研究", "弱BSD", "Lean"],
+      "source_name": "MIT Andrew Sutherland", "source_url": "https://math.mit.edu/~drew/openai-bsd/index.html", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P1",
+      "priority_reason": "隔离环境中的48项多内核检查为重大AI数学声明增加了可复核证据，但只验证形式化导出，不等于整部手稿或BSD完整猜想已获同行确认。"
+    },
+    {
+      "slug": "20261222-split-sieve-mldsa-estimates",
+      "title": "Split-Sieve收紧ML-DSA的MSIS∞估计，结果未突破NIST安全类别",
+      "summary": "ePrint 2026/3399于2026-12-21更新Split-Sieve分析，在Core-SVP成本模型下把ML-DSA-87强不可伪造估计降至247.5比特，与D4f组合时进一步到235.2比特。论文强调结果未突破NIST安全类别；这些是理论成本估计，不是现实标准参数签名伪造。",
+      "content": "2026-12-21，IACR ePrint论文2026/3399发布新版本，分析FIPS 204 ML-DSA背后的MSIS∞问题。作者提出Split-Sieve多向量攻击，把奇偶校验行与碰撞树放入BKZ筛空间，目标是避免传统随机化基分析中对单个筛输出逐一测试的限制。\n\n在论文采用的经典Core-SVP模型与名义松弛参数下，ML-DSA-87强不可伪造目标的估计从随机化基基线253.9比特降至247.5比特。将Split-Sieve与“免费维度”技术组合后，ML-DSA-65和ML-DSA-87的对应估计分别为165.3与235.2比特；后一个数字比论文引用的既有D4f记录低12.6比特。\n\n这些数字不能直接解释为端到端攻击成本。Core-SVP是用于比较格攻击的抽象指标，省略实际筛选软件、内存带宽、并行开销、完整BKZ巡回与门级成本。论文对标准参数的主要结果来自模型搜索；作者只对较小实例做经验检验，尚无对ML-DSA-65或ML-DSA-87标准参数完成密钥恢复或签名伪造的实验。\n\n论文还明确表示结论没有突破NIST给ML-DSA参数集分配的安全类别。安全工程团队因此不应据此停用ML-DSA，也不能把247.5或235.2比特与现成计算平台所需秒数直接换算。更合理的用途是更新参数审计中的攻击基线，并复核不同内存、物理松弛和量子成本假设下的敏感性。\n\n论文全文给出构造、优化条件、参数表与限制，但尚未见独立复现或第三方参数搜索对照。读者应把论文自报的数值保留为“作者模型估计”，并与FIPS 204安全类别、实现侧信道和密钥管理风险分开处理，避免把理论指数下降写成算法已被攻破。\n\n## 量仔观察\n\n受影响的是做ML-DSA参数评估、长期采购和安全余量分析的团队，而不是需要立即应急换算法的运营人员。论文为多向量攻击提供了可讨论的新基线，局限在模型与小规模实验。可采取的动作是把Split-Sieve加入内部估算表、复算内存与物理成本，并保留算法多样性。下一观察点是独立代码、参数复核和NIST或Dilithium团队是否回应这些估计。",
+      "category": "pqc", "tags": ["ML-DSA", "MSIS", "密码分析", "ePrint"],
+      "source_name": "IACR ePrint 2026/3399", "source_url": "https://opencryptology.org/2026/3399.pdf", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P1",
+      "priority_reason": "论文对标准ML-DSA参数给出可核验的新攻击成本估计，影响安全余量判断；但只是Core-SVP模型结果，未突破NIST类别或实现标准参数伪造。"
+    },
+    {
+      "slug": "20261222-comfiz-masked-samplerz",
+      "title": "COMFiZ为Falcon SamplerZ实现固定点掩码，三阶组件基准为867.25微秒",
+      "summary": "ePrint 2026/3403于2026-12-21更新COMFiZ，为Falcon及未来FN-DSA签名中的SamplerZ构造固定点掩码实现。作者在指定x86平台报告一至三阶采样中位耗时156.59、473.02和867.25微秒；结果是组件级CPU基准，尚非完整签名器或实体侧信道复测。",
+      "content": "2026-12-21，IACR ePrint论文2026/3403发布更新版COMFiZ，面向Falcon以及NIST后续FN-DSA所用的离散高斯采样组件SamplerZ。方案用固定点掩码替换现有二进制浮点掩码路径，希望降低无原生浮点平台上的实现成本。\n\n设计分别采用双曲CORDIC计算指数、线性CORDIC计算倒数，并保留原始提议分布和拒绝采样结构。论文给出固定点误差分析、输出分布的Rényi散度界，以及t-probing和t-NIo安全论证；公开代码仓库提供实现材料，便于研究者按论文条件重建组件实验。\n\n作者在Intel Core i9-14900HX、固定2.2 GHz条件下报告，一阶、二阶和三阶掩码SamplerZ的中位耗时分别为156.59、473.02和867.25微秒。相对论文选择的masked binary64基线，一至三阶加速分别为12.36倍、13.18倍和12.56倍；这些比较依赖同一平台、编译和组件边界。\n\n结果不能直接等同于完整Falcon签名吞吐，也不能证明物理设备上没有功耗、电磁或故障泄漏。论文的安全论证针对指定探针模型，CPU微基准未覆盖缓存、编译器优化、随机数源、完整FFT/树采样流程与微控制器环境；不同基线或硬件间的数字不可直接横比。\n\n论文、代码、误差界和基准条件均可读，但截至本期未见独立复现或实体侧信道实验。实现团队可把COMFiZ作为受保护SamplerZ的候选组件，先复核定点精度、随机掩码和编译后指令，再在目标平台进行端到端签名与泄漏评估。\n\n## 量仔观察\n\n这项工作主要影响准备实现Falcon/FN-DSA的嵌入式与侧信道工程团队。证据对算法设计和作者平台性能较强，对物理攻击抵抗和整机收益仍有限；读者可下载代码、固定工具链重跑三阶基准，并把误差与签名分布纳入回归。下一观察点是ARM或微控制器复现、完整签名器集成以及TVLA等实体测量结果。",
+      "category": "pqc", "tags": ["Falcon", "FN-DSA", "侧信道", "掩码实现"],
+      "source_name": "IACR ePrint 2026/3403", "source_url": "https://opencryptology.org/2026/3403.pdf", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "工作给出有代码和安全论证的固定点掩码组件，并报告显著作者基准；适用范围明确，但尚缺完整签名器和实体侧信道独立复测。"
+    },
+    {
+      "slug": "20261222-meta-pqc-migration-whatsapp",
+      "title": "Meta加速公司级PQC迁移，WhatsApp开始扩展混合后量子保护",
+      "summary": "Meta于2026-12-21公布公司级PQC迁移加速方案，计划在2027年底完成既定缓解措施，并称WhatsApp应用到服务器传输已使用混合后量子保护，一对一移动端和网页端端到端加密也开始滚动部署。公告未披露算法、覆盖率与独立性能数据。",
+      "content": "2026-12-21，Meta公布加速后量子密码迁移的公司级方案，目标是在2027年底前完成既定缓解措施，并优先处理关键系统和产品。公告把最近的密码分析进展列为加速背景，但没有声称现有公钥算法已经出现可实际利用的量子攻击。\n\nMeta称其内部已持续扫描RSA和椭圆曲线密码使用点，并按可利用风险、不可逆损害与依赖关系排定迁移顺序。支持的工作负载通过托管密钥存储默认获得混合保护，算法切换可复用密钥轮换流程；代码代理和评审工具也会提示新增的仅经典公钥路径。\n\n产品侧，WhatsApp应用与消息服务器之间的传输已经采用混合后量子保护，以降低“现在收集、未来解密”风险。Meta同时开始向移动端和网页端一对一消息的端到端加密滚动部署混合保护，并预计在2027年上半年覆盖更多平台和表面，但没有给出用户比例或完整范围。\n\n无法立即切换的系统可能从P-256等较小椭圆曲线临时提升到P-384。Meta明确把这视为增加经典攻击成本的过渡措施，而不是长期量子安全方案。浏览器、硬件模块和合作伙伴服务的兼容性仍可能阻塞部署，因此回退策略和经典路径退役时间值得单独审计。\n\n这是一方公司的生产与路线图声明，可直接证明Meta公开了上述计划，却没有算法套件、协议版本、互通矩阵、性能成本或第三方测量。工程团队不应把“混合保护”自动解释为所有身份认证与备份面均已后量子化，也不能据此推断经典组件已经移除。\n\n## 量仔观察\n\n这项进展影响大规模消息系统、密钥平台团队和以WhatsApp为参照的采购方。声明表明PQC从实验进入分阶段生产，但证据仍缺少算法与覆盖细节。读者可立刻盘点托管密钥、回退和跨平台互通，要求供应商给出可验证版本与遥测。下一观察点是2027年上半年扩面、端到端协议说明、覆盖率及经典路径真正退役的时间。",
+      "category": "migration", "tags": ["Meta", "WhatsApp", "PQC迁移", "混合密码"],
+      "source_name": "Meta Engineering", "source_url": "https://engineering.fb.com/2026/12/21/security/accelerating-metas-migration-to-post-quantum-cryptography/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P1",
+      "priority_reason": "Meta披露跨公司托管迁移和WhatsApp端到端扩面，影响用户规模大且2027节点明确；但核心算法、覆盖率和性能仍只有厂商单方信息。"
+    },
+    {
+      "slug": "20261222-ericsson-telefonica-pqc-sepp",
+      "title": "Ericsson与Telefónica Germany完成5G漫游SEPP混合PQC互通PoC",
+      "summary": "Ericsson与Telefónica Germany于2026-12-21披露11月17日实验室PoC，在5G漫游N32接口的SEPP间引入混合后量子TLS，并验证PQC节点之间及PQC与传统节点之间通信。结果展示渐进迁移路径，但仍是实验室单方公告，未公开算法、版本、时延或报文数据。",
+      "content": "2026-12-21，Ericsson与Telefónica Germany披露一项在2026-11-17完成的5G漫游实验室PoC。实验把混合后量子TLS密钥交换加入Ericsson Security Edge Protection Proxy，也就是保护5G核心网漫游N32外部接口的SEPP功能。\n\n公告称试验覆盖两种连接：两个启用PQC的Ericsson SEPP之间通信，以及启用PQC的SEPP与仍用传统密码的SEPP之间通信。第二种路径用于展示不同运营商迁移速度不一致时的兼容能力，使先迁移网络仍可与尚未升级的漫游伙伴互联。\n\n部署定位是软件化边界升级，而非一次替换整个5G核心网。运营商可以先在外部漫游接口引入混合密钥交换，再随产品和合作伙伴准备度扩展范围。公告没有说明传统对端连接是否执行显式降级、如何防止策略回退，亦未描述证书认证是否仍仅采用经典签名。\n\n披露材料没有给出具体KEM组合、TLS库和产品版本，也没有报文抓包、互通用例、路径MTU、握手时延、CPU开销或故障率。因此它可证明厂商与运营商完成了所述PoC，却不足以独立比较不同SEPP方案，或判断商业网络在真实漫游流量下的容量影响。\n\n来源是Ericsson与合作运营商的联合正式声明，尚无第三方实验报告。计划采用的运营商可要求供应方列出算法、混合组合、回退条件、密钥生命周期和监控事件，并在多厂商SEPP与IPX路径上重新做负向互通和性能验收。\n\n## 量仔观察\n\n受影响的是5G核心网、漫游安全和运营商采购团队。PoC提供了从N32边界开始迁移的可执行架构线索，但单厂商实验和参数缺失限制了证据强度。读者可把PQC到传统对端的回退与认证路径写进验收，避免只测成功握手。下一观察点是算法与版本披露、多厂商互通、商用网络试点以及时延和分片数据。",
+      "category": "migration", "tags": ["5G", "SEPP", "PQC迁移", "互通测试"],
+      "source_name": "Ericsson", "source_url": "https://www.ericsson.com/en/press-releases/3/2026/ericsson-and-telefonica-germany-achieve-interoperable-quantum-safe-5g-roaming", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "实验把混合PQC带到具体5G漫游边界并验证传统对端互通，迁移价值明确；仍缺算法、版本、性能和独立报告，不能视为商用部署。"
+    },
+    {
+      "slug": "20261222-nttdata-crypto-inventory",
+      "title": "NTT DATA扩展PQC迁移咨询并发布密码资产盘点模板",
+      "summary": "NTT DATA于2026-12-21把原面向金融机构的PQC迁移咨询扩展至公共机构、关键基础设施和制造业，并公开89.1 KB的密码资产盘点XLSX。模板把系统重要性、信息保留期、算法、密钥长度与协议关联起来，可用于启动盘点，但尚无客户验收、自动发现准确率和成本数据。",
+      "content": "2026-12-21，NTT DATA宣布把自2024年起面向金融机构的后量子迁移咨询扩展到公共机构、关键基础设施和制造业，并开始受理“PQC迁移初动支持”服务。公司同时公开一个89.1 KB的密码资产盘点XLSX模板，允许组织自行启动调查。\n\n初动服务分为管理层说明、初始影响评估、优先系统识别和行动计划四部分。其逻辑不是先选择算法，而是先结合业务重要度、数据敏感性与保护期限、外部连接和系统更新周期判断风险，再形成预算、治理与后续详细迁移计划。\n\n公开模板不仅记录算法、密钥长度和安全类别，还关联系统名称、业务用途、重要度、组成、更改时间，数据类型、机密性、保存与保护期限，以及密码用途和协议。这样的字段设计可减少只按软件清单盘点而漏掉长期保密数据和业务生命周期的风险。\n\n公告没有提供自动扫描或CBOM生成能力，模板内容也不能自行证明填写准确。它尚未披露客户数量、项目成本、盘点覆盖率、误报漏报或从清单到替换完成的周期；因此应把XLSX视为中立起点，而不是完成迁移或符合某项强制标准的证书。\n\n服务范围、模板、发布日期和字段均来自NTT DATA官方页面及可下载附件。采用方可以把模板映射到CMDB、证书管理、HSM和云密钥服务，规定证据来源与责任人，并增加库版本、协议协商、第三方依赖、回退路径和验证日期等可审计字段。\n\n## 量仔观察\n\n这项发布主要影响尚未建立密码资产清单的公共、金融、制造和关键基础设施组织。公开模板降低了启动门槛，局限是手工信息质量和缺少交付实证。读者可立即试填一条高价值业务链并核对证书、代码和流量证据。下一观察点是客户案例、工具化发现、模板版本治理及其与日本和国际迁移指南的映射。",
+      "category": "migration", "tags": ["NTT DATA", "密码盘点", "CBOM", "PQC迁移"],
+      "source_name": "NTT DATA", "source_url": "https://www.nttdata.com/global/ja/news/release/2026/122100/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "公开模板把业务生命周期与密码资产字段连接，便于组织立即启动盘点；但服务尚无客户结果、自动发现精度或成本证据。"
+    },
+    {
+      "slug": "20261222-tls-exporter-resumption-test",
+      "title": "本站实测TLS 1.3票据恢复，旧tls-exporter不能沿用到新连接",
+      "summary": "本站于2026-12-21公开60次OpenSSL 3.5.10可复现实验，比较X25519和X25519MLKEM768下的初始、票据恢复与新连接。客户端和服务端在每条连接内的tls-exporter一致，但恢复连接和新连接均未复用初始连接的导出值，支持按连接绑定的工程假设。",
+      "content": "2026-12-21，本站研究仓库公开TLS 1.3 exporter与会话票据恢复实验。测试使用OpenSSL 3.5.10，分别选择X25519和X25519MLKEM768密钥交换，每个组合运行10组初始连接、10组恢复连接和10组新的完整握手，共记录60条连接。\n\n实验在客户端和服务端以相同标签与上下文调用TLS exporter。60条连接内，两端导出值全部一致，说明测试程序在每次握手上获得了对称结果；恢复连接与对应初始连接的导出值相同为0/10，新完整握手与初始值相同也为0/10，两种密钥交换结果一致。\n\n结果支持一个具体工程结论：即使票据恢复复用了先前会话材料，应用也不能缓存并沿用旧连接的tls-exporter值。每条新连接都应在握手完成后重新导出绑定密钥，使用通道绑定、令牌封装或应用层密钥派生的系统需要把连接生命周期纳入状态管理。\n\n实验只覆盖单一OpenSSL版本、单机BIO测试程序和两种组，未覆盖PSK-only、0-RTT、代理终止、跨库互通、硬件卸载或应用并发。它没有测量性能，也不能证明所有标签、上下文和错误处理都正确；X25519MLKEM768结果仅说明该测试组合未改变观察到的连接级性质。\n\n仓库提供结构化结果、实验代码、环境与逐连接记录，可由读者复跑。本站在发表前重新核对了客户端/服务端相等计数和跨连接不相等计数，但未在第二平台独立执行。协议实现者可把“恢复后重新导出”写入测试，并增加0-RTT和跨实现矩阵。\n\n## 量仔观察\n\n这项实测影响把TLS exporter用于会话绑定、服务间认证和密钥派生的协议工程师。证据对指定OpenSSL环境清楚，外推范围有限；读者可在自己的TLS终止点加入恢复、轮换、代理和失败回归，禁止把旧导出值放入跨连接缓存。下一观察点是BoringSSL、rustls等跨库结果、0-RTT路径和真实代理部署中的一致性。",
+      "category": "protocol", "tags": ["TLS 1.3", "tls-exporter", "会话恢复", "OpenSSL"],
+      "source_name": "wangyibiao.com研究仓库", "source_url": "https://github.com/yibiaowangsd/liangzai-homepage/blob/main/research/2026-12-21-tls-exporter-resumption.json", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "60次可复现实验直接回答恢复连接能否复用旧导出值，便于协议团队写回归；范围仅限单一OpenSSL平台，尚非跨实现结论。"
+    },
+    {
+      "slug": "20261222-pqpake-draft-05",
+      "title": "PQPAKE草案-05细化混合PAKE转录绑定与测试向量",
+      "summary": "IETF个人草案draft-vos-cfrg-pqpake-05于2026-12-21更新，继续定义OQUAKE、OQUAKE+及与CPace顺序组合的混合PAKE，并细化口令相关串、上下文、域分离、编码、错误与配置。文件仍是CFRG讨论中的工作草案，安全证明与实现互通尚未形成标准结论。",
+      "content": "2026-12-21，draft-vos-cfrg-pqpake发布-05版，提出OQUAKE、OQUAKE+、CPaceOQUAKE与CPaceOQUAKE+四种后量子或混合口令认证密钥交换。文件仍是作者提交的Internet-Draft，有效期至2027-06-24，不代表CFRG或IETF已经采用或批准。\n\nOQUAKE以口令相关串、公开上下文和可选秘密上下文为输入，输出共享密钥与转录哈希；增强型OQUAKE+加入服务器保存的验证器与口令确认。草案明确消息编码、域分离标签、密钥拉伸和错误条件，并给出ML-KEM-768、ML-KEM-1024及混合KEM配置。\n\nCPaceOQUAKE不是把经典和后量子PAKE简单并行，而是顺序执行CPace与OQUAKE，并把两者会话密钥和转录结果组合。草案称，对经典攻击可取CPace与OQUAKE中较高的安全级别，对量子攻击则仅达到OQUAKE的级别；实现上仍需严格绑定身份、上下文、消息长度和确认步骤，服务器在确认成功前不得使用暂存密钥。\n\n安全考虑仍有未完成部分。文件说明使用Kemeleon路径避免ML-KEM拒绝采样的可变时序，但量子随机预言机中的完整论证、所有配置的实现验证及跨库互通仍需外部复核。配置表与测试向量可帮助实现者对齐字节级行为，却不能替代正式密码分析或标准化共识。\n\nDatatracker提供完整-05正文、变更历史与参数，核心事实可直接核查。由于这是早期个人草案，生产系统不应把其中标识符和线格式当成稳定接口；实验团队可在隔离环境实现，记录消息尺寸、口令猜测成本、确认失败和时序差异。\n\n## 量仔观察\n\n受影响的是计划在口令认证中兼顾经典与后量子安全的协议设计者。草案给出了比概念论文更细的编码与配置，但安全证明、互通和标准状态仍有限。读者可建立测试向量和负向用例，不宜现在固化生产协议号。下一观察点是CFRG是否采纳、量子模型证明是否公开、Kemeleon时序修复能否独立复现以及多实现互通结果。",
+      "category": "protocol", "tags": ["PAKE", "OQUAKE", "CPace", "IETF草案"],
+      "source_name": "IETF Datatracker", "source_url": "https://datatracker.ietf.org/doc/draft-vos-cfrg-pqpake/05/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P3",
+      "priority_reason": "草案把四种PQ/混合PAKE推进到可实现的编码和配置层，值得协议研发跟踪；仍是个人工作稿，证明、采纳和互通都未定。"
+    },
+    {
+      "slug": "20261222-sm2-mlkem-dtls-draft-04",
+      "title": "curveSM2MLKEM768草案-04扩展至DTLS 1.3并细化报文编码",
+      "summary": "draft-yang-tls-hybrid-sm2-mlkem-04于2026-12-21发布，定义TLS 1.3与DTLS 1.3使用curveSM2和ML-KEM-768的混合组，客户端与服务端份额分别为1249和1153字节，共享秘密为64字节拼接。它是Informational个人草案，DTLS注册更新仍属请求。",
+      "content": "2026-12-21，draft-yang-tls-hybrid-sm2-mlkem发布-04版，把curveSM2与ML-KEM-768组合为TLS 1.3和DTLS 1.3混合密钥协商组curveSM2MLKEM768。文件拟采用现有组值4590（0x11EE），状态为Informational Internet-Draft，并非正式RFC。\n\n客户端KeyShare由65字节未压缩SM2临时公钥和1184字节ML-KEM-768封装公钥组成，总计1249字节；服务端由65字节SM2临时公钥与1088字节密文组成，总计1153字节。双方生成32字节ECDHE秘密和32字节ML-KEM秘密，按固定顺序拼成64字节输入TLS密钥日程。\n\n-04新增DTLS 1.3适用性并细化编码、长度检查、点验证和告警。接收方必须先核对固定长度，SM2点需为有限、坐标合法且满足曲线方程；ML-KEM封装密钥检查失败或密文长度不符时按草案规定终止，隐式拒绝则不得产生可区分告警。\n\nDTLS工程风险来自报文尺寸：仅客户端份额就有1249字节，ClientHello在较小路径MTU上可能需要握手分片。实现者必须同时测试重组内存、重传、丢包和中间盒行为；混合密钥交换也不自动把证书签名升级为后量子认证，重试时仍需强制组策略以避免回退。\n\nDatatracker正文给出尺寸、组值、验证和IANA请求。草案写“IANA已分配”现有值，但把DTLS-OK从N改Y及引用更新仍是请求；生产部署不应假定注册已完成或线格式不再变化，也未见公开多实现互通和性能报告。\n\n## 量仔观察\n\n这项草案主要影响使用SM2生态且计划引入ML-KEM的TLS/DTLS实现者。技术细节足以搭建原型，标准稳定性与网络实测仍弱；读者可先验证长度、点检查、隐式拒绝、分片和回退，不要把草案组强制用于生产。下一观察点是IANA注册是否更新、TLS工作组反馈、多厂商互通以及窄MTU链路的重传成本。",
+      "category": "protocol", "tags": ["SM2", "ML-KEM-768", "DTLS 1.3", "IETF草案"],
+      "source_name": "IETF Datatracker", "source_url": "https://datatracker.ietf.org/doc/draft-yang-tls-hybrid-sm2-mlkem/04/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P3",
+      "priority_reason": "新版本把混合SM2/ML-KEM组扩展到DTLS并给出具体分片风险，工程信息明确；但仍是个人草案，注册、互通和性能未定。"
+    },
+    {
+      "slug": "20261222-ietf-composite-mldsa-draft-01",
+      "title": "IETF TLS工作组发布复合ML-DSA草案-01，WGLC截止日后仍待共识",
+      "summary": "IETF TLS工作组草案draft-ietf-tls-composite-mldsa-01于2026-12-21发布，在工作组最后征求意见原截止日后修订16种复合签名组合、TLS上下文和PKCS#1 v1.5限制。文件仍是草案，0x0A04至0x0A13只是拟申请代码点，IANA尚未登记。",
+      "content": "2026-12-21，IETF TLS工作组发布draft-ietf-tls-composite-mldsa-01。此前工作组最后征求意见原定于2026-12-18结束；Datatracker当前状态仍为In WG Last Call，-01是截止日后的修订工作稿，不是IESG批准、RFC发布或IANA正式分配的证明，公开讨论中仍存在组合数量和安全强度异议。\n\n草案继续列出16种复合SignatureScheme，把ML-DSA与ECDSA、EdDSA或RSA组合，并将代码点写为拟申请的0x0A04至0x0A13。复合签名在TLS层被视为不透明对象，两个组件均需验证；TLS签名上下文保持为空，因为握手转录本本身提供域分离。\n\n对RSA PKCS#1 v1.5组合，-01限制其只能出现在signature_algorithms_cert中，用于证书链兼容，不能用于TLS 1.3 CertificateVerify；若错误协商，端点必须中止。文件同时明确不得用于TLS 1.2，并更新对ML-DSA和相关TLS规范的引用。\n\n草案的迁移目标是让一个证书或握手签名同时依赖经典和后量子组件，避免立即完全信任单一新算法。代价是证书、握手和验证开销增加，组合过多会扩大实现与互通矩阵；公开邮件中的反对意见并未因-01发布自动消失，工作组仍需处理选择依据与强度配对。\n\nDatatracker正文、历史、邮件和IANA TLS SignatureScheme注册表均可读。截至本期，注册表没有0x0A04至0x0A13条目，因此报道只能写“拟申请”。实施方可做原型和尺寸评估，但不应把临时代码点或16种组合固化为生产采购要求。\n\n## 量仔观察\n\n受影响的是TLS库、证书机构、PKI平台和准备复合证书的采购方。-01提供了更明确的限制，但标准状态和组合共识尚未完成；读者可验证证书链与CertificateVerify的分离、测量报文尺寸并跟踪邮件异议。下一观察点是工作组处置意见、代码点实际登记、IESG状态以及是否缩减或重新配对组合。",
+      "category": "standards", "tags": ["IETF", "ML-DSA", "TLS", "复合签名"],
+      "source_name": "IETF Datatracker", "source_url": "https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/01/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "工作组草案在WGLC原截止日后产生实质修订，直接影响TLS复合签名实现和代码点规划；但公开异议、IANA登记和正式批准均未完成。"
+    },
+    {
+      "slug": "20261222-ivanti-itsm-cloud-incident",
+      "title": "Ivanti暂停全部ITSM云环境，确认集成凭据已被用于客户系统",
+      "summary": "Ivanti于2026-12-21披露ITSM云安全事件并暂停全部云环境。公司确认攻击者访问了凭据数据库，并在有限客户环境中使用获取的集成凭据；当前判断不是零日漏洞。客户需轮换服务主体、令牌和密码，并从2026-12-17起复核相关登录与Graph活动。",
+      "content": "2026-12-21，Ivanti发布IT Service Management云安全事件公告；公司称异常活动最早可追溯到2026-12-17，2026-12-20起又在更多环境观察到可疑登录。作为遏制措施，Ivanti暂停了全部ITSM云环境，并逐步调查和恢复。\n\nIvanti确认攻击者访问了一个存放集成凭据的数据库，并在有限数量的客户环境中使用所获凭据。公司当前认为事件不涉及未知零日漏洞，而是自动化手段滥用了合法功能；这一区分来自Ivanti调查判断，不能外推为所有入侵路径均已排除。\n\n风险重点是ITSM与邮件、目录、云API和自动化系统之间的高权限连接。即使ITSM本体下线，已被复制的客户端密钥、服务主体密码、令牌或Webhook秘密仍可能在外部有效。管理员应按连接清单轮换所有集成凭据，不应只重置交互式用户密码。\n\nIvanti建议客户从2026-12-17起检查可疑登录与服务主体活动；使用Microsoft 365或Graph的组织还应核对同意、令牌使用、权限变化和异常API调用。公告提到初始流量来自香港、新加坡等地区，但攻击者可以更换出口，地域本身不能作为可靠检测或封禁规则。\n\n厂商能直接证明停服、调查和自身观察，有限客户环境受影响仍缺独立取证范围。报道不包含未公开利用步骤或完整攻击链。客户在轮换后应验证旧凭据失效、重新授权最小权限，并保存停服前后的审计日志供事件响应。\n\n## 量仔观察\n\n这起事件直接影响Ivanti ITSM云客户、身份团队和依赖其工单自动化的运营方，行动紧迫性高。官方证据明确指向凭据数据库与有限客户使用，但根因和总范围仍在调查；读者应立即轮换集成秘密、检查服务主体并限制高权限连接。下一观察点是恢复批次、受影响客户通知、完整根因、外部取证和是否出现二次滥用。",
+      "category": "security", "tags": ["Ivanti", "ITSM", "云安全", "凭据泄露"],
+      "source_name": "Ivanti", "source_url": "https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident?language=en_US", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P1",
+      "priority_reason": "厂商确认凭据库被访问且部分客户环境已出现凭据使用，并暂停全部云环境；客户需要立即轮换集成秘密和调查服务主体。"
+    },
+    {
+      "slug": "20261222-smtb-life-guide-breach",
+      "title": "三井住友信托Life Guide遭入侵，约360万DC记录可能受影响",
+      "summary": "三井住友信托银行于2026-12-21更新Life Guide不正访问事件：约360万条确定缴费年金加入者记录可能受影响，其中约21万受益人记录还含给付金额和收款账户；另有约17万储蓄申请者记录，850件可能含银行卡PIN。各组存在包含关系，不能相加为独立人数。",
+      "content": "2026-12-21，三井住友信托银行公布Life Guide等系统遭第三方不正访问的调查结果。机构于2026-12-18检测异常并隔离外部网络，2026-12-19确认系统内信息有被查看痕迹；是否已向外部完整导出仍在调查。\n\n公告列出约360万条确定缴费年金加入者等记录，字段包括姓名、出生日期和基础年金号码。其中约21万名给付金领取者属于前述360万范围，额外可能包含给付金额与汇款账户；不能把360万和21万相加计算独立对象。\n\n另有约17万名通过Life Guide申请积立储蓄的人员，字段包括姓名、出生日期和积立金额。公告称其中850件还可能涉及银行卡PIN，机构已针对相关账户采取措施并联系对象。该850件同样是17万范围内子集，不应另行累计。\n\n银行称当前没有确认资产损失或信息被滥用，但“尚未确认”不等于排除风险。受影响者应通过官方渠道核对通知，关注账户、年金和身份相关异常，避免响应借事件名义索取PIN、验证码或密码的信息；企业客户应确认导出、委托关系和内部通知责任。\n\n官方PDF给出日期、范围、字段与处置；入侵入口、攻击者、外传量和长期影响仍未知。本站按官方包含关系呈现数字，没有把不同字段计数相加，也没有公开个人数据或可利用步骤。风险评估应以后续取证和个别通知为准。\n\n## 量仔观察\n\n事件影响年金管理、企业福利和身份保护团队，尤其是含账户与PIN的高敏感子集。官方范围清楚但外传与滥用尚未证实；读者可立即核对委托方通知链、加强账户监控并预警钓鱼，不要自行输入敏感凭据。下一观察点是根因、实际外流证据、监管报告、受影响对象最终去重数和后续补救。",
+      "category": "security", "tags": ["数据泄露", "金融安全", "身份信息", "事件响应"],
+      "source_name": "三井住友信托银行", "source_url": "https://www.smtb.jp/-/media/tb/about/corporate/release/pdf/261221.pdf", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P1",
+      "priority_reason": "官方披露约360万年金记录及含账户、PIN的高敏感子集，影响面大且需防钓鱼与账户滥用；外传和根因仍待取证。"
+    },
+    {
+      "slug": "20261222-compiler-explorer-postmortem",
+      "title": "Compiler Explorer复盘多轮入侵，未发现编译器与站点代码被篡改",
+      "summary": "Compiler Explorer于2026-12-21复盘12月17日至19日多轮入侵：攻击者读取管理机配置和大部分秘密，短时取得若干编译节点及Conan节点root权限，并产生GPU和Claude额度费用。项目核对构建与备份后未发现编译器、库或站点代码被改，但不能排除个别短链接被读取。",
+      "content": "2026-12-21，Compiler Explorer维护者发布2026-12-17至12-19入侵复盘。攻击者先利用一个内核漏洞进入环境，建立GPU节点并通过隧道使用；项目近一天后发现异常，随后隔离、修补并开始轮换内部凭据。\n\n攻击者曾进入管理机，读取大部分保存的秘密和配置，并可访问短链接数据库表与存储链接数据的S3桶。维护者称日志没有显示批量复制或修改，但系统未记录单条链接读取，因此不能排除个别私有短链接被查看，用户不应把“无批量证据”理解为完全无访问。\n\n在第一次封堵后，攻击者利用先前获得的信息尝试返回，并使用另一个当时Ubuntu内核仍未修复的漏洞，在少量编译节点取得最长约半小时root权限。随后又通过Conan配置中的一条缺陷链泄露新凭据并进入Conan节点；项目在数分钟内发现并下线，造成库服务短时中断。\n\n维护者对提供的编译器、库和站点代码与已知构建和备份进行核对，未发现被修改。该结论是项目自身取证结果，不等于第三方供应链审计；攻击期间部分编译丢失、Claude Explain短时不可用，攻击者还造成约700美元GPU与100美元Claude额度费用。\n\n处置包括轮换凭据、保存磁盘镜像、验证备份，并临时禁止用户程序打开网络套接字或使用io_uring。报道不复述漏洞利用链。依赖Compiler Explorer处理敏感代码的用户应审视是否把秘密放进短链接，轮换可能暴露的外部凭据，并等待项目对恢复网络能力的说明。\n\n## 量仔观察\n\n这起复盘影响在线编译服务用户、供应链安全团队和运行不可信代码的平台。公开时间线和自查结果较具体，但个别链接读取与外部独立审计仍是盲区；读者可撤销曾粘贴到短链接的秘密、核查依赖来源并减少在线工具中的敏感输入。下一观察点是根因CVE、第三方复核、长期沙箱变更和网络功能恢复条件。",
+      "category": "security", "tags": ["Compiler Explorer", "供应链安全", "内核漏洞", "事件复盘"],
+      "source_name": "Compiler Explorer", "source_url": "https://www.patreon.com/mattgodbolt/posts/postmortem-on-12-178783593", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "复盘确认管理秘密和多节点root权限受影响，供应链价值高；项目未发现代码篡改，但个别短链接访问和独立取证仍不确定。"
+    },
+    {
+      "slug": "20261222-ppih-majica-data-leak",
+      "title": "PPIH确认majica相关系统数据泄露，涉及748515人",
+      "summary": "PPIH于2026-12-18披露majica多个数据库遭不正访问，客户咨询记录涉及748515人，可能包含电话、姓名、邮箱等重叠字段；其中还列出547条卡号、582条银行账户、169条护照号与1212条预付卡号。各字段相互重叠，不能相加为人数。",
+      "content": "2026-12-18，PPIH及旗下金融服务公司披露majica服务器不正访问事件，本期按7日扩展窗口跟进。公司于2026-12-16检测异常，调查发现客户咨询记录、活动管理和合作伙伴信息等多个数据库被第三方访问，并确认部分个人信息泄露。\n\n客户咨询记录对应748515名对象。官方列出的字段计数相互重叠，包括电话号码566967件、姓名261457件、majica编号256815件、邮箱124181件、地址26654件和出生日期24894件；这些数字不能相加，也不代表每名对象都包含全部字段。\n\n高敏感字段包括547条信用卡号、582条银行账户号、169条护照号和1212条VISA预付卡号。公告说明信用卡记录不含有效期和安全码，护照记录不含照片等姓名之外信息；另有36条活动系统majica编号和645条合作伙伴联系信息。\n\n公司称攻击者利用跨多个系统的弱点，已阻断通信、收紧权限、强化监控并开展全面诊断。截至2026-12-18 15:00，官方未确认二次损害；这并不排除后续钓鱼、撞库或身份滥用，用户应只通过官方渠道处理通知并避免重复使用相关密码。\n\n官方PDF直接给出检测日、人数、字段、重叠说明和处置。公告尚未公开根因细节、攻击者、具体受影响版本或独立取证报告；本站不提供利用步骤，也不把字段计数累计为泄露总人数。后续应以个别通知和监管更新为准。\n\n## 量仔观察\n\n事件影响日本零售支付用户、合作伙伴和负责通知的数据保护团队。字段范围由官方确认，但根因和实际滥用仍未知；读者可立即更换复用密码、监控支付与账户异常，并对冒充PPIH的消息保持警惕。下一观察点是最终取证、受影响系统与漏洞类别、监管结论、赔付安排和是否出现可验证二次滥用。",
+      "category": "security", "tags": ["PPIH", "majica", "数据泄露", "零售支付"],
+      "source_name": "PPIH", "source_url": "https://ppih.co.jp/pdf/20261218_release.pdf", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "官方确认多数据库泄露并给出748515名对象及高敏感字段，行动价值明确；事件在7日扩展窗内，根因和二次滥用仍待调查。"
+    },
+    {
+      "slug": "20261222-anthropic-claude-56",
+      "title": "Anthropic发布Claude Opus 5.6与Sonnet 5.6，高风险请求可回退旧模型",
+      "summary": "Anthropic于2026-12-21发布Claude Opus 5.6和Sonnet 5.6，API价格分别为每百万输入/输出令牌4/20美元与2/10美元，支持最高100万上下文和128K输出。公司同时说明部分高风险生物、网络、AI研究或密码请求可能被路由至较早模型，开发者需评估能力与行为一致性。",
+      "content": "2026-12-21，Anthropic发布Claude Opus 5.6与Claude Sonnet 5.6，并在Claude应用、API及主要云平台提供。开发者可用官方API标识调用；Sonnet 5.6成为免费层默认模型，企业和开发者可按产品可用性逐步切换。\n\n两款模型均提供最高100万令牌上下文与128K输出。标准API价格保持前代水平：Opus为每百万输入令牌4美元、输出20美元，Sonnet为输入2美元、输出10美元。厂商同时提供不同速度和推理设置，实际延迟与成本仍取决于输出长度、缓存和工具调用。\n\n安全路由是本次发布中容易被忽略的产品变化。Anthropic称，某些高风险生物、网络安全、狭义AI研究或密码学请求可能被重定向到较早模型，而不是由5.6直接回答。对使用模型做安全测试、形式化证明或密码研究的团队，这会造成相同API表面下能力、拒绝和输出风格的不一致。\n\n数据治理也需区分账户类型。官方材料说明符合条件企业的零数据保留安排与自助账户默认30天保留存在差异，采购方应核对合同、区域、日志、工具连接和回退模型的处理边界。模型名称升级不自动改变组织的保留承诺，也不能把厂商内部安全分类当成独立监管认证。\n\n性能结论主要来自Anthropic内部评测和选定外部基准，不能写成全面独立领先。型号、价格、上下文、可用性和路由政策由官方直接支持，实际任务质量、回退频率和长上下文可靠性仍需客户自行测量。\n\n## 量仔观察\n\n这次更新影响依赖Claude API的研发、代理平台、安全研究和采购团队。价格与规格可直接核验，能力宣传和回退影响尚缺独立数据；读者可固定模型ID、记录实际路由、分开测试高风险任务并核对数据保留。下一观察点是第三方长上下文与代理评测、回退可观测性、云平台区域可用性和版本退役时间。",
+      "category": "ai", "tags": ["Anthropic", "Claude", "模型发布", "API"],
+      "source_name": "Anthropic", "source_url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P1",
+      "priority_reason": "两款主力模型同时更新并改变默认模型与高风险路由，影响大量API和安全研究工作流；规格明确，性能仍主要是厂商自测。"
+    },
+    {
+      "slug": "20261222-openai-voyager-gpt-ada",
+      "title": "OpenAI通过Voyager限邀开放GPT-Ada，系统卡列为网络安全Critical",
+      "summary": "OpenAI于2026-12-21推出Voyager限邀计划并向合格企业提供GPT-Ada预览。厂商称其生成的64位RISC-V设计在最高推理强度下有90%通过正确性、面积和性能条件，平均估算吞吐为参考核5.0倍；结果来自EDA与Spike仿真而非流片。系统卡将网络能力评为Critical。",
+      "content": "2026-12-21，OpenAI发布Voyager计划，并把GPT-Ada作为首个通过该计划提供的模型。访问仅面向通过资格、地域和附加条款审查的受信企业与研究机构，可通过Codex、OpenAI API或合作平台预览，不是面向所有开发者的通用模型发布。\n\nOpenAI展示的芯片设计任务要求模型从书面规格生成64位RISC-V CPU核RTL。厂商称在最高推理强度下，90%的设计同时满足正确性、面积与性能条件，并在留出工作负载上超过参考核；通过设计的平均估算吞吐为参考核5.0倍，对比GPT-6.3 Astra为2.1倍。\n\n这些结果来自电子设计自动化工具和Spike参考模拟器。吞吐由仿真每周期指令数乘以估算最高时钟频率得出，尚无流片、硅后功耗、工艺波动或第三方物理验证。因此“5.0倍”只能作为厂商任务内估算，不能直接等同于可制造芯片的实测性能。\n\n配套系统卡把GPT-Ada的网络安全能力评为Critical，生物与化学能力、AI自我改进能力评为High。卡片称无生产护栏时的对抗性代理网络安全任务安全响应率为93.9%，低于GPT-6.3 Astra的97.1%；这些阈值是OpenAI自身Preparedness Framework分类，不是攻击发生概率或外部认证。\n\nOpenAI以限邀、资格审查和更强部署护栏降低滥用风险。发布范围、内部实验方法和系统卡可读，模型能力仍主要由开发者自测，且外部用户无法普遍复现。采用方应把权限、网络、代码签署、EDA输出审查和人为批准设为独立控制。\n\n## 量仔观察\n\n这次发布影响高端芯片研发、软件代理、安全团队和模型治理者。模型显示出跨长流程工程潜力，但最强数字仍停留在厂商仿真与限邀环境；读者可要求任务级审计、沙箱和人工签核，避免把生成RTL直接投入供应链。下一观察点是外部合作论文、硅后验证、实际访问条件、安全事件以及独立网络能力评测。",
+      "category": "ai", "tags": ["OpenAI", "GPT-Ada", "RISC-V", "系统卡"],
+      "source_name": "OpenAI", "source_url": "https://openai.com/index/voyager/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P1",
+      "priority_reason": "限邀模型在芯片设计和网络能力上出现高影响厂商结果，并配套Critical安全分类；尚无流片或广泛独立复现，需严格限权。"
+    },
+    {
+      "slug": "20261222-mistral-voxtral-31-preview",
+      "title": "Mistral开放Voxtral 3.1预览，覆盖实时转录与多语种语音合成",
+      "summary": "Mistral于2026-12-21宣布Voxtral 3.1四款托管音频模型进入公共预览，覆盖文件转录、低延迟实时转录、高能力离线转录和多语种TTS。官方列出54种转录语言、39种合成语言及按分钟或字符计价，但尚无独立WER、方言公平性与端到端延迟复核。",
+      "content": "2026-12-21，Mistral宣布Voxtral 3.1音频模型家族进入Public Preview，并通过Mistral API与AI Studio提供四款托管模型。模型生命周期页面显示版本日期为2026-12-16，本期报道的是12月21日公共预览公告，而不是把较早版本日期误当成当日发布。\n\nVoxtral Mini Transcribe 3.1面向文件转录，覆盖54种语言，价格为每分钟0.0035美元；Realtime版本覆盖46种语言和方言，官方宣称延迟低于500毫秒，价格为每分钟0.008美元。Voxtral Small用于更高能力转录，价格为每分钟0.004美元。\n\nVoxtral Mini TTS 3.1覆盖39种语言、50多种方言和43个预置声音，价格为每百万字符13美元。新接口支持语言或候选语言约束、粤语、离线说话人参考、最长2 GB音频上传、实时flush，以及语言地区、停顿、表现力和音素控制。\n\n这些型号是托管公共预览，不等同于开放权重或完整开源。公共预览还意味着接口、价格、限额和质量可能变化；语音克隆、说话人参考和多语种合成涉及授权、冒充与生物特征治理，开发者应加入同意、标记、滥用监控和输出审查。\n\n型号、接口、语言范围、文件上限与标价均来自官方文档。准确率、低于500毫秒延迟、方言表现和与其他模型的比较仍缺独立一致方法评测。团队应使用自己的噪声、口音和长音频集测WER、延迟、失败率与费用。\n\n## 量仔观察\n\n这项更新影响语音代理、会议转录、客服和多语种内容平台。产品覆盖与价格清晰，质量和安全仍需独立验证；读者可在预览环境限制数据、记录版本、测试粤语与长音频，并为TTS设置授权和水印策略。下一观察点是正式可用日期、权重或许可、独立WER和实时尾延迟，以及语音克隆防滥用控制。",
+      "category": "ai", "tags": ["Mistral", "Voxtral", "语音模型", "公共预览"],
+      "source_name": "Mistral AI Docs", "source_url": "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "四款托管模型同时扩展实时、多语和TTS能力并给出明确价格，应用价值高；仍属预览且缺独立准确率、方言和延迟评测。"
+    },
+    {
+      "slug": "20261222-ngcc-chinith-sign-05-12",
+      "title": "ngcc.dev报告Chinith故障签名可泄露长期密钥，未证明可远程触发",
+      "summary": "ngcc.dev于2026-12-21发布Chinith稳定finding sign-05-12，称14个参数集的参考与优化实现若在H3分配32、64或96字节时失败，会继续生成可验证故障签名，攻击者可据一次签名恢复长期密钥。报告未证明远程强制分配失败，且结论不是ICCS官方评审。",
+      "content": "2026-12-21，独立分析站ngcc.dev发布Chinith报告sign-05-12。相对[2026-12-15前稿](https://wangyibiao.com/news/20261215-ngcc-chinith-sign-05-11)的并发签名finding，本次是新的分配失败路径，并将其标为High、Implementation、Confirmed。报告影响SM4th、uBlockith和Vistrutith系列共14个参数集的参考与优化实现；该分类属于ngcc.dev，不是商用密码标准研究院ICCS的官方结论。\n\n问题位于H3_final相关分配失败处理。报告称，当32、64或96字节输出缓冲区分配失败时，代码仍可能使用全零根密钥或初始化向量继续执行，并返回成功的可验证签名。故障签名暴露可重算的VOLE掩码，从而允许恢复长期签名密钥。\n\n报告维护者在七个较快参数集的两套实现树上执行端到端恢复与伪造，称一次故障签名和公钥即可恢复精确密钥并为其他消息签名。这里的“Confirmed”表示该finding有报告与维护者复核记录，不表示本站自行复现，也不意味着ICCS或提交团队已经接受结论。\n\n攻击前提必须保留：报告没有展示远程攻击者如何强制指定分配失败。若目标系统无法外部诱发该故障，现实可利用性会显著降低；但密码实现仍不应在关键内存失败后继续输出可验证签名。修复方向是失败即中止、清理中间状态并用故障注入做回归。\n\nCredit列出Kr0emer、Chen Peng及AI辅助；报告页面未见Chinith提交团队公开回应或已修复版本。本站没有转载复现命令、密钥恢复代码或完整利用链。实现与评估方应定位提交包版本、审计所有分配返回值，并验证故障签名不会离开信任边界。\n\n## 量仔观察\n\n这项finding影响Chinith实现者、NGCC评估人员和准备复用代码的产品团队。报告的端到端证据较强，但远程触发与作者回应仍缺失；读者可立即执行分配失败测试、改成失败关闭并暂停未经审计版本签名。下一观察点是提交团队确认、修复版本、独立复测、受影响版本边界以及是否存在可由外部输入稳定诱发的条件。",
+      "category": "ngcc", "tags": ["NGCC", "Chinith", "故障攻击", "实现安全"],
+      "source_name": "ngcc.dev", "source_url": "https://ngcc.dev/reports/sign-05.html", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "报告给出一次故障签名到长期密钥恢复的完整实现证据，影响14个参数集；但远程强制故障未证明，且不是ICCS官方结论。"
+    },
+    {
+      "slug": "20261222-tradewindow-origin-records",
+      "title": "TradeWindow称Origin暴露2443条邮箱与哈希密码记录",
+      "summary": "Reuters于北京时间2026-12-22 04:20报道，TradeWindow称Origin平台12月15日至17日遭未授权访问，暴露2443条邮箱和哈希密码记录；客户原始业务数据保持完整，未涉及财务或支付卡资料。公司已遏制访问并通知监管方和用户。",
+      "content": "2026-12-21 20:20 UTC，Reuters报道新西兰TradeWindow披露Origin贸易文档平台在2026-12-15至17日遭遇网络事件，2443条用户记录暴露，字段为邮箱和哈希密码。公司称客户原始业务数据保持完整，未涉及财务或支付卡数据。\n\nTradeWindow表示未授权访问已被遏制，正由外部专家调查，并已通知新西兰隐私专员和受影响用户。哈希并不保证密码不可恢复；收到通知的用户应更换Origin密码及其他复用密码，并警惕冒充贸易或监管机构的钓鱼。",
+      "category": "flash", "tags": ["网络安全", "数据泄露", "新西兰", "快讯"],
+      "source_name": "Reuters", "source_url": "https://www.reuters.com/legal/litigation/new-zealands-trade-window-says-cyber-incident-exposed-2443-user-records-2026-12-21/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "受影响记录和字段由公司披露且主窗内可行动，用户应更换复用密码；范围有限，完整根因仍在调查。"
+    },
+    {
+      "slug": "20261222-usps-cyber-incident",
+      "title": "USPS确认网络事件已遏制，核心系统保持可用",
+      "summary": "Reuters于北京时间2026-12-22 07:40报道，美国邮政署确认发生网络安全事件并已调查、遏制和修复；机构称尚无企业范围广泛攻击迹象，系统继续运行。勒索团伙关于数据库和明文密码被盗的说法没有样本，也未获Reuters独立核实。",
+      "content": "2026-12-21 23:40 UTC，Reuters报道美国邮政署确认一宗网络安全事件。USPS称已立即调查、遏制并修复相关活动，目前没有迹象显示企业环境遭到广泛攻击，邮政系统在假日高峰仍保持可用。\n\n勒索团伙另称窃取多个数据库和凭据，但未发布样本，Reuters无法独立核实，USPS也未回答是否有数据被盗。运营方应等待官方范围更新；不能把团伙主张写成既成事实，也不能从系统可用推断数据未受影响。",
+      "category": "flash", "tags": ["网络安全", "政府机构", "美国", "快讯"],
+      "source_name": "Reuters", "source_url": "https://www.reuters.com/world/us/us-postal-service-tackles-cyber-incident-wake-hacking-group-claims-2026-12-21/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "关键公共服务确认事件且发生在假日高峰，运营连续性重要；数据窃取仍是未核实团伙主张，范围尚待官方更新。"
+    },
+    {
+      "slug": "20261222-spain-dgt-cyber-incident",
+      "title": "西班牙DGT网络事件导致部分在线服务临时受限",
+      "summary": "西班牙内政部于2026-12-21公告，交通总局DGT因网络安全事件采取例外保护措施，部分服务未来数日可能受限，并与国家密码中心和政府网络安全运营中心协同处置。服务将逐步恢复；公告未确认数据泄露、入口或受影响人数。",
+      "content": "2026-12-21，西班牙内政部通报交通总局DGT发生网络安全事件。为保护系统与公民信息，机构采取例外措施，部分线上服务在未来数日可能临时受限，并与国家密码中心CCN和政府网络安全运营中心COCS协调调查。\n\nDGT称只有在确认安全运行条件后才会逐步恢复服务。公告没有披露攻击入口、受影响系统、个人数据外流或具体恢复时间，用户应以官方状态为准，并警惕借服务中断发送的补缴、验证或凭据索取信息。",
+      "category": "flash", "tags": ["网络安全", "公共服务", "西班牙", "快讯"],
+      "source_name": "西班牙内政部", "source_url": "https://www.interior.gob.es/opencms/es/detalle/articulo/Ciberataque/", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "国家交通公共服务已确认受限并启动多机构响应，公众需调整办理计划；数据影响与根因尚未披露。"
+    },
+    {
+      "slug": "20261222-portugal-cgd-services",
+      "title": "葡萄牙CGD预防性下线网站与App，支付渠道仍可用",
+      "summary": "葡萄牙国家网络安全中心于2026-12-21通报，CGD银行因12月20日获知的网络事件预防性关闭网站和App，ATM、借记卡、信用卡及MB WAY继续可用。当前没有客户数据或账户受损迹象，预计两日内逐步恢复，并提醒防范借机钓鱼。",
+      "content": "2026-12-21，葡萄牙国家网络安全中心CNCS通报Caixa Geral de Depósitos银行网络事件；CNCS于12月20日收到通知。CGD为确保安全预防性关闭网站和应用，并与CERT.PT协作恢复服务。\n\n官方称目前没有客户数据或账户被攻破的迹象，ATM、借记卡、信用卡和MB WAY交易仍可使用，网站与App预计从12月21日起两日内逐步恢复。客户应拒绝任何借事件索取验证码、密码或账户资料的短信、邮件和电话。",
+      "category": "flash", "tags": ["网络安全", "银行", "葡萄牙", "快讯"],
+      "source_name": "葡萄牙国家网络安全中心", "source_url": "https://dyn.cncs.gov.pt/pt/detalhe/art/136194/comunicado-indisponibilidade-de-servicos-digitais-na-caixa-geral-de-depositos", "cover_image": null,
+      "published_at": "2026-12-22T08:39:00+08:00", "status": "published", "priority": "P2",
+      "priority_reason": "银行数字渠道停用影响客户办理且官方给出替代支付和防钓鱼动作；目前未见账户或数据受损证据，调查仍在继续。"
+    }
+  ]
+}
