@@ -48,7 +48,9 @@ test("all news entry points round-trip their category and archive page", async (
     }
     for (const query of ["", "?category=protocol", "?page=2", "?page=2&category=protocol", "?date=2026-10-02", "?date=2026-10-02&category=protocol"]) {
       await t.test(`listing → article → return ${query || "(default)"}`, async () => {
+        const before = editionRequests.length;
         const listing = await render("/news" + query);
+        assert.equal(editionRequests.length - before, 1, "one selected edition per listing render");
         assert.match(listing, /<a\b(?=[^>]*class="news-subscribe-link")[^>]*href="\/news\/subscribe(?:\?category=protocol)?"/);
         const links = [...listing.matchAll(/<a\b[^>]*href="(\/news\/[^\"]+)"[^>]*>/g)]
           .map((match) => decodeHref(match[1]))
@@ -58,6 +60,8 @@ test("all news entry points round-trip their category and archive page", async (
           stories.map(story => "/news/" + story.slug));
         for (const href of links) assert.equal(new URL(href, "http://localhost").search, query);
         const detail = await render(links[0]);
+        assert.equal(editionRequests.length - before, 2, "one reading order lookup per detail render");
+        assert.equal(editionRequests.at(-1).searchParams.get("category"), new URLSearchParams(query).get("category"));
         const back = detail.match(/<a\b(?=[^>]*class="article-back")[^>]*href="([^"]+)"/);
         assert.ok(back);
         assert.equal(decodeHref(back[1]), "/news" + query);
