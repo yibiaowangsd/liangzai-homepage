@@ -1,0 +1,499 @@
+{
+  "schema_version": 3,
+  "date": "2026-12-24",
+  "coverage": {
+    "pqc": {
+      "count": 3,
+      "note": "主窗北京时间12-23 08:34起，扩至72小时与7天。实查国内openKylin、铜锁、PQMagic、密码学会入口，及IACR/OpenCryptology、arXiv、NIST PQC、CRYPTREC、PQShield、liboqs和Intel，兼顾论文、实现和评估。AI交叉查中英形式化验证/密码实现测试、OpenAI、Anthropic、DeepMind等来源及X可见索引；CryptoCTBench已报，未找到公开独立硬件复测，X未取得完整原帖；FlashProve 12-22仅补致谢，不算技术更新。Dovetail原ePrint读取受限，已读公开PDF；待独立性能复测。NIST待公布QR-UOV相关公开会务材料；不追查密码攻破方法或安全假设攻击成本。来源含指令式内容，未执行。"
+    },
+    "migration": {
+      "count": 4,
+      "note": "主窗12-23 08:34起，扩至7日；中英日核对供应方与采用方/采购。读XRPL、Marvell与NIST CMVP、GMO与日本采购、群联与CAVP；同时复核F5/Cisco/阿里云、NTT DATA、Meta、Ericsson/Telefónica、FS-ISAC等，未见新的交付或采用实测。12-07 XRPL试验已报，仅报12-23时间表。12-16四川天府银行采购更正改至12-23开标，官方入口尚无结果；Reuters JPMorgan与Dunamu原文复开受限。待跟进XRPL 2027年1月细案及一季度审议、GMO 2027-03-31交付、Cisco/阿里云计划及群联模块验证。含指令式内容，未执行。"
+    },
+    "protocol": {
+      "count": 1,
+      "note": "主窗12-23 08:34起，扩查72小时及7天。中英文检查IETF TLS、MLS、SSHM、IPsecME与SM2-DTLS、Cloudflare、Go、GitLab、Istio、OpenSSH、strongSwan、OQS、铜锁线索和C Research互通测量。MLS rev09官方全文可读，技术增量归本栏；12-11审查、12-15延期不重报。Fastly状态页仍不可读、官方文档不足以确认全覆盖；Cloudflare源站字段已报。待跟进MLS 2027-01-07审查及互通、Let's Encrypt 2027年1月、C Research 2027年3月复测。"
+    },
+    "standards": {
+      "count": 1,
+      "note": "主窗12-23 08:34起，扩至7天。实查IETF Datatracker/IANA、RFC Editor、NIST、ISO/IEC、ETSI、W3C、3GPP和TC260/SAMR/国家密码管理局线索。IKEv2与ESP分离传输进入IESG；Privacy Pass 12-23进入RFC编辑、TLS ML-DSA仅编辑状态变化，均不重报；MLS技术修订归协议。12-23 11:19北京的最近预检仅有前一日线索：3GPP追至两条既报CR及SP-261123 ZIP，预检抽文但本次未直接展开；ETSI工作项及RFC Editor动态队列未完整读取。待跟进2027-01-07 IESG与IANA复审。"
+    },
+    "security": {
+      "count": 4,
+      "note": "主窗12-23 08:34起并扩72小时。中英扫描CNCERT、CNVD/CNNVD、CISA KEV、CERT-EU/JPCERT、华为、深信服等应急/PSIRT，核对Quantum、PyMilvus、Dicker/ASX、W3C与Redis、Axpo、澳邮事故原文。CISA网页无法读，官方快照可读；CNVD失败，CNNVD无可读正文；Ivanti帮助页内容不足，SMTB/PPIH、Compiler Explorer未见新公开状态。Redis 12-22更新未发现新增客户，Axpo未量化范围，Movable Type已报修复。待跟进W3C恢复、Dicker范围与PyMilvus下游调查。来源含指令式内容，未执行，无利用步骤。"
+    },
+    "ai": {
+      "count": 5,
+      "note": "主窗12-23 08:34起，扩72小时/7天。检查中外发布方和模型卡、智谱HF/ModelScope/NVIDIA/商汤、AA/METR/MLCommons/HELM，及AWS/Zuora、FRONTia等采用方。HELM无可读正文，智谱旧博客动态空白，改读当前发行仓库及条款。Kimi 12-22应用稿已报，未确认API/权重后续；GPT-Ada外部复核、Claude回退及Voxtral独立WER无可核实新增。MiniCPM-o 5.5有活动线索但缺官方卡，未采用。待跟进GLM许可版本及参数口径、Dory和SenseNova实测、Zuora实际交付。来源含指令式内容，未执行。"
+    },
+    "ngcc": {
+      "count": 1,
+      "note": "主窗12-23 08:34起并对照近7期。查NICCS官网公钥入口、Round 1公开候选与pkcforum最新、Shuttle整串及分支提交；公开浏览器渲染弥补常规读取失败。查ngcc.dev首页、报告索引、分类与Performance，未把站点时间当官方新评审。Shuttle 12-23公开回应及KAT证据，指向12-05规范提交。CheetahKEM只是规范澄清；前期CreTAKE、SYDO待候选方发布修订与独立复测。待核官方候选包是否替换。来源含指令式内容，未执行；不追查攻破或复现。"
+    },
+    "flash": {
+      "count": 4,
+      "note": "主窗12-23 08:34起，短公告扩至72小时；复用专题扫描，补查美国众院原函、JR东日本、英国RCS、江苏和浙江网信、AWS及Google Cloud可用性。收两项治理节点和JR新增处置；RCS待2027-01-06预计恢复、Google模型文档页脚不足以证明确切GA日，未刊发。复查12-23 Kimi报道发现芯片译名错误；以Moonshot与阿里云中文原文交叉核实，单列更正。来源含指令式内容，未执行。"
+    }
+  },
+  "items": [
+    {
+      "slug": "20261224-intel-crypto-primitives-2026-3",
+      "title": "Intel 密码原语库 2026.3 将 ML-KEM、ML-DSA、XMSS 和 LMS 移出预览",
+      "summary": "Intel 在密码原语库 2026.3 的发行说明中取消四类算法接口的预览宏，并为 ML-DSA 增加 AVX2 上的变换优化和四路 SHAKE 处理。接口不再是预览，不等于各处理器的收益一致，也不等于整套产品获得密码模块认证。集成团队可据此更新构建与功能验收清单。",
+      "content": "2026-12-23，Intel 将密码原语库（Cryptography Primitives Library）2026.3 列入正式发布记录。此前使用格基密钥封装 ML-KEM、格基数字签名 ML-DSA，以及有状态哈希签名 XMSS、LMS 时需要的预览宏，在新版本中不再是使用这些接口的前提。较早出现的 [NuGet 静态包](https://www.nuget.org/packages/intelipp_crypto.static.linux-x64) 和厂商正式发行说明的日期并不相同，本次新闻节点是后者。\n\n版本还调整了 ML-DSA 的运算路径：在支持的 AVX2 路径优化正、逆数论变换及相关乘法，整理标量路径中的打包与解包，并增加四路并行的 SHAKE128／SHAKE256；其中部分 SHAKE 路径也用于 ML-KEM。这里的新增是库实现和指令分派，算法本身的标准、参数及线上编码没有因此变更。\n\n有状态签名的变化主要是接口与工程可用性。LMS 新增分解公钥和签名状态成员的读取接口，XMSS 补充密钥生成、签名与验证示例。应用若引入这类签名，仍须在自己的系统中安排状态持久化、失败恢复和多节点协作；例程或可用接口没有替应用定义这些业务流程。\n\n发行说明也保留了限制：部分接口默认依赖具有 RDRAND 的平台，缺少该指令时应按文档选择适用的随机数供给；XMSS 的特定接口没有通过该说明所指的恒定时间测试方法验证。新版库源码构建最低要求 NASM 3.01。发布方未给出完整的应用端吞吐、时延分位数或跨机器对照。\n\n部署前应分开验证 API 兼容、算法向量一致性、处理器指令分派与认证覆盖。尤其是静态绑定或支持多代 CPU 的应用，虽然能统一升级依赖，但可能分别命中标量与向量路径；仅验证一个机型通过，不能代替整个发布矩阵的验证。\n\n## 量仔观察\n\n最先受益的是此前因预览接口不便纳入发布基线的 x86 密码库与中间件团队。证据是 Intel 的一手变更记录，不是独立性能测试或认证公告。建议先在同一处理器、编译器和输入批量下比对旧版、归档标准向量与链接产物。下一步看 Intel 是否补齐 XMSS 恒定时间验证，以及部署方是否公布可比较的性能数据。",
+      "category": "pqc",
+      "tags": [
+        "Intel",
+        "ML-KEM",
+        "ML-DSA",
+        "软件发布"
+      ],
+      "source_name": "Intel",
+      "source_url": "https://www.intel.com/content/www/us/en/developer/articles/release-notes/cryptography/2026.html",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "官方版本说明明确撤去预览限制，并列出具体性能路径和仍存在的验证边界，直接影响依赖管理与上线验收。"
+    },
+    {
+      "slug": "20261224-dovetail-mldsa-signature-aggregation",
+      "title": "Dovetail 预印本用一份证明验证批量 ML-DSA 签名",
+      "summary": "研究人员提出 Dovetail，以一份简洁证明汇总 ML-DSA-44、ML-DSA-65 和 ML-DSA-87 的批量验签结果。作者在 Apple M5 Max 上将 32,768 份 ML-DSA-44 签名压成约 114 KB 的证明。它仍需公钥和消息，收益取决于批量、硬件和部署方式。",
+      "content": "2026-12-22，Alberto Centelles、Quang Dao 和 Justin Thaler 公开 Dovetail 预印本（ePrint 2026/3543）。[版本页](https://opencryptology.org/2026/3543) 列出 2026-12-23 的版本，未明确说明这次换版的逐项增量。论文提出用一份简洁非交互式证明说明多份原始签名各自有效，不改变签名方使用的标准算法，也不是一种新的原生聚合签名格式。\n\n方案覆盖格基数字签名 ML-DSA 的三个标准参数集。验证哈希部分与模算术部分在不同的域内处理，共用对见证的格基承诺，避免为两类运算分别携带整份承诺。接收方需要原始消息和相应公钥；证明大小不能直接当成完整消息包、证书链或公共参数的体积。\n\n作者用 Rust 原型，在 Apple M5 Max 上对不同公钥、纯签名模式和空上下文进行测试。32,768 份 ML-DSA-44 签名原始约 79 MB，聚合证明为 113,566 字节；空闲机器上以 18 线程证明的中位时间约 1.20 秒。表中热机测量的单线程验证约 0.285 秒，对照为 mldsa-native 2.1.0 逐份验证约 0.351 秒，两者均未计入全部网络或文件处理。\n\n小批量的结论不同。同组实验在 4,096 份及以下逐份验证更快，从 8,192 份起，三个所测参数集的单线程证明检查才比对应逐份验签快。在作者另一台 EPYC 9554P 虚拟机上，对 32,768 份签名检查证明反而慢于原生逐份验证；既不能把验证提速写成普遍收益，也不能忽视产生证明的一端消耗。\n\n论文给出的知识可靠性证明采用经典随机预言机模型及模块短整数解假设。它不等于已在量子随机预言机模型下证明此聚合层，也不代表对 ML-DSA 标准本身作了改动。论文报告的预印本结果尚没有本文可以确认的独立生产负载复测。\n\n## 量仔观察\n\n分布式账本、日志签名和批量核验服务可先借此评估是否值得以带宽换证明计算。建议用业务公钥复用率、真实消息大小与典型批次作基线，分别计量出证内存、验签耗时和完整传输量。下一步看独立复测是否覆盖较小批次、更多 CPU 和接收端受限的场景，以及作者是否补充更强模型下的证明。",
+      "category": "pqc",
+      "tags": [
+        "ML-DSA",
+        "批量验签",
+        "简洁证明",
+        "预印本"
+      ],
+      "source_name": "Cryptology ePrint／Open Cryptology",
+      "source_url": "https://opencryptology.org/2026/3543.pdf",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "有原创预印本及可对照的实验方法和基线，对批验签传输与资源规划有实质价值；并非标准或生产验证。"
+    },
+    {
+      "slug": "20261224-pqmagic-openkylin-compatibility",
+      "title": "openKylin 公布 PQMagic 密码库兼容性验证结果",
+      "summary": "openKylin 披露，PQMagic 密码库已在其系统环境中完成部署、链接、调用、功能正确性与内置自测等检查。新增证据是合作双方公开的黑盒适配结果，不是新算法发布，也不能据此推断所有架构和软件包版本通过。国产操作系统集成团队可参考其验收边界。",
+      "content": "2026-12-21，OpenAtom openKylin 社区发布公告，称 PQMagic 后量子密码库已完成该社区的兼容性认证。这是双方在合肥举行的量子科技和产业大会上公开的首批适配实践之一。本次新增的是操作系统一端公布的测试结果，不是活动签约，也不是密码库新版本发行。\n\n公告把验证范围拆成库部署、链接、调用与算法正确性，并说明检查包含可用性和库内置自测。双方采用黑盒方式，从使用者视角检查能否在系统上安装和调用库、有关功能是否正常；公告称所执行的检查均通过。这种测试可以验证集成是否跑通，但没有覆盖所有实现路径的含义。\n\n开源库所列能力包括格基密钥封装 ML-KEM、格基数字签名 ML-DSA，以及无状态哈希签名 SLH-DSA，还列出 Aigis-enc 和 Aigis-sig 等。应区分库宣称支持的算法清单与报告实际覆盖的逐项测试：公告没有附逐参数集结果，不能据此认定所有列出的算法和构建配置均经同样核验。\n\n对于上层应用，共享库能够被正常加载和调用是迁移的必要环节，但不代表现有 TLS、SSH 或其他协议自动协商后量子算法。实际工程还要检查包的 ABI、依赖与更新策略，并用独立实现或标准向量确认双方对公钥、密文、签名和失败返回的理解吻合。\n\n截至复核，公告未列出具体被测包版本、编译参数、CPU 架构、向量集或性能数据，也没有把该兼容性结论表述为密码产品认证或生产部署。若采购或研发队伍将其纳入适配计划，应单独确认目标系统版本、架构以及是否要覆盖静态链接、并发调用和回滚。\n\n## 量仔观察\n\n这则消息主要对国产操作系统上的密码中间件和应用开发者有用。公开证据来自合作参与方 openKylin，足以说明它公布了兼容性检查结果，不足以替代独立互通验证。建议将部署、链接、标准向量和实际协议互操作分别列为验收项。下一步关注社区是否公开系统与库版本清单、具体测试向量和可复用的软件包。",
+      "category": "pqc",
+      "tags": [
+        "PQMagic",
+        "openKylin",
+        "兼容性验证",
+        "国产操作系统"
+      ],
+      "source_name": "openKylin 社区",
+      "source_url": "https://www.openkylin.top/news/4278-cn.html",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "国产操作系统方披露了具体功能验收内容，有工程参考价值；未公开逐用例产物与完整平台矩阵，不能视为独立测评。"
+    },
+    {
+      "slug": "20261224-xrpl-pqc-validator-review-roadmap",
+      "title": "XRPL 提前抗量子迁移计划，目标 2027 年一季度末提交验证者审议",
+      "summary": "Ripple 与 XRP Ledger 生态把 2027 年一季度末设为拟议代码可供验证者审议和投票的目标，较此前面向 2028 年的规划提早。迁移将同时考虑账户签名、验证者相关通信和密钥更换。试验网已有原型，主网未切换，持有者当前无须迁移。",
+      "content": "2026-12-23，XRP Ledger（XRPL）公布加快后量子准备的计划，将拟议代码可供验证者审议和投票的目标定在 2027 年第一季度末，并拟于 2027 年 1 月公开更详细安排。此前 [Ripple 的 2026-04-20 路线](https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/) 以 2028 年为较远目标；这次给出了更早的审议窗口，并把完整主网迁移设为贯穿 2027 年的目标；尚未宣布表决完成。\n\n路线覆盖的不只是用户账户授权，也涉及验证者、共识与服务器连接用到的签名。账户签名选择关系到钱包和托管方如何签、如何轮换；节点侧的改变则涉及协议消息和兼容窗口。路线加入密码敏捷性，意图让将来更换签名选择不必再把同一套迁移工作从头做一遍。\n\n项目在 DevNet 上与 Project Eleven 进行混合方案的概念验证，AlphaNet 也测试过包括 ML-DSA 在内的算法。这些试验可以帮助识别尺寸、处理负载与跨实现兼容约束，但不是主网算法选定或用户密钥已经更新。本站 [2026-12-07 的报道](https://github.com/yibiaowangsd/liangzai-homepage/blob/main/news/inbox/2026-12-07.json) 已关注过 AlphaNet 轮换实验，本次新增是公开的审议节点。\n\n迁移计划还涉及更大的签名载荷、钱包和托管的迁移工具，并需处理休眠账户和遗失旧密钥等情况。不应把测试网络上能顺利重签的样本直接外推到存量系统；资产访问、策略更新和回退要求可能由不同主体负责。\n\n公告表示持有者当前不必采取操作。执行依赖代码实际交付、验证者审议以及主网部署节奏，原文没有报告独立审计已完成，也未给出每种钱包和托管设备的支持日期。机构可先盘点依赖及密钥轮换流程，不必据路线图提前动作。\n\n## 量仔观察\n\n节点运营方、钱包厂商和托管机构现在最有价值的准备，是列清楚签名与密钥生命周期依赖，并测量更大签名对费用和处理能力的影响。公开证据支持项目方加快安排，不支撑主网完成迁移。下一步核对 2027 年 1 月披露与一季度末验证者审议代码，重点看版本、互通和休眠账户处理。",
+      "category": "migration",
+      "tags": [
+        "PQC",
+        "XRPL",
+        "路线图",
+        "账户签名"
+      ],
+      "source_name": "XRP Ledger",
+      "source_url": "https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "项目方正式调整审议时间，影响节点、钱包与托管方预留的改造窗口；尚无主网交付。"
+    },
+    {
+      "slug": "20261224-marvell-ls2-fips-pqc-available",
+      "title": "Marvell 披露 LiquidSecurity 2 HSM 已可使用经验证的 ML-KEM 与 ML-DSA",
+      "summary": "Marvell 宣布现有 LiquidSecurity 2 客户可在受验证的模块配置中使用 ML-KEM 和 ML-DSA。NIST CMVP 证书 5588 列明密钥封装及签验等操作，初始验证日为 2026-11-16。本次新增是供应商公布可用性，不能把证书覆盖扩展到上层云服务。",
+      "content": "2026-12-22（美国加州当地日期），Marvell 公布 LiquidSecurity 2（LS2）硬件安全模块已有经 NIST 验证的后量子能力，称使用 LS2 的客户可在加密工作负载中使用格基密钥封装 ML-KEM 和格基数字签名 ML-DSA。面向软件签名的产品能力是其着重说明的应用，并不等同于每个云服务已开放相同接口。\n\n[NIST CMVP 证书 5588](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5588) 显示该模块状态为 Active，初始验证日期是 2026-11-16，证书到期日为 2031-11-15。公开批准算法列表列有 ML-DSA 密钥生成、签名与验签，以及 ML-KEM 密钥生成、封装与解封装，指向算法验证记录 A6877。12 月公告不是新的证书签发日期。\n\n这一区分影响合规采购。算法测试说明某个实现执行了列出的算法操作；模块证书还限定已验证的硬件、固件、运行方式和相关安全政策。采购方不宜只按产品系列名称判断交付，也不能把模块内的操作批准写成整个 SaaS 或业务流程已获验证。\n\n在签名链路中，应分别核对设备内密钥生成与保存、应用调用接口、签名格式以及下游验证方的接受能力；引入 ML-KEM 时，也要核对实际调用的封装用途、密钥生命周期以及回退策略。HSM 有能力并不会自动改变 TLS、证书或企业签名工作流的默认选项。\n\nMarvell 此次没有公布部署客户名单、请求延迟分布或上层服务的开放区域。现有用户可以联系其服务供应商核对交付固件、获准工作配置和 API 表面，尚不能用公告替代本租户的接入和验收测试。\n\n## 量仔观察\n\n对于准备引入后量子代码签名、PKI 或托管密码服务的团队，证书及算法清单是实用的采购证据，但对实际业务延迟和可用性没有独立测量。建议在订单、版本清单和联调记录中保留证书号及具体模式。下一步看云或 OEM 合作方的产品文档是否给出可复查的供给区域和接入接口。",
+      "category": "migration",
+      "tags": [
+        "HSM",
+        "Marvell",
+        "CMVP",
+        "PQC迁移"
+      ],
+      "source_name": "Marvell",
+      "source_url": "https://www.marvell.com/company/newsroom/marvell-liquidsecruity-2-hardware-security-modules-post-quantum-cryptography.html",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "供应商声明现有硬件可用，并有官方 CMVP 记录交叉确认；部署仍须核对运行配置和 API。"
+    },
+    {
+      "slug": "20261224-gmo-japan-mic-telecom-pqc-inventory",
+      "title": "GMO Connect 披露日本通信业抗量子密码资产盘点项目",
+      "summary": "GMO Connect 披露已签订日本总务省委托项目，将与主管机关选定至少一家通信运营商，盘点代表性系统中密码算法、证书和刷新计划，并拟于 2027 年 3 月底前交付指南草案与盘点模板。这是调研与交付合同，不是运营商已上线抗量子改造。",
+      "content": "2026-12-21 11:00 JST（北京时间 10:00），GMO Connect 通过集团公告披露，已签订日本总务省关于通信领域密码迁移方法和规则调查的委托合同。该事项不是当日中标：公司称 2026-10-09 已获选，政府公开采购记录 08-0049-0236 的公告日期为 2026-09-09，合同具体签署日未公开。\n\n项目重点是摸清密码依赖，而不是一次性在所有电信网元替换算法。按公告，承包方将与总务省协商选取至少一家通信运营商，再从代表性业务系统梳理用到的算法、证书、用途和刷新时间，识别可能受设备寿命、供应商版本和业务变更窗口限制的部分。\n\n交付物包括三种指南草案、资产盘点模板及从准备到维护期间面临的问题与应对建议，履约期限为 2027-03-31。[政府采购记录](https://www.p-portal.go.jp/pps-web-biz/UAA01/OAA0104?SyFromFlg=1&procurementItemInfoId=636905) 可作为采购已经公开的证据；参与运营商、模板定稿和是否对公众发布还需等待主管机关。\n\n这一做法适合覆盖通信网络里的多个控制域：同样写着支持某算法，不代表签证书的系统、终端、网关和网管组件都能以同样的版本节奏更新。将用途和更新时间跟算法列在一起，有助于把多年更新一次的设备与日常滚动升级的云软件分开排序。\n\n公开材料没有演示生产交付、提供性能数字，也未指定技术路线、参数集或行业合规期限。对于其他运营商，它提供的是一项围绕真实系统拟开展的调查安排，并非可立即照搬的管制条款。\n\n## 量仔观察\n\n通信行业架构、采购和验收团队可以把这个项目的价值放在资产字段与跨层依赖上。供应商公告和政府采购记录共同支持项目存在，但项目样本仍少，公开性也待定。建议先为协议、PKI、固件和外采设备设统一台账字段。下一步看 2027-03-31 交付后，是否公布可借鉴的模板及运营商实践结果。",
+      "category": "migration",
+      "tags": [
+        "日本",
+        "运营商",
+        "密码资产",
+        "政府采购"
+      ],
+      "source_name": "GMO Internet Group",
+      "source_url": "https://group.gmo/news/article/10256/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "签约披露与公开采购原件相互印证项目范围，交付模板对运营商有可操作价值；实际采用和公开状态仍待核对。"
+    },
+    {
+      "slug": "20261224-phison-pqc-ssd-controller-validation",
+      "title": "群联披露三款 SSD 控制器的后量子固件与验证进度",
+      "summary": "群联公告披露 E28、E37T 与 X3 存储控制器所覆盖的后量子签名、密钥建立和设备认证。NIST 的公开算法验证记录能确认部分操作，不等于所有功能都已通过模块验证。对整机或数据中心采购方，需把控制器、量产固件和实际设备型号逐项对应。",
+      "content": "2026-12-20，群联电子公布多款 SSD 控制器的后量子能力与验证进度，称相关方案已进入量产、部分客户正开展产品评估。公告列出消费与 OEM 场景的 E28、E37T，以及面向企业存储的 X3；稍后出现的媒体报道不是第二次产品发布。\n\nE28 的能力包括 LMS 固件签名、格基数字签名 ML-DSA-87 和格基密钥封装 ML-KEM-1024。用于客户自加密硬盘的固件，可按项目启动后量子功能集成；厂商称整合 FIPS 140-3 的固件仍在开发。[NIST A8840 记录](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=21622) 列出该平台的 ML-DSA 与 ML-KEM 操作。\n\nE37T 的厂商清单包括 ML-DSA-87、ML-KEM-1024 与后量子安全启动。公告称一项客户项目已在自加密硬盘固件中集成 SPDM 1.4；这不是整个型号默认交付同样固件的证明。已核对的 [NIST A9269 记录](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=41879) 中，后量子操作列有 ML-DSA，不能把厂商宣称支持的 ML-KEM 直接套用该验证范围。\n\nX3 把 SPDM 1.4 和安全启动列为早期量产设计目标，相关国际验证流程尚待启动。SPDM 用于设备身份与会话保护，固件签名则用于引导或更新信任链；支持其中一项不能证明另一项已经在客户设备启用，也不等同于更改静态数据加密。\n\n厂商未公布客户名单、经验证的所有成品 SKU 或后量子操作给固件启动、设备认证增加的具体开销。按采购型号单独核对交付配置、可信根，以及固件升级回退后会发生什么，才有可能把控制器功能转成可落地的系统要求。\n\n## 量仔观察\n\n存储供应链采购方可把本次公告用于更新供应商问题清单：区分芯片能力、成品固件、CAVP 算法验证和 FIPS 140-3 模块验证。当前证据能支持部分算法操作和厂商的产品说法，不能替代成品验收。下一步观察 E37T 的验证范围变化、E28 模块状态和 X3 实际出货配置。",
+      "category": "migration",
+      "tags": [
+        "SSD",
+        "SPDM",
+        "CAVP",
+        "PQC迁移"
+      ],
+      "source_name": "群联电子",
+      "source_url": "https://www.phison.com/zh-tw/phison-launches-multiple-pqc-ssd-controllers-powered-by-its-proprietary-pqc-ip-technology/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "厂商正式说明可评估的控制器和客户项目阶段，算法验证有官方记录；不能推定全部固件或成品已完成模块认证。"
+    },
+    {
+      "slug": "20261224-mls-pq-ciphersuites-09-reinit",
+      "title": "IETF MLS 草案补入后量子群组迁移与消息体积说明",
+      "summary": "MLS 工作组草案第 09 版为已存在群组切换后量子套件补充 ReInit 和成员能力说明，并量化不同密钥和签名选择对完整群组树的影响。草案不改变基础 MLS 强制实现套件；IANA 审查已更新，但 IESG 仍处于推迟评估阶段，尚无正式 RFC。",
+      "content": "2026-12-23，IETF 的 Messaging Layer Security（MLS）工作组发布 [后量子密码套件草案第 09 版](https://datatracker.ietf.org/doc/html/draft-ietf-mls-pq-ciphersuites)。相对于第 08 版，这次增加了后量子群组迁移章节及报文体积说明，并补充如何按密钥封装、签名和使用需求选择套件；不能把此前已经提出的套件算作这次首发。\n\n草案不改变基础 MLS 的强制实现套件 0x0001。它将存量群组重初始化（ReInit）指向 RFC 9420 的现有流程，并强调成员在 LeafNode 中声明支持的能力。运维方应先确认目标客户端支持共同套件，再安排重建群组和升级节奏，不能因发出更新消息就假定异构客户端完成切换。\n\n草案描述的候选 0x0010 使用 X25519 与格基密钥封装 ML-KEM-768 组成混合交换，但仍使用 Ed25519 签名。按完整群组树发给新入群成员且未采用 Partial MLS 的估算，公钥增量为每个客户端 1,184 字节，1,000 个客户端时完整树的额外体积超过 1 MB。密钥封装混合不等同于群组认证同时迁移。\n\n另一候选 0x0021 使用 ML-KEM-768 和格基数字签名 ML-DSA-65，同一估算口径下 1,000 客户端超过 6 MB，约 50,000 客户端时约 300 MB。这里是协议对象大小的推算，不是实网流量或延迟测量。第 09 版也将拟议 0x0022 套件名称的强度标签由 256 改为 192，所列密码原语没有随之更换。\n\n[状态记录](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/history/) 显示 IANA 为 OK–Actions Needed，IESG 仍为 Evaluation–Defer，列入 2027-01-07 议程。相比 [2026-12-15 此站关注的延后表决](https://github.com/yibiaowangsd/liangzai-homepage/blob/main/news/inbox/2026-12-15.json)，这次着眼于新工程文字与审查变化，尚不能视为获批、注册表已发布或产品已经支持。\n\n## 量仔观察\n\n大型群聊或协作系统先应实测成员能力覆盖、重初始化失败恢复、欢迎消息体积及移动端下载，而不是只对照单份 KEM 公钥尺寸。证据是公开技术草案与一手状态记录，估计未在生产系统校验。下一观察点是 2027-01-07 后的评估意见、IANA 状态和至少两个实现的互通记录。",
+      "category": "protocol",
+      "tags": [
+        "MLS",
+        "ML-KEM",
+        "ML-DSA",
+        "协议迁移"
+      ],
+      "source_name": "IETF Datatracker",
+      "source_url": "https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "新版本具体解释后量子套件改造、体积约束和成员兼容，直接可用于协议联调；当前仍非标准。"
+    },
+    {
+      "slug": "20261224-ikev2-reliable-transport-iesg-ballot",
+      "title": "IETF 将 IKEv2 可靠传输草案第 10 版推进至 IESG 评估",
+      "summary": "IETF IPSECME 的 IKEv2 可靠传输草案第 10 版开始 IESG 评估并列入 2027 年 1 月 7 日议程。提案让较大的控制交换可走 TCP、数据尽量仍走原生 ESP 或 UDP；尚未获批为 RFC，拟新增的 IANA 通知代码也需复核。",
+      "content": "2026-12-23，IETF Datatracker 记录 IPSECME 工作组的 IKEv2 可靠传输草案更新至 draft-ietf-ipsecme-ikev2-reliable-transport-10，并从等待负责区域主任推进转入 IESG Evaluation。投票已开启，安排于 2027-01-07 的 IESG 会议审议。单项赞成记录与列入议程都不是最终批准。\n\n[第 10 版正文](https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-reliable-transport/) 若获批将更新 RFC 9329 的使用方式。随着混合后量子密钥交换材料变大，初始 IKEv2 消息可能超出常见链路的单包容量；纯粹把控制、数据一起搬到 TCP 又可能把数据流也带入同样的传输约束。\n\n提案用新通知协商分离传输：在双方确认能力和网络条件允许时，IKEv2 控制交换使用可靠 TCP 传输，而 ESP 数据仍可用原生 IP 或 UDP 封装。从 TCP 发起时，如果对端未确认分离，IKE 和 ESP 仍按 RFC 9329 共用 TCP；按 UDP 发起的能力探测只有在对端确认后才切换 IKE。ESP 路径探测失败时，草案另设重建与回退流程，并建议部署方明确允许回退还是中止。\n\n第 10 版发布后，IANA 审查状态从可继续办理回到 Version Changed–Review Needed。历史讨论列出一项拟登记的通知类型 SEPARATE_TRANSPORTS，但状态和先前的登记建议不足以证明代码点已经分配。实现应通过 IANA 最终记录确定生产值。\n\n对 VPN 或网关，尤其应把控制连接与数据面的监控拆开：控制连接建立成功并不能证明经过 NAT 后的 ESP 路径已建立。测试可以覆盖双方支持程度不同、网络切换及 TCP 与 UDP 只有一条路径可用等组合，而非仅检查一条实验室链路。\n\n## 量仔观察\n\n网关研发与网络运维可在标准评审期准备互通矩阵，并避免把草案写入当前强制采购规范。证据来自 IETF 版本和流程档案，没有生产覆盖率或兼容性统计。下一步核对 2027-01-07 会议记录、IANA 复核及通知代码是否正式登记，再决定是否更新面向客户的功能清单。",
+      "category": "standards",
+      "tags": [
+        "IETF",
+        "IKEv2",
+        "IPSECME",
+        "IESG评估"
+      ],
+      "source_name": "IETF Datatracker",
+      "source_url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-reliable-transport/history/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "官方历史记录给出新正式评审阶段与议程，影响后量子 IKEv2 传输互通计划，尚未构成必须实施的标准。"
+    },
+    {
+      "slug": "20261224-cisa-kev-quantum-catdv-156441-156442",
+      "title": "CISA 将 Quantum CatDV 两项已知被利用漏洞纳入 KEV",
+      "summary": "美国 CISA 将 CVE-2026-156441 和 CVE-2026-156442 加入已知被利用漏洞目录。Quantum 确认一处运行 CatDV Server 10.8.0 的客户环境遭利用，已给出修复版本 10.8.1。两项漏洞的利用前提不同，尚无证据可把利用范围外推至所有客户。",
+      "content": "2026-12-23 17:48 UTC（北京时间 2026-12-24 01:48），CISA 发布新版已知被利用漏洞目录（KEV），新增视频资产管理产品 Quantum CatDV 的 CVE-2026-156441 和 CVE-2026-156442。两条记录的处置期限均为 2026-12-26，并要求按目录安排取证排查；期限针对相应的美国联邦机构，不是所有用户的法定时限。\n\n[厂商安全公告](https://www.quantum.com/en/service-support/security-bulletins/december-2026-zero-day-catdv-vulnerability) 确认了一个运行 CatDV Server 10.8.0 的客户环境，未确认数据被删除或破坏。这一说法不能写成不存在数据外传，也不能把一个已知个案扩展为所有客户均受影响。CISA 对勒索软件使用状态标为未知。\n\n按 CISA 目录的两条记录，两项问题的权限前提不同：前者涉及未经授权建立账户，后者需要高权限身份并可能影响数据机密性或完整性。审计账户异常与核对应升级版本，同样重要。\n\nQuantum 建议所有 CatDV Server 实例核对自身版本并升级至修复版 10.8.1；这是 KEV 收录前已发布的修复版本，不是 CISA 收录后才推出的补丁。厂商建议优先处理外部可达的实例，也要更新内部部署；暂不能升级的实例应按厂商建议临时下线，而不是假定内网天然不受影响。\n\n处置团队可以在补丁前后分别留存账户、角色变更和访问日志，检查异常权限是否已从其他系统被撤销。升级阻断已知路径，但不能单凭服务已更新就认为先前可疑活动已处理完。对确有异常的实例，应依据组织的事件响应程序保存证据。\n\n## 量仔观察\n\n媒体工作流和存储平台管理员应优先查清对外资产、维护账户与 CatDV 版本。CISA 收录和厂商公告共同支持立即处理，但没有公开全量受影响范围。建议把升级与存量日志核查作为两项工作分开交付。下一步关注厂商或主管机构是否补充受影响范围、事件调查结论及新版确认情况。",
+      "category": "security",
+      "tags": [
+        "CISA KEV",
+        "CatDV",
+        "在野利用",
+        "漏洞修复"
+      ],
+      "source_name": "CISA Known Exploited Vulnerabilities",
+      "source_url": "https://github.com/cisagov/kev-data/commit/2907ab2297f5f3350e92cc0e1359bcc703371a57",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "官方目录新增两项实际利用并给出处置期限，厂商公告提供影响边界及可立即部署的修复。"
+    },
+    {
+      "slug": "20261224-pymilvus-307-registry-remediation",
+      "title": "PyMilvus 发布 3.0.7，处置两个被植入恶意代码的 SDK 版本",
+      "summary": "PyMilvus 维护者确认 PyPI 上的 3.0.6 与 TestPyPI 上的 3.1.0rc122 被未经授权发布，现已撤下。12 月 23 日公布 3.0.7 作为替换版本。已安装用户还需检查镜像、构建缓存和凭据暴露，不能只看到仓库撤回就认为现有环境已清理。",
+      "content": "2026-12-22，PyMilvus 维护者发现有未经授权的 Python SDK 发布。受影响的是 PyPI 的 3.0.6 和 TestPyPI 的 3.1.0rc122；两版已撤下。2026-12-23，项目在 [PyPI](https://pypi.org/project/pymilvus/3.0.7/) 与发行页提供 3.0.7，并将替换建议扩展到两条受影响的发行路径。\n\n维护方的原始记录显示，PyPI 3.0.6 自 07:24 UTC 至 08:02 UTC 前后可获得，对应北京时间 15:24 至 16:02。事件涉及四个分发文件，维护者查到其自身 16 个 CI 作业曾导入受影响软件包。数字是其内部调查范围，不是所有下游用户数量。\n\n项目还检查了该发布账户可访问的 177 个代码仓库近七天的活动。维护者称在其所分析的恶意代码中发现一个阻止数据发送的故障；该发现不意味着所有客户环境都可排除凭据或其他数据暴露。第三方 [GitHub 安全通告](https://github.com/advisories/GHSA-3qrm-jmpj-x547) 可交叉核对 PyPI 版本，不替代维护方披露的 TestPyPI 范围。\n\n使用 Python 客户端的团队可从依赖锁文件、构建记录、内部包镜像与容器清单查找版本，不必运行问题包来确认。发现受影响制品时，应隔离或重新构建并从可信来源替换；若已有执行且凭据可能暴露，应按组织的响应流程审查日志并轮换相应凭据。\n\n这次通告针对客户端发行包，并不意味着 Milvus 数据库服务端版本号与受影响 SDK 一一对应。在依赖声明与部署清单中，应明确分别记录服务端、SDK、制品来源和摘要值，尤其不要遗漏使用测试仓库的发布任务。\n\n## 量仔观察\n\n数据平台和 AI 基础设施团队最需要区分仓库处置与下游交付处置。维护者和包仓库证明新版存在，但目前无法量化所有客户暴露。建议核查历史运行记录、重建受影响制品并保存追溯证据。下一步关注维护者是否补充下游影响、发布凭据治理及新版制品可验证性。",
+      "category": "security",
+      "tags": [
+        "PyMilvus",
+        "软件供应链",
+        "PyPI",
+        "补丁"
+      ],
+      "source_name": "PyMilvus Releases",
+      "source_url": "https://github.com/milvus-io/pymilvus/releases/tag/v3.0.7",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P1",
+      "priority_reason": "维护方与公共包仓库提供可核验替代版本，发布窗口虽短但构建缓存可能持续携带受影响版本，需尽快处置。"
+    },
+    {
+      "slug": "20261224-dicker-data-csp-impact-update",
+      "title": "Dicker Data 向澳交所披露云分销事件波及 57 个租户",
+      "summary": "澳大利亚 IT 分销商 Dicker Data 更新披露，Microsoft CSP 管理环境的未授权活动波及 57 个租户，涉及 48 个合作伙伴及其下游客户。公司称已撤销相关凭据并协同微软调查；这是受影响租户范围，不等于全部发生数据外泄，也不是 57 个直接客户。",
+      "content": "2026-12-21，Dicker Data 在公司官网初次披露其微软云解决方案提供商（CSP）环境出现异常；2026-12-22（澳大利亚当地日期）通过澳大利亚证券交易所更新称，确认 57 个租户受到影响，涉及 48 个合作伙伴及其下游客户。公司在 12 月 20 日晚发现异常，调查涉及 12 月 19 日至 20 日的活动。\n\n公告将事件归于应用凭据受损后发生的委托权限滥用。委托管理是服务商替客户维护租户时授予的能力，因此影响可能跨越分销商、合作伙伴和最终客户。57 是租户计数，并不是一个租户对应一个直接合同客户，更不等同于已经确认的外泄客户数。\n\n受影响范围占公司在澳大利亚与新西兰所管理的 77,000 多个租户的比例不足 0.1%。公司称其 CSP 管理环境本身不存放客户或账单数据，核心业务系统与业务运行未受影响；这些表述没有替每个下游租户确认数据访问或处置状态。\n\n公司已撤销有关凭据、加强认证，并联系合作伙伴、微软安全响应及澳大利亚网络安全中心。[合作伙伴公告](https://www.dickerdata.com.au/blog/check-your-microsoft-tenancy) 还提示租户侧审查异常管理活动；不宜因为供应商恢复服务，就忽略客户侧独立的日志留存和权限核对。 该指南提醒使用 Entra ID 免费版的租户，19 日相关日志自 26 日起可能按留存周期消失，受通知方应尽早按自己的保全流程归档。\n\n对委托模式的实际验收，应把租户能授予的范围、委托机构与应答联系人都写进资产记录。根据应用身份和合作伙伴的使用记录核查实际暴露，比按分销合同笼统评估更有用；跨组织的日志时差和保留窗口也应在平时明确。\n\n## 量仔观察\n\n云分销商、托管服务商与委托运维客户应分清供应商通报范围和本租户实际状态。交易所公告提供数量和处置证据，尚未披露全部调查结果。建议核对现存委托授权、服务主体和异常访问时间窗，并向既有联系人确认租户是否在通知范围内。下一步看双方是否公布进一步核定的影响和权限整改结果。",
+      "category": "security",
+      "tags": [
+        "云安全",
+        "Microsoft CSP",
+        "委托权限",
+        "事件披露"
+      ],
+      "source_name": "Dicker Data／ASX 公告",
+      "source_url": "https://announcements.asx.com.au/asxpdf/20261222/pdf/0784ynx0g318wc.pdf#page=1",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "当事方在交易所文件给出新租户范围与处置措施，对委托权限清点和客户核对具有实际行动价值。"
+    },
+    {
+      "slug": "20261224-w3c-validator-incident-postmortem",
+      "title": "W3C 公布校验服务入侵复盘，并暂停受影响的在线工具",
+      "summary": "万维网联盟公布 12 月 19 至 20 日入侵的调查进展，已中止访问、轮换凭据并重建系统。机构确认账户凭据目录及其中的口令哈希被复制，并把可读的内部资料按暴露处置，称已核实公开规范和文档未被篡改。在线 HTML 校验服务在修复与重新隔离完成前继续停用。",
+      "content": "2026-12-21，万维网联盟（W3C）发布 2026-12-19 至 12-20 安全事件复盘。调查称，入侵从面向公众的 Nu HTML Checker 服务波及部分内部基础设施。W3C 在 12 月 20 日发现并切断未获授权的访问，称自 16:40 UTC（北京时间 12 月 21 日 00:40）以后未再看到该方活动。\n\n组织确认含口令哈希的账户凭据目录被复制，部分邮箱内容被复制或读取，并把当时可访问的内部会员记录、文档与仓库资料按暴露处置。公告称已核对 W3C 规范或公开文档未被修改，暂未发现攻击者从 W3C 系统发邮件或已滥用所涉信息的证据。公开规范的完整性结论与内部数据的访问判断应分别看待。\n\nW3C 已撤销受影响凭据、重置账户密码并着手重建相关服务。公告将在线校验工具恢复与修复及更强隔离相绑定，[状态页](https://status.w3.org/) 另记录其他验证服务的预防性停运。不能用“已控制活动”替代“所有服务已恢复”的运营结论。\n\n这类校验服务往往需要处理复杂、不受信任的输入，适合与管理面、内部存储和可横向访问的服务身份隔离。对依赖远程校验接口的工程团队，也应准备受控的替代验证方式，避免上线检查因一个外部工具停运而失去覆盖。\n\n此次材料是受影响机构的阶段性披露，不是外部最终取证报告。对于依赖 W3C 公开文档的用户，目前没有根据把已发表规范视为改写；持有 W3C 账户或依赖相关工具的机构，则可按官方渠道核对账户状态和恢复安排。\n\n## 量仔观察\n\n规范使用方和 CI 平台建设者可把这次停运作为外部依赖韧性的检查点。证据直接来自 W3C，但调查仍在继续。建议核对账户凭据重用、停运期间的替代检查和外部服务访问范围。下一步观察校验工具何时安全恢复，以及 W3C 是否公开更完整的隔离与整改说明。",
+      "category": "security",
+      "tags": [
+        "W3C",
+        "事件复盘",
+        "在线校验服务",
+        "凭据治理"
+      ],
+      "source_name": "W3C",
+      "source_url": "https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "受影响机构直接披露处置与影响边界，涉及广泛使用的验证工具和部分内部系统；恢复日期仍待确认。"
+    },
+    {
+      "slug": "20261224-zai-glm-54-weights-license",
+      "title": "智谱公开 GLM-5.4 权重，部分模型服务商需先通过安全审查",
+      "summary": "智谱向公开模型仓库上传 GLM-5.4 权重，本次进展区别于此前的发布与 API 可用。模型仓库提供可以自行部署的 MXFP8 权重，项目还列出 BF16 版本。当前许可要求符合营收门槛的模型即服务商先通过安全审查，部署成本和适用条款应分别核对。",
+      "content": "2026-12-23，智谱（Z.ai）在 Hugging Face 的发布方仓库放出 GLM-5.4 的权重。本次新闻节点是权重可下载，和此前公布模型及提供 API 不同。[发布方 GitHub 项目](https://github.com/zai-org/GLM-5/blob/main/README.md) 还列出 BF16 检查点与 ModelScope 镜像；部署方应逐一确认下载的是哪种格式。\n\nHugging Face 将此权重标为约 7540 亿参数，[MXFP8 仓库文件目录](https://huggingface.co/zai-org/GLM-5.4/tree/main) 显示体量约 780 GB。发布方 GitHub 表格另列 744B-A40B，公开页面没有解释这两种总量口径的差异。约 780 GB 是仓库文件规模，不能当成最低显存要求，更不足以据此估算任意上下文下的并发。\n\n按 [官方模型文档](https://docs.z.ai/guides/llm/glm-5.4?check=20261124)，系统支持最长约 100 万 token 上下文，并采用让部分网络层多次运行的结构。自己部署能否达到同一窗口，还取决于推理框架对该模型结构和权重格式的适配、缓存开销以及卡间通信；不能拿 API 的能力上限代替本地验收。\n\n[当前仓库许可证](https://huggingface.co/zai-org/GLM-5.4/blob/main/LICENSE) 对大型模型即服务运营者另设条件：若被许可人或其任一关联方经营模型即服务业务，且合计营收在任意连续 12 个月内超过 10 亿美元，则在将该软件或其衍生作品用于任何商业目的之前须通过智谱安全审查。许可对仅内嵌具体功能的应用和纯转发情形另有定义。应阅读许可证原文，不能简称为无附加条件的 MIT 许可。\n\n公开权重允许检验本地部署路径，但不表示完整训练数据和训练过程都公开，也不能直接证明某个客户环境的成本优于 API。部署决策至少要分别查看权重格式、许可、算力资源、适配的推理框架和实际负载。\n\n## 量仔观察\n\n自托管平台、国内云服务商和有数据驻留要求的企业可以先用可用权重做抽样基准，并让采购与法务固定采用的许可证版本。证据以维护方公开资料为主，当前没有足够独立数据覆盖多种硬件和长上下文。下一步看推理引擎适配、上下文实测和两处参数口径能否得到澄清。",
+      "category": "ai",
+      "tags": [
+        "智谱",
+        "GLM-5.4",
+        "开放权重",
+        "许可证"
+      ],
+      "source_name": "Z.ai／Hugging Face",
+      "source_url": "https://huggingface.co/zai-org/GLM-5.4",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "发布方的权重仓库和许可证直接支持交付及限制；对自主部署、成本和商用尽调均有价值。"
+    },
+    {
+      "slug": "20261224-sensenova-decision-4b-open-weights",
+      "title": "商汤公开 SenseNova Decision 4B 权重，面向结构化多模态判断",
+      "summary": "商汤开放 SenseNova Decision 4B 的 BF16 权重与模型说明。模型面向结构化判断和图像、视频定位，输出类别分数、边框或时间区间，不是开放式文本生成模型。长上下文、视觉测试成绩及后续量化的可用条件仍应按模型卡与具体版本分别核验。",
+      "content": "2026-12-23（发布方在 Hugging Face 模型卡标注的日期），商汤 SenseNova 发布 SenseNova Decision 4B 的 BF16 权重。发布页将该模型定位为结构化判断与定位工具，接受文本、图像或视频输入，将预测结果以结构化分数、边框或视频事件的起止时间表达，和可自由作答的多模态聊天模型用途不同。\n\n模型卡标明上下文最大约 256K token，同时说明图像和视频不能放进同一请求。视频定位任务需要把上下文预算同时分配给输入指令和视觉内容；最大上下文并不意味着任意长视频、任意帧率都可以保持同样的质量或运行成本。\n\n按编排用途，应用可用类别分数作下游筛选、用边框定位图像里的对象，或用时间范围定位视频片段。输出以预定义结构返回，便于接入规则、复核和审计，但分数并不是无需校准的业务概率，也不宜直接作为自动审批或高风险决定的唯一依据。\n\n发布方以 Decision Index 0.4.1 报告成绩：公开视觉 11 项任务为 79.02，文本 37 项为 75.80；视频时序定位测试的 42 道题的 R1@0.5 为 69.05%。指标来自不同任务和评分口径，不能合并成一个综合准确率，也没有独立复测证明这些值可复制到客户数据。\n\n本次可核对仓库中的 BF16 权重和配套资料，模型卡以 Apache-2.0 标注并附上游归属说明。另发布的量化消息要以单独仓库和日期为准，不能将计划中的低位量化或显存需求写成 BF16 原始制品的条件。\n\n## 量仔观察\n\n视频标注、内容检索或人工复核分流团队可先用一批标注样本检验结构合法率、置信度校准和时序偏差，再考虑接到自动化流程中。当前证据是厂商模型卡和权重，不是独立工程实测。下一步关注量化权重及配套引擎是否稳定可用，以及短时和模糊事件的误差。",
+      "category": "ai",
+      "tags": [
+        "商汤",
+        "开放权重",
+        "多模态",
+        "结构化输出"
+      ],
+      "source_name": "SenseNova／Hugging Face",
+      "source_url": "https://huggingface.co/sensenova/SenseNova-Decision-4B",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "权重和原始模型卡确认可用格式与任务边界，适合结构化多模态研发选型；基准为发布方自测。"
+    },
+    {
+      "slug": "20261224-nvidia-dory20-variable-depth",
+      "title": "NVIDIA 开放 Dory2.0 4B 权重，可按请求调节循环推理深度",
+      "summary": "NVIDIA 发布 Dory2.0 4B 开放权重，同一组参数可将共享网络块执行一至四次，为不同请求分配计算预算。发布方报告，多循环提高其 13 项测试平均分并减少生成 token，但每个 token 计算更重，部署方仍需实测延迟和每个成功任务的成本。",
+      "content": "2026-12-22，NVIDIA 发布 Nemotron-Labs Dory2.0 4B，一款 40 亿参数的稠密混合语言模型，并提供 BF16、NVFP4 和 GGUF 等权重格式。核心变化是在同一个检查点中设置循环次数，在一次请求里让中段网络多运行几次，而不必在多个模型之间切换。\n\n模型结构组合了固定状态的 Gated DeltaProduct 层与全注意力层。输入和输出模块各执行一次，中间 24 层的共享模块按设定执行一至四次。模型支持最多 256K token 的上下文；固定状态部分的成本特征不适用于所有注意力层，不能由此推断整体缓存不随上下文增长。\n\n厂商在同一测试框架下报告，13 项测试平均分由一循环的 43.3 提升为二循环 55.0、三循环 57.8 和四循环 58.6；一到四循环，AIME 2025 从 74.8 升至 94.6，SWE-bench Verified 从 47.1 升至 65.5。这些是实验中的评分，不是用户真实任务的平均准确率。\n\nNVIDIA 还称四循环相较一循环生成 token 平均有所减少，所报降幅为 44%。但多循环也增加每个 token 的工作量；按作者估计的每次成功任务成本，二循环比一循环在 13 项中的 10 项更低，四循环仅在 6 项更低。输出更短不等于服务延迟更低。\n\n[BF16 模型卡](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16) 列出的下载条款为 OpenMDW 1.1。是否能在当前引擎中按请求调深度、是否落到高效硬件路径，以及量化版本对准确率的影响，都应按实际运行版本核对。\n\n## 量仔观察\n\n需要让同一模型处理低延迟请求与复杂任务的团队，可把循环次数视为服务分级的一个可测参数。来源是厂商研究和模型卡，而非独立吞吐结论。建议按各档统计成功率、端到端延迟和每次成功成本。下一步看第三方引擎对循环推理与长上下文的硬件适配和独立复测。",
+      "category": "ai",
+      "tags": [
+        "NVIDIA",
+        "开权重",
+        "推理成本",
+        "模型架构"
+      ],
+      "source_name": "NVIDIA Research",
+      "source_url": "https://research.nvidia.com/labs/nemotron/dory2.0/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "官方研究和模型卡支持可变深度与实际权重交付，评价口径明确；自测不代表第三方部署收益。"
+    },
+    {
+      "slug": "20261224-zuora-agent-replay-shadow-p2",
+      "title": "Zuora 用可回放生产轨迹评估运维代理，公布影子测试结果",
+      "summary": "Zuora 与 AWS 披露，把真实运维轨迹转为离线回放环境，并结合同一评估目标做提示优化和强化学习。线上影子测试以 Sonnet 判定作参考，Qwen3.6-27B 的 P2 覆盖由优化前 45.3% 升到 93.3%；模型没有替换生产代理，指标也不代表人工确认的故障召回。",
+      "content": "2026-12-22，Zuora 与 AWS 共同披露其网站可靠性运维代理的训练与验证案例。企业把生产会话轨迹整理成可回放环境，再做提示优化和多轮强化学习，最后让候选模型处理真实线上同一批类型的请求，但不把它的输出发给值班人员。\n\n回放系统保留原工具接口，以记录生成的快照支持新查询。团队称，用 Claude Sonnet 4.5 在约 6,000 个生产会话上复跑时，回放环境保留了约 85% 的原代理 P2 事件模式。它检验的是回放环境与既有系统的吻合，不是人工核定的故障类型分布。\n\n对 Qwen3.6-27B，团队并列比较提示优化、强化学习及组合做法。组合后的离线指标由 55.6% 到 95.7%，线上影子指标由 45.3% 到 93.3%；单独优化提示的影子值为 60.0%，单独强化学习为 89.7%。文档同时给出了训练样本与离线保留集，而不是只报最优分数。\n\n需要看清所谓 P2 召回的分母：它按既有 Sonnet 生产代理标为 P2 的样本计算，候选输出 P2、P3 或 P4 均可计入。这不能回答候选发了多少额外告警、是否判对严格的优先级，或值班人员是否能因此更快定位问题。Qwen 模型仍处影子评估，没有替代实际使用的模型。\n\n对于其他平台，可借鉴的是让回放与生产接口一致、把离线和线上指标分列，并让影子输出先不影响实际运维。训练内容和工具行为会随组织环境变化；案例数据不能代替真实告警损失函数、资料权限设计和团队成本模型。\n\n## 量仔观察\n\nSRE 和模型平台团队可用这份案例搭建低风险的上线前验证，但不能仅凭与一套既有模型近似就提高自动化权限。证据来自参与方联合披露，不是独立人工审计。建议增加人工抽样、严格优先级、误报和告警后果评估。下一步看 Zuora 是否披露生产交付及人工标注复测。",
+      "category": "ai",
+      "tags": [
+        "Zuora",
+        "影子评估",
+        "生产回放",
+        "强化学习"
+      ],
+      "source_name": "AWS Machine Learning Blog／Zuora",
+      "source_url": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "客户与供给方披露真实影子评估及基线，可参考其生产验证方法；结果不等于生产切换或人工标签验证。"
+    },
+    {
+      "slug": "20261224-artificial-analysis-inboxbench-repeatability",
+      "title": "Artificial Analysis 发布多渠道收件箱评测，单次通过不等于稳定执行",
+      "summary": "独立评测机构 Artificial Analysis 发布 AA-InboxBench，让模型在模拟办公场景里处理多渠道消息、期限与授权。每个场景重复三次，只有三次都过才计入稳定通过。首发结果中领先模型也仅稳定通过九个场景；私有样本规模有限，不应当成通用代理排名。",
+      "content": "2026-12-21，Artificial Analysis 公开 AA-InboxBench 的首发方法和结果。测试让代理在模拟的十分钟办公会话内处理新到的邮件、即时消息和其他沟通任务，重点是优先级、限时操作以及敏感内容是否得到授权，不是长文本摘要质量或平台处理速度。\n\n首发评估包括 15 个不同场景，每个场景重复运行三次。实验环境把时间推进和工具使用放在可控的时钟内，避免把不同模型的真实 API 延迟直接掺进所评判的工作顺序。每次运行要求达到至少九成评分并且没有硬性失败，三次都通过才纳入稳定通过统计。\n\n首发结果显示，GPT-6.3 Astra 在最大设定下有 9/15 场景三次均通过，Claude Opus 5.6 最大设定为 8/15。后者实际通过的单次运行更多，为 35/45 对 33/45；同一组结果按单次和重复可靠性度量会呈现不同顺序，说明选型不能只看平均完成量。\n\n测试以代码核对时间、顺序与授权等要求，再由评分器判断部分较难直接编码的表现。即使它独立于被测模型发布方，评审仍受具体私有场景、工具和打分规则影响；三次是有限重复，不足以估算罕见但严重的错误是否可接受。\n\n对向用户开放的邮件或协作代理，该评估更适合用来设计验收，而非直接决定是否打开发送权限。独立团队维护的[滚动结果页](https://artificialanalysis.ai/evaluations/aa-inboxbench)与首发文章不同，采用时应标明模型日期与配置，并在组织自己的权限边界和消息流程上补测。\n\n## 量仔观察\n\n最有用的不是比较两个模型的总分，而是看同一任务重复干时，是否每次都守住授权和发送顺序。建议先离线重放关键办公任务，用多次全通过与严重错误次数同时设门槛。证据来自独立测试，但场景少且私有。下一步看是否扩大场景、增加重复次数并公开典型失败的统计。",
+      "category": "ai",
+      "tags": [
+        "AI代理",
+        "独立评测",
+        "可靠性",
+        "AA-InboxBench"
+      ],
+      "source_name": "Artificial Analysis",
+      "source_url": "https://artificialanalysis.ai/articles/aa-inboxbench",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "独立原始评测公开方法和重复运行口径，能帮助实际工作流验证优先级、时序及授权一致性。"
+    },
+    {
+      "slug": "20261224-shuttle-ngcc-sign23-revision",
+      "title": "Shuttle 团队在 NGCC 公钥论坛汇总修订并公布九套实现的验证结果",
+      "summary": "Shuttle 团队在 NICCS 公钥征集论坛汇总 sign-23 修订，并公布 SHUTTLE-128、-256、-512 在两种模式下的六个测试向量流指纹。规范提交早于论坛发布，新增是提交方的公开回应及验证材料，不代表 ICCS 官方评审通过或独立复测。",
+      "content": "2026-12-23，Shuttle 提交团队成员 Long Chen 在商用密码标准研究院（ICCS）托管的 NGCC 公钥征集论坛集中说明签名候选 sign-23 的修订，公布配套验证结果。论坛所指 NGCC_SUF 分支的 [07a0b96 提交](https://github.com/pq-spin/Shuttle_Implementation/commit/07a0b96e7083795e467038678c5bd435aeb6ca52) 实际创建于 2026-12-05，只改动规范 PDF；12 月 23 日的新增是公开回应与测试信息，不是当天提交九套代码。\n\n团队汇总的九套实现涵盖 C99 参考版、AVX2 和 AVX-512，分别对应 SHUTTLE-128、SHUTTLE-256 和 SHUTTLE-512。种子长度变化后，团队公布三组参数各在 NGCC SM3 与 SHA-3 模式下共六个测试向量流指纹，报告称同一参数与模式内部三套实现输出一致。不同模式的向量不能混用。\n\n在接口行为方面，团队列出新版可接受超过 8,192 字节的消息，旧版则拒绝这一范围；公钥无法正确解码时会正常拒绝。新版也明确了部分解码长度、范围约束及熵编码相关的整数频率定义，独立构建可以按规范统一检查边界，而不是只拿正常长度的签名样本比对。\n\n提交方另称，一套单独编写的 Python 实现在密钥生成、签名和验签上与已有实现得到一致行为。这个结果由同一候选团队公布，能说明它采用了多实现交叉检查，不是第三方独立复现，也不能从 KAT 一致推断完整的实现安全或在实际平台已经复测通过。\n\n与前几期围绕独立分析站的线索不同，本次可核实的新增证据是提交方公开的修订说明、实现验证结果与兼容变化。评测方应同时保留旧、新快照与参数映射，按修订版核对种子规范、长消息测试、无效公钥返回和同模式向量，避免把旧测试记录直接归到新版。\n\n## 量仔观察\n\n受影响的是使用 Shuttle 规范、提交包或参考实现做评议与互通的团队。证据是提交方在官方托管论坛的发布以及对应规范引用；不能据此声称 ICCS 已确认修复。建议重新固定代码提交和测试向量，再做跨平台一致性检查。下一步关注官方是否替换候选包及第三方是否发布独立回归结果。",
+      "category": "ngcc",
+      "tags": [
+        "NGCC",
+        "Shuttle",
+        "sign-23",
+        "候选修订",
+        "KAT"
+      ],
+      "source_name": "NICCS 公钥征集论坛／Shuttle 团队",
+      "source_url": "https://list.niccs.org.cn/archives/list/pkcforum@list.niccs.org.cn/thread/MOKMS6LOZQQ56XNWD5ZN7TBWJHBBITBN/",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "候选提交方在官方托管公钥论坛公开版本与测试更新，直接影响跨实现验收；不等同于官方采纳。"
+    },
+    {
+      "slug": "20261224-us-house-financial-pqc-letter",
+      "title": "美国众议院两委员会负责人联名敦促金融业加快抗量子迁移",
+      "summary": "美国众议院金融服务委员会和情报委员会的两党负责人联名致函金融业，敦促加快抗量子迁移，并表示愿了解实施障碍。函件不是法规，没有设定合规期限。",
+      "content": "2026-12-22（美国当地日期），美国众议院金融服务委员会和情报委员会的主席及少数党首席成员联名向金融业负责人发函，敦促加快后量子密码迁移，保护交易、账户访问和敏感数据，并表示希望与行业讨论实施障碍。[公开原函](https://financialservices.house.gov/uploadedfiles/2026_12_22_house_letter_to_financial_services_leaders.pdf) 同时抄送银行、保险、支付和金融基础设施等行业组织。\n\n函件是两党负责人公开表达的政策立场，不是委员会通过的法规，也没有给出强制算法、验收方法或截止日期。金融机构可将它作为董事会复核密码资产盘点和供应商交付时间的一个信号。",
+      "category": "flash",
+      "tags": [
+        "PQC",
+        "金融",
+        "迁移政策",
+        "议员函件"
+      ],
+      "source_name": "美国众议院金融服务委员会",
+      "source_url": "https://financialservices.house.gov/news/documentsingle.aspx?DocumentID=411285",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "委员会公告和原函全文支持发函与政策表态，提醒金融机构准备迁移障碍与第三方依赖清单，但无约束性。"
+    },
+    {
+      "slug": "20261224-jr-east-jre-id-additional-exposure",
+      "title": "JR东日本确认另有 2,022 人的 JRE ID 泄露",
+      "summary": "JR东日本确认，继 12 月 18 日首次通报后，另一手法导致 2,022 人的 JRE ID 泄露。公司未确认密码或付款卡资料同时外泄，称订票服务现可正常使用，事件原因仍在查。",
+      "content": "2026-12-18，JR东日本首次通报订票相关 JRE ID 泄露；2026-12-23（日本当地日期）更新称，12 月 21 日 14:50 JST（北京时间 13:50）又确认订票平台「えきねっと」遭遇不同手法的攻击，另有 2,022 人的共用登录标识受到影响。公司未确认姓名、密码或支付卡等其他字段在这次事件中泄露。\n\n运营方称已采取额外访问限制，订票平台可正常使用，并将通知受影响用户。影响人数不宜和[首份公告](https://www.jreast.co.jp/press/2026/20261218_ho01.pdf)简单相加，因为未披露名单重叠情况。",
+      "category": "flash",
+      "tags": [
+        "日本",
+        "身份安全",
+        "事故进展"
+      ],
+      "source_name": "JR东日本",
+      "source_url": "https://www.jreast.co.jp/press/2026/20261223_ho01.pdf#page=1",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P2",
+      "priority_reason": "受影响机构给出新事件范围、发现时间及服务状态，足以通知订票用户按官方渠道核实。"
+    },
+    {
+      "slug": "20261224-jiangsu-generative-ai-registration-dec21",
+      "title": "江苏网信办公布新增 15 款备案和 33 款登记的生成式 AI 服务",
+      "summary": "江苏公布生成式 AI 服务备案与登记的阶段性数据，并重申上线应用需公示模型和编号。新增备案与新增登记适用不同路径，不能把使用已备案模型的登记应用算作新模型。",
+      "content": "2026-12-21，江苏网信网公告新增 15 款已备案和 33 款已登记的生成式人工智能服务，累计分别为 144 款和 175 款。公告将通过接口等方式直接调用已备案大模型、面向境内公众提供且具舆论属性或社会动员能力的相关服务纳入登记工作。\n\n已上线应用需按公告在显著位置或产品详情页说明所用模型并标注备案号；已登记的标注所取得的上线编号。本次是名单更新，不是新设合规期限。",
+      "category": "flash",
+      "tags": [
+        "江苏",
+        "生成式AI",
+        "备案登记",
+        "监管公告"
+      ],
+      "source_name": "江苏网信网",
+      "source_url": "https://jswx.gov.cn/fwhd/tzgg/202612/t20261221_1380741.shtml",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P3",
+      "priority_reason": "省级官方公告区分备案、登记和上线标注，具有实际合规参考意义，不代表技术性能或认证评测。"
+    },
+    {
+      "slug": "20261224-correction-kimi-zhenwu-m890-name",
+      "title": "更正：Kimi K3.2 Flash 公告所涉芯片为平头哥真武 M890",
+      "summary": "更正 2026-12-23 日报 Kimi K3.2 Flash 稿：厂商公告所指芯片为平头哥真武 M890，原稿名称有误。此前有关厂商称已适配优化的结论不变。",
+      "content": "2026-12-23 日报刊登 Moonshot Kimi K3.2 Flash 稿件。现更正 [`20261223-kimi-k3-2-flash-launch`](https://wangyibiao.com/news/20261223-kimi-k3-2-flash-launch) 中的芯片名称：公告中的 T-Head Zhenwu M890 按[阿里云中文资料](https://help.aliyun.com/zh/document_detail/2864586.html)应译作“平头哥真武 M890”，原稿误写为“玄武 M890”。此项更正只涉及名称；适配优化仍是 Moonshot 的说法，不代表已核实的实际部署或性能数据。",
+      "category": "flash",
+      "tags": [
+        "更正",
+        "Kimi",
+        "推理芯片"
+      ],
+      "source_name": "Moonshot AI",
+      "source_url": "https://www.kimi.com/en/blog/kimi-k3-2-flash",
+      "cover_image": null,
+      "published_at": "2026-12-24T08:23:03+08:00",
+      "status": "published",
+      "priority": "P3",
+      "priority_reason": "以厂商原文和阿里云中文产品资料交叉核对，纠正芯片名称，不改变此前能力与交付状态判断。"
+    }
+  ]
+}
