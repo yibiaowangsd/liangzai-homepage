@@ -61,30 +61,29 @@ export function parseTags(tags: string | null): string[] {
   }
 }
 
+// Immutable formatters can be reused without retaining any request data.
+let newsTime: Intl.DateTimeFormat | undefined;
+const editionFormat: Intl.DateTimeFormatOptions = {
+  timeZone: "Asia/Shanghai", year: "numeric", month: "long", day: "numeric", weekday: "short",
+};
+let editionDay: Intl.DateTimeFormat | undefined;
+
 export function formatNewsDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("zh-CN", {
-    timeZone: "Asia/Shanghai",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
+  newsTime ??= new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  });
+  return newsTime.format(date);
 }
 
 export function formatEditionDate(value: string, locale = "zh-CN"): string {
   const date = new Date(value + "T00:00:00+08:00");
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: "Asia/Shanghai",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-  }).format(date);
+  if (locale !== "zh-CN") return new Intl.DateTimeFormat(locale, editionFormat).format(date);
+  editionDay ??= new Intl.DateTimeFormat("zh-CN", editionFormat);
+  return editionDay.format(date);
 }
 
 export async function getNewsEditions(

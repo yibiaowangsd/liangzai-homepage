@@ -2,6 +2,7 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
+import { crawlerNews, isCrawlerNews } from "./crawler-news";
 import { connectVisitors, type VisitorBindings } from "./visitor-room";
 export { VisitorRoom } from "./visitor-room";
 export { NaiwaAuthority } from "./naiwa-authority";
@@ -61,6 +62,7 @@ const worker = {
       }, allowedWidths);
     }
 
+    if (isCrawlerNews(request, url)) return crawlerNews(url);
     return handler.fetch(request, env, ctx);
   },
 };

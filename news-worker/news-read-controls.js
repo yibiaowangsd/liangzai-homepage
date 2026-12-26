@@ -54,9 +54,9 @@ export async function publicNewsRead(request, env, ctx, json, options, load) {
   if (cache) {
     try {
       const cached = await cache.match(cacheKey);
-      if (cached) {
+      if (cached?.status === 200 && cached.body && /^application\/json(?:;|$)/i.test(cached.headers.get('Content-Type') || '')) {
         state = 'HIT';
-        return done(json(request, await cached.json()));
+        return done(json(request, cached.body));
       }
       state = 'MISS';
     } catch { state = 'BYPASS'; }
