@@ -73,7 +73,7 @@
       },
       "/visual": {
         "name": "図解で学ぶ暗号",
-        "description": "スキュタレーから ML-KEM まで、暗号の数学をアニメーションで学ぶ。"
+        "description": "暗号円盤を回し、ビットを切り替え、曲線上の点を動かして暗号の数学を学びます。"
       },
       "/tracking/algorithms": {
         "name": "技術資料",

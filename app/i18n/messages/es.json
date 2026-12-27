@@ -73,7 +73,7 @@
       },
       "/visual": {
         "name": "Guía visual",
-        "description": "Explora las matemáticas de la criptografía con animaciones desde la escítala hasta ML-KEM."
+        "description": "Gira un disco, cambia bits y mueve puntos en la curva para explorar la criptografía."
       },
       "/tracking/algorithms": {
         "name": "Recursos",

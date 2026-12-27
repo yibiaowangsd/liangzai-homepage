@@ -266,7 +266,7 @@ export default function JumpNavigation() {
               return (
                 <li key={item.href}>
                   {results[i - 1]?.kind !== item.kind && <p className="jump-group-label">{group}</p>}
-                  {item.href === "/pqc-practice" ? (
+                  {item.href === "/pqc-practice" || item.href.startsWith("/visual?") ? (
                     <a href={item.href} {...props}>
                       {content}
                     </a>

@@ -73,7 +73,7 @@
       },
       "/visual": {
         "name": "Guide visuel",
-        "description": "Les mathématiques de la cryptographie en animations, de la scytale à ML-KEM."
+        "description": "Tournez le disque, inversez des bits et déplacez des points sur une courbe."
       },
       "/tracking/algorithms": {
         "name": "Ressources",

@@ -102,10 +102,10 @@ const notes = {
   kem: ["多项式乘以 x，最高次项去了哪里？", Polynomial],
 } as const;
 
-export default function MathNotes({ id, onOpen }: { id: ChapterId; onOpen: () => void }) {
+export default function MathNotes({ id }: { id: ChapterId }) {
   if (id !== "rsa" && id !== "aes" && id !== "kem") return null;
   const [question, Note] = notes[id];
-  return <details className="math-notes" onToggle={event => { if (event.currentTarget.open) onOpen(); }}>
+  return <details className="math-notes">
     <summary>{question}</summary>
     <div className="math-columns"><Note /></div>
   </details>;

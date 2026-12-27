@@ -1,16 +1,18 @@
 /* These two standalone pages do not load the React layout or its styles. */
 :root {
   color-scheme: light;
-  --paper: #fbfaf6;
-  --ink: #212722;
-  --accent: #185846;
-  --muted: #646b61;
-  --line: #dcded4;
+  --paper: #ffffff;
+  --ink: #202124;
+  --accent: #12604c;
+  --muted: #545b62;
+  --wash: #f3f5f6;
+  --selected: #e3f1eb;
+  --line: #d9dfe1;
   --rust: #a44028;
   --control: #afb5a9;
-  --surface: #fffefa;
-  --soft: #f1f1e9;
-  --tint: #e8efe7;
+  --surface: #ffffff;
+  --soft: var(--wash);
+  --tint: var(--selected);
   --danger: var(--rust);
   --serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", serif;
   --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -67,7 +69,7 @@ pre { white-space: pre-wrap; }
 .site-nav { gap: clamp(20px, 3vw, 40px); font-weight: 500; font-size: 16px; }
 .site-nav a { color: var(--ink); position: relative; white-space: nowrap; padding-block: 12px; }
 .site-nav a[aria-current], .site-nav a:hover { color: var(--accent); text-decoration: none; }
-.site-nav a[aria-current]::after { content: ""; position: absolute; bottom: 4px; height: 1.5px; inset-inline: 0; background: var(--accent); }
+.site-nav a[aria-current]::after { content: ""; position: absolute; bottom: 4px; height: 3px; inset-inline: 0; border-radius: 2px; background: var(--accent); }
 .jump-trigger { gap: 8px; min-height: 38px; color: var(--ink); font-size: 14px; white-space: nowrap; }
 .jump-trigger:hover { color: var(--accent); }
 .jump-trigger kbd { color: var(--muted); font: 12px/1.5 var(--mono); padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; }
@@ -423,4 +425,24 @@ textarea::placeholder { font: 13px/1.65 var(--sans); color: var(--muted); }
   .configuration { gap: 2px 6px; padding-block: 8px 2px; }
   .configuration .quiet-button { font-size: 13px; padding-inline: 8px; }
   .journey { margin-top: 12px; }
+}
+
+/* A keyboard shortcut and a touch target for the same search dialog. */
+.site-chrome .jump-trigger {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  color: var(--muted);
+  background: var(--wash);
+}
+.site-chrome .jump-trigger kbd { margin-left: 8px; border-color: #c8cfd2; background: var(--paper); }
+.site-chrome .jump-trigger:is(:hover,:focus-visible) { border-color: #92a59e; color: var(--accent); }
+.site-chrome .desktop-nav a[aria-current] { font-weight: 650; }
+@media(min-width: 1200px) {
+  .masthead:not([data-localized]) .jump-trigger { min-width: 174px; }
+  .masthead:not([data-localized]) .jump-trigger kbd { margin-left: auto; }
+}
+@media(max-width: 920px) {
+  .site-chrome .jump-trigger { min-width: 44px; min-height: 44px; padding: 0 9px; justify-content: center; }
 }

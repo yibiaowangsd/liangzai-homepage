@@ -1,4 +1,5 @@
 import { normalizeSearchQuery, searchPublishedNews, searchResearch } from '/assets/news-search.js?v=20261215-research';
+import { visualTopic } from '/assets/visual-search.js?v=20261227-hands';
 import { searchKey } from './lab-selection.js';
 
 const source = document.querySelector(".site-nav");
@@ -42,6 +43,7 @@ if (searchTrigger && source) {
     nav.append(link);
   }
 
+  const book = nav.querySelector('a[href="/visual"]');
   const search = document.createElement("label");
   search.className = "practice-search";
   const input = document.createElement("input");
@@ -68,7 +70,13 @@ if (searchTrigger && source) {
     stopSearch();
     const query = normalizeSearchQuery(input.value);
     const key = searchKey(query);
+    const topic = visualTopic(query);
+    if (book) {
+      book.href = topic?.href || "/visual";
+      book.textContent = topic ? "图解密码学 · " + topic.name : "图解密码学";
+    }
     nav.querySelectorAll('a').forEach(link => {
+      if (link === book && topic) { link.hidden = false; return; }
       link.hidden = Boolean(query) && (!key || !searchKey(link.textContent).includes(key));
     });
     const destinations = nav.querySelectorAll('a:not([hidden])').length;

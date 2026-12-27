@@ -73,7 +73,7 @@
       },
       "/visual": {
         "name": "Visual guide",
-        "description": "Explore the mathematics of cryptography from the scytale to ML-KEM in interactive animations."
+        "description": "Turn a cipher wheel, flip bits and move points on a curve to explore cryptography."
       },
       "/tracking/algorithms": {
         "name": "Resources",

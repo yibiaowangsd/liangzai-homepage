@@ -73,7 +73,7 @@
       },
       "/visual": {
         "name": "Krypto in Bildern",
-        "description": "Interaktive Animationen zur Mathematik der Kryptografie von der Skytale bis ML-KEM."
+        "description": "Drehe die Chiffrierscheibe, ändere Bits und verschiebe Punkte auf der Kurve."
       },
       "/tracking/algorithms": {
         "name": "Referenzen",

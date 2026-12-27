@@ -1,0 +1,208 @@
+/* Controls that sit directly on the illustration. */
+.cd-ribbon, .cd-vigenere, .cd-machine { container-type: inline-size; }
+.cd-tools, .cd-switch, .cd-tape-title, .cd-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.5;
+}
+.cd-tools { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.cd-switch { gap: 2px; }
+.cd-switch span { margin-right: 6px; }
+.cd-switch button, .cd-text {
+  border: 0;
+  background: transparent;
+  min-height: 40px;
+  font-size: 15px;
+  padding: 3px 12px;
+  color: var(--accent);
+}
+.cd-switch button { border-bottom: 2px solid transparent; }
+.cd-switch [aria-pressed=true] { border-color: var(--accent); font-weight: 650; }
+.cd-switch button:enabled:hover, .cd-text:enabled:hover { background: #eef3eb; }
+.cd-text { font-size: 14px; padding-inline: 6px; }
+.cd-text:disabled { color: var(--muted); opacity: .65; }
+.cd-ribbon .hands-feedback, .cd-vigenere .hands-feedback, .cd-machine .hands-feedback {
+  min-height: 3.3em;
+  margin-bottom: 0;
+  color: var(--accent);
+  text-wrap: pretty;
+}
+.hands-board .hands-feedback[data-miss=true] { color: var(--rust); }
+.cd-calculation span { display: block; font: 14px/1.7 var(--sans); }
+.cd-calculation b { display: block; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.cd-calculation + p + .hands-quiet { margin-top: 14px; }
+.cd-result { margin-top: 14px; }
+.cd-result div { display: flex; align-items: center; gap: 18px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.cd-result dt { color: var(--muted); font-size: 14px; }
+.cd-result dd, .cd-final strong { font: 600 clamp(18px,1.8vw,22px)/1.4 var(--mono); color: var(--rust); letter-spacing: .065em; }
+.cd-final, .cd-last { margin-top: 10px; }
+.cd-last { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Scytale. Each vertical band corresponds to one turn of the tape. */
+.cd-ribbon { --columns: 4; }
+.cd-ribbon[data-rows="4"] { --columns: 3; }
+.cd-rod { display: block; width: 100%; margin-top: 6px; }
+.cd-rod text { text-anchor: middle; dominant-baseline: central; font: 600 27px var(--mono); animation: cd-imprint .27s ease-out; }
+.cd-surface { display: grid; width: 75%; margin-inline: auto; grid-template-columns: repeat(var(--columns), minmax(0,1fr)); text-align: center; }
+.cd-surface small { font: 13px/1.6 var(--sans); color: var(--muted); padding: 3px 0; }
+.cd-surface > div {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(32px,8cqw,43px);
+  margin: 0 -1px -1px 0;
+  border: 1px solid #c5c4b3;
+  font: 600 clamp(18px,5cqw,23px)/1.25 var(--mono);
+  transition: background-color 170ms, color 170ms;
+}
+.cd-surface div small { position: absolute; right: calc(100% + 10px); white-space: nowrap; }
+.cd-surface sup { position: absolute; right: 4px; top: 3px; font: 11px var(--mono); }
+.cd-surface [data-placed=true] { color: var(--accent); background: #e7efe4; }
+.cd-surface [data-preview=true] { outline: 1px dashed var(--accent); outline-offset: -4px; }
+.cd-surface [data-current=true] { color: white; background: var(--accent); }
+.cd-surface [data-current=true][data-preview=true] { outline-color: white; }
+.cd-surface [data-current=true] small { font-weight: 650; color: var(--accent); }
+.cd-surface [data-miss=true] { background: #fae6da; color: var(--rust); }
+.cd-tape-title { margin-block: 12px 4px; font-size: 15px; }
+.cd-tape-title b, .cd-target b { color: var(--accent); font: 700 21px/1 var(--mono); }
+.cd-tape { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 6px 0; }
+.cd-tape button {
+  display: grid;
+  grid-template-rows: 19px 25px;
+  justify-items: center;
+  place-content: center;
+  background: #fffbef;
+  border: 1px solid #b9ac8e;
+  margin-right: -1px;
+  padding: 4px 0 5px;
+  font-family: var(--mono);
+  color: var(--ink);
+  border-radius: 0;
+  transition: background .17s;
+}
+.cd-tape button[data-alt=true] { background: #f5eedb; }
+.cd-tape button[data-start=true] { border-left: 2px solid #9f895f; }
+.cd-tape button:last-child { margin-right: 0; }
+.cd-tape button small { font-size: 14px; line-height: 1.3; }
+.cd-tape button span { width: 1.15em; align-self: end; margin-bottom: 3px; border-bottom: 1px solid #96886c; }
+.cd-tape button strong { font: 700 22px/1 var(--mono); animation: cd-imprint .26s ease-out; }
+.cd-tape button:disabled { color: var(--accent); cursor: default; }
+.cd-tape button[data-last=true], .cd-tape button[data-hint=true] { background: #d4e9d9; }
+.cd-tape button[data-hint=true] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cd-tape button[data-error=true] { color: var(--rust); background: #fae0cf; }
+.cd-tape button:enabled:not([data-error=true]):is(:hover,:focus-visible) { background: var(--accent); color: white; z-index: 1; }
+.cd-tape button:enabled:is(:hover,:focus-visible) span { border-color: currentColor; }
+@container (max-width: 480px) {
+  .cd-tape { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .cd-ribbon[data-rows="4"] .cd-tape { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .cd-surface div small { font-size: 12px; right: calc(100% + 6px); }
+  .cd-surface sup { right: 3px; font-size: 10px; }
+  .cd-tape button { padding-block: 1px 2px; }
+  .cd-tape-title { margin-top: 8px; }
+}
+
+/* Vigenère. The compact square shows a five-letter window on each axis. */
+.cd-ledger, .cd-lookup { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+.cd-ledger :is(td,th), .cd-lookup :is(td,th) { padding: 0; }
+.cd-ledger { margin-top: 10px; font: 500 19px/1.35 var(--mono); }
+.cd-ledger tr { border-bottom: 1px solid var(--line); }
+.cd-ledger th { text-align: left; width: 3.5em; font: 14px var(--sans); color: var(--muted); }
+.cd-ledger td { height: 33px; }
+.cd-ledger [data-current=true] { background: #e2eee5; color: var(--accent); font-weight: 700; }
+.cd-ledger td button { width: 100%; min-height: 38px; background: transparent; color: var(--rust); border: none; border-radius: 0; padding: 0; }
+.cd-ledger td button:disabled { cursor: default; }
+.cd-ledger td button[aria-pressed=true] { color: #fff; background: var(--accent); }
+.cd-ledger td button:enabled:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 2px var(--rust); }
+.cd-target { justify-content: center; gap: 28px; margin: 16px 0 8px; font-size: 14px; }
+.cd-lookup { font: 500 clamp(17px,4.5cqw,21px)/1 var(--mono); }
+.cd-lookup thead { border-bottom: 1px solid var(--ink); }
+.cd-lookup thead td, .cd-lookup tbody th { border-right: 1px solid var(--ink); }
+.cd-lookup thead th, .cd-lookup tbody th { color: var(--accent); height: clamp(39px,8.5cqw,46px); }
+.cd-lookup small { display: inline-block; font-size: 12px; color: var(--muted); margin-left: 5px; font-weight: 400; }
+.cd-lookup th[data-current=true] { background: var(--accent); color: white; }
+.cd-lookup th[data-current=true] small { color: inherit; }
+.cd-lookup tbody td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.cd-lookup [data-line=true] { background: #e7efe6; }
+.cd-lookup button {
+  font: inherit;
+  width: 100%;
+  color: var(--ink);
+  min-height: clamp(40px,8.5cqw,46px);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.cd-lookup button:focus-visible { outline-offset: -3px; }
+.cd-lookup button:enabled:hover { color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.cd-lookup button:disabled { cursor: default; }
+.cd-lookup button[data-miss=true] { background: #fae0cf; color: var(--rust); }
+.cd-lookup button[data-hit=true] { background: var(--rust); color: white; }
+@media (pointer: coarse) {
+  .cd-keyboard { display: none; }
+}
+@container (max-width: 390px) {
+  .cd-lookup th small { font-size: 11px; margin-left: 2px; }
+  .cd-ledger th { width: 3em; font-size: 13px; }
+  .cd-switch button { padding-inline: 9px; }
+  .cd-target { margin-block: 12px 5px; }
+}
+
+/* The key caps are native buttons over a rotating SVG plate. */
+.cd-dial {
+  position: relative;
+  width: min(100%, 417px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  isolation: isolate;
+}
+.cd-dial svg { display: block; width: 100%; }
+.cd-dial text { font: 600 17px var(--mono); text-anchor: middle; dominant-baseline: central; }
+.cd-spindle, .cd-spindle text { transition: transform 380ms cubic-bezier(.45,0,.2,1); }
+.cd-spindle { transform-origin: center; }
+.cd-signal, .cd-lead { fill: none; stroke: var(--rust); stroke-width: 4; stroke-linecap: round; }
+.cd-signal { stroke-dasharray: 1; animation: cd-connect .36s ease-out both; }
+.cd-dial button {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  transform: translate(-50%,-50%);
+  aspect-ratio: 1;
+  border: 1px solid #ae9a71;
+  border-radius: 50%;
+  padding: 0;
+  width: clamp(38px, 11.5%, 48px);
+  background: #fffdf5;
+  font: 600 clamp(17px, 5.5cqw, 23px)/1 var(--mono);
+  color: var(--ink);
+  transition: background .2s, color .2s;
+}
+.cd-dial button:disabled { cursor: default; }
+.cd-dial button:enabled { color: var(--accent); border-color: var(--accent); }
+.cd-dial .cd-out { width: clamp(34px, 10.25%, 42px); font-size: clamp(16px, 5cqw, 20px); }
+.cd-dial .cd-knob {
+  left: 50%;
+  top: 50%;
+  width: clamp(36px, 10.6%, 44px);
+  font-size: 24px;
+  color: #7e755d;
+  background: #efe2c3;
+}
+.cd-dial button:enabled:is(:hover,:focus-visible), .cd-dial .cd-in[aria-pressed=true] { color: #fff; background: var(--accent); }
+.cd-dial .cd-out[aria-pressed=true], .cd-dial .cd-knob:enabled { background: var(--rust); border-color: var(--rust); color: white; }
+.cd-dial .cd-out[data-error=true] { color: var(--rust); border-color: var(--rust); background: #fae0cf; }
+.cd-wiring, .cd-record { margin-top: 16px; font-size: 17px; }
+.cd-wiring td, .cd-record td { height: 29px; }
+.cd-record tr:first-child td { font-size: 14px; color: var(--muted); }
+.cd-record tr:last-child td { color: var(--rust); }
+.cd-contact b { font-size: clamp(16px,1.55vw,20px); }
+@keyframes cd-imprint {
+  from { opacity: .25; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cd-connect { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cd-machine *, .cd-ribbon * { animation: none !important; transition: none !important; }
+}

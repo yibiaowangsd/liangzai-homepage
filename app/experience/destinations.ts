@@ -1,4 +1,5 @@
 import { compactTerm, queryTerms } from "../research/query.ts";
+import { visualTopic } from "../../public/assets/visual-search.js";
 import chinese from "../i18n/messages/zh-CN.json" with { type: "json" };
 
 const routes = [
@@ -28,8 +29,12 @@ export const destinations = routes.map(route => ({
 export function searchDestinations(query: string, labels: DestinationLabels = chinese.chrome.destinations) {
   const terms = queryTerms(query);
   if (query.trim() && !terms.length) return [];
-  return destinations.flatMap(item => {
+  const topic = visualTopic(query);
+  return destinations.flatMap<{ href: string; name: string; description: string; keywords: string }>(item => {
     const { name, description } = labels[item.href];
+    if (topic && item.href === "/visual") {
+      return [{ ...item, href: topic.href, name: name + " · " + topic.name, description }];
+    }
     const searchable = compactTerm(`${name} ${description} ${item.name} ${item.description} ${item.keywords}`);
     return terms.every(term => searchable.includes(term)) ? [{ ...item, name, description }] : [];
   });

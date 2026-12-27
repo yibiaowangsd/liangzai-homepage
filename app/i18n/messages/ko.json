@@ -73,7 +73,7 @@
       },
       "/visual": {
         "name": "그림으로 보는 암호",
-        "description": "스키테일에서 ML-KEM까지 애니메이션으로 암호 수학을 배웁니다."
+        "description": "암호판을 돌리고 비트를 바꾸고 곡선 위의 점을 움직이며 암호 수학을 배웁니다."
       },
       "/tracking/algorithms": {
         "name": "기술 자료",

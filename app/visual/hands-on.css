@@ -1,0 +1,82 @@
+.hand-wheel, .hand-plot {
+  display: block; width: 100%; margin: auto; touch-action: none; user-select: none; cursor: grab; -webkit-user-select: none;
+}
+.hand-wheel { max-width: 396px; }
+.hand-wheel text, .hand-plot text { font-family: var(--mono); text-anchor: middle; dominant-baseline: central; }
+.hand-wheel[data-held=true], .hand-plot[data-held=true] { cursor: grabbing; }
+.hand-wheel g[data-letter]:hover text:first-of-type { font-weight: 750; }
+.hand-wheel g[data-letter]:hover text:last-of-type { fill: var(--rust); }
+.hand-nudge { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.hand-nudge button, .hand-curve-views button {
+  min-height: 44px; padding: 6px 14px; border: 1px solid var(--line);
+  border-radius: 3px; background: transparent; font-size: 15px; color: var(--accent);
+}
+.hand-nudge button:hover, .hand-curve-views button:hover { background: #f0f4ed; }
+.hand-nudge button:active { background: #d6e6d5; }
+.hand-dial-sum { font-variant-numeric: tabular-nums; }
+.hand-dial-sum b, .hand-coordinates b { color: var(--rust); }
+.hand-cipher {
+  display: grid; grid-template-columns: 3.25em repeat(5,1fr);
+  border-block: 1px solid var(--line); padding-block: 8px; row-gap: 8px; align-items: center;
+}
+.hand-cipher span { font-size: 14px; color: var(--muted); }
+.hand-cipher b { font: 500 22px/1.25 var(--mono); text-align: center; }
+.hand-cipher b:nth-child(n+8) { color: var(--rust); }
+.hand-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.hand-curve-views { display: flex; gap: 8px; margin: 0 0 12px; }
+.hand-curve-views button[aria-pressed=true] { background: #e8f0e5; font-weight: 600; border-color: #aeccbb; }
+.hand-plot { max-width: 538px; }
+.hand-plot text { font-size: 22px; stroke: var(--sheet); stroke-width: 5px; paint-order: stroke; font-weight: 600; }
+.hand-plot .hand-ticks text { fill: var(--muted); font-size: 17px; font-weight: 400; }
+.hand-plot-sliders { margin: 10px 0 0; }
+.hand-plot-sliders label { display: grid; align-items: center; gap: 8px; grid-template-columns: 4.5em 1fr 5.5ch; font-size: 14px; }
+.hand-plot-sliders input { margin: 0; width: 100%; height: 34px; cursor: pointer; min-width: 0; }
+.hand-plot-sliders label:last-child input { accent-color: var(--rust); }
+.hand-plot-sliders output { justify-self: end; font: 16px var(--mono); }
+.hand-coordinates { font-size: 18px; }
+.hand-coordinates > div { font-variant-numeric: tabular-nums; }
+.hand-coordinates > div:first-child { border-bottom: 1px solid #cdd9c8; font-size: 1.22em; margin-bottom: 8px; padding-bottom: 6px; }
+.hand-proof { font-size: 15px; line-height: 1.85; }
+.hand-proof p { margin-block: 12px; }
+.hand-proof summary, .hand-proof a { color: var(--accent); font-weight: 600; }
+.hand-field { display: grid; grid-template-columns: .8fr repeat(7,1fr); max-width: 434px; gap: 4px; margin: 0 auto; }
+.hand-field span { align-self: center; justify-self: center; font: 15px/1.5 var(--mono); color: var(--muted); }
+.hand-field button { width: 100%; aspect-ratio: 1; background: #f5f4ec; border: 1px solid var(--line); padding: 0; color: var(--accent); font-size: 20px; line-height: 1; }
+.hand-field button[data-column=true] { background: #ebf1e5; border-color: #bad0af; }
+.hand-field button[data-hit=true] { background: #e5efe3; border-color: #7da187; }
+.hand-field button[data-miss=true] { background: #faebde; color: var(--rust); }
+.hand-field button:hover, .hand-field button[aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor; }
+.hand-field + figcaption { font-variant-numeric: tabular-nums; }
+.hand-field-wrap .hands-quiet { margin-top: 14px; }
+.hand-sign .hands-board { max-width: 510px; width: 100%; margin-inline: auto; }
+.hand-letter { border: 1px solid #d6d2bf; padding: 20px; background: #fbf7ed; }
+.hand-letter:last-child { background: #f0f4ed; border-color: #d3ddcf; }
+.hand-letter[data-waiting=true] { background: transparent; border-style: dashed; }
+.hand-letter label { display: block; font: 600 17px/1.5 var(--serif); }
+.hand-letter input {
+  display: block; width: 100%; margin: 9px 0 14px; background: var(--sheet);
+  border: 1px solid #c6cdbf; border-radius: 2px; padding: 8px; font: 16px/1.6 var(--sans);
+}
+.hand-letter input:disabled { background: transparent; }
+.hand-bytes { margin-bottom: 15px; font-size: 14px; color: var(--muted); }
+.hand-bytes code { display: block; color: var(--ink); overflow-wrap: anywhere; }
+.hand-send { display: flex; justify-content: center; gap: 12px; font-size: 14px; align-items: center; padding: 6px; color: var(--muted); }
+.hand-send[data-sent=true] { color: var(--accent); }
+.hand-send svg { width: 26px; }
+.hand-outputs { margin-block: 20px; font-size: 14px; }
+.hand-outputs p { color: var(--muted); margin-bottom: 7px; }
+.hand-outputs div { display: grid; grid-template-columns: 6em 1fr; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.hand-outputs code { color: var(--accent); font-size: 16px; }
+.hand-sign .hands-feedback[data-error=true] { color: var(--rust); }
+@media(max-width: 760px) {
+  .hand-wheel { max-width: 356px; }
+  .hand-nudge button { padding: 6px 9px; font-size: 14px; }
+  .hand-plot .hand-ticks text { font-size: 20px; }
+  .hand-plot text { font-size: 24px; }
+  .hand-field { gap: 3px; }
+  .hand-letter { padding: 13px; }
+  .hand-letter .hand-row button { padding-inline: 10px; }
+  .hand-outputs code { font-size: 15px; }
+  .hand-coordinates { font-size: 16px; }
+  .hand-wheel text[font-size="15"] { font-size: 17px; }
+}

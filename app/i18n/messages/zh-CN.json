@@ -73,7 +73,7 @@
       },
       "/visual": {
         "name": "图解密码学",
-        "description": "从密码棒、凯撒移位到后量子密钥封装，逐步看懂动画里的数学。"
+        "description": "转动字盘、拨动比特、拖动曲线上的点，亲手算出密码学里的数学。"
       },
       "/tracking/algorithms": {
         "name": "技术资料",

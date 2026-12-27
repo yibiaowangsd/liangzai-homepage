@@ -53,3 +53,52 @@ test('the four-slot polynomial wraps with a sign change and 02 uses the AES redu
   assert.equal(double(0x8c), 0x03);
   assert.equal(double(0x0c), 0x18);
 });
+
+test('whole turns and negative shifts retain a number in the displayed alphabet', async () => {
+  const { mod, turnDelta } = await import('../app/visual/lesson-math.ts');
+  assert.equal(turnDelta(25, 0), 1);
+  assert.equal(turnDelta(0, 25), -1);
+  assert.equal(shiftLetter('A', -2).output, 'Y');
+  for (let i = -78; i <= 78; i++) {
+    const { end, sum, output } = shiftLetter('Z', i);
+    assert.equal(sum, 26 * Math.floor(sum / 26) + end);
+    assert.equal(end, mod(sum, 26));
+    assert.equal(output, shiftLetter('Z', i + 26).output);
+  }
+});
+
+test('the movable chord remains on the plotted curve and reflection respects the field grid', async () => {
+  const { onGrid } = await import('../app/visual/lesson-math.ts');
+  for (let i = -50; i <= 25; i++) {
+    const x = i / 100;
+    const { result, third } = chord([-1, 1], [x, Math.sqrt(cubic(x))]);
+    assert.ok(Math.abs(result[1] ** 2 - cubic(result[0])) < 1e-9);
+    assert.ok(result[0] > x && result[0] < 2 && Math.abs(result[1]) <= 2);
+    assert.equal(result[1], -third[1]);
+  }
+  const values = [0,1,2,3,4,5,6];
+  assert.deepEqual(values.filter(y => onGrid(3,y,7)), [2,5]);
+  for (const x of values) for (const y of values) {
+    assert.equal(onGrid(x, y, 7), onGrid(x, (7-y)%7, 7));
+  }
+});
+
+test('the sender signs once and the receiver verifies the exact bytes against the original key', async () => {
+  const { signMessage, checkMessage } = await import('../app/visual/lesson-math.ts');
+  const signed = await signMessage('明早九点见');
+  assert.equal(signed.publicKey.type, 'public');
+  assert.equal((await checkMessage(signed, '明早九点见')).verified, true);
+  assert.equal((await checkMessage(signed, '今早九点见')).verified, false);
+  assert.equal((await checkMessage(signed, signed.message)).verified, true);
+});
+
+test('public search links recognize chapter names and the mathematics behind them', async () => {
+  const { visualTopic } = await import('../public/assets/visual-search.js');
+  for (const chapter of chapters) {
+    for (const term of [chapter.name, chapter.principle]) {
+      assert.equal(visualTopic(term)?.href, '/visual?chapter=' + chapter.id, term);
+    }
+  }
+  assert.equal(visualTopic('SHA‑256').href, '/visual?chapter=hash');
+  assert.equal(visualTopic('未知词'), null);
+});
