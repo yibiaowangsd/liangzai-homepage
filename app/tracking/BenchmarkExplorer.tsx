@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import TrackingContents from "./TrackingContents";
 import {
   algorithmKey, baselineRow, benchmarkAsset, benchmarkSource, defaultMachine, defaultVersion, displayNumber,
   displayVersion, libraryKey, libraryVersions, operationNames, operations, sizeNames, sizes, speedRows,
@@ -294,10 +295,10 @@ function Explorer({ snapshot }: { snapshot: Benchmark }) {
       {tab === "ops" ? "每秒操作次数（ops/s）" : "数据长度（字节）"}
       {measuredBaseline && <span> · 基准实测 {snapshot.libraries[measuredBaseline.library].name} {displayVersion(snapshot.libraries[measuredBaseline.library].version)}</span>}
       {tab === "ops" && baseline >= 0 && !measuredBaseline && <span> · 所选机器没有该基准的测量值</span>}
+      <span className="tracking-swipe">左右滑动查看各列</span>
     </p>
     <div className="tracking-perf-workspace" data-sized={tab === "size" || undefined}>
-      {tab === "ops" && <details className="tracking-library-picker" open>
-        <summary>密码库版本 <span>{libraries.length}</span></summary>
+      {tab === "ops" && <TrackingContents className="tracking-library-picker" title={<>密码库版本 <span>已选 {libraries.length} 个</span></>}>
         <button className="tracking-collapse" type="button" onClick={() => update({ libraries: [...versions.values()].map(items => defaultVersion(snapshot, items)) })}>恢复默认</button>
         {[...versions].map(([name, items]) => <div className="tracking-library" key={name}>
           <label><input type="checkbox" checked={libraries.some(index => snapshot.libraries[index].name === name)} onChange={() => selectLibrary(name, items)} />{name}</label>
@@ -309,7 +310,7 @@ function Explorer({ snapshot }: { snapshot: Benchmark }) {
             </label></li>;
           })}</ul></details>
         </div>)}
-      </details>}
+      </TrackingContents>}
       <PerformanceTable key={tab + "/" + group + "/" + type} snapshot={snapshot} rows={rows} columns={columns(type, tab)}
         tab={tab} unit={tab === "ops" ? "ops/s" : "byte"} group={tab === "size" ? "algorithms" : group}
         baseline={tab === "ops" ? measuredBaseline?.values : baseAlgorithm?.sizes} sort={sort}

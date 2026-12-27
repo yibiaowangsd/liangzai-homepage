@@ -9,7 +9,7 @@
 | `app/layout.tsx`、`app/globals.css` | 站点外框、宽度、字体、颜色和无障碍基础样式 |
 | `app/experience/` | `SiteChrome` 显示主导航与页脚，`project-groups.ts` 维护顺序，`destinations.ts` 维护搜索别名，`PageIntro` 维护内页标题 |
 | `app/i18n/` | 导航、搜索、首页与作者页的八种语言。站内文章保留原语言 |
-| `app/page.tsx`、`app/studio/` | 首页从研究条目读取最新文章，从精选接口读取简报。新闻请求超时后仍可访问其余内容 |
+| `app/page.tsx`、`app/studio/` | 首页优先展示最新研究和三个实验入口。精选简报不可用时，改用专题索引的带日期存档，链接到本地进展摘要 |
 | `app/news/` | 按日浏览、文章、日历、周报、订阅和审核。文章 URL 传递日期或页码以及栏目 |
 | `news/`、`news-worker/` | 新闻来源、规则、归档、API、D1 与推送。涉及发布时先读 [新闻说明](news/README.md) |
 | `app/research/`、`research/` | 在 `entries.ts` 注册研究稿。全文检索和文章返回链接保留筛选条件 |
@@ -26,15 +26,9 @@
 
 研究搜索使用本站 POST /research/lookup 读取公开研究全文，主站和独立实验室共用 `public/assets/news-search.js`。新闻关注仅对已有列表排序。
 
-修改主导航时，同步检查站点目录、语言字典与独立实验室。首页插图是静态矢量图，修改曲面生成参数后运行 `node scripts/lattice.mjs`。站点不再读取风格或剧场偏好。
+修改主导航时，同步检查站点目录、语言字典与独立实验室。首页转子图由 `node scripts/rotors.mjs` 生成，作为静态 SVG 使用。中文题字和署名使用 Ma Shan Zheng 的九字子集，原字体来自 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/mashanzheng)，许可见 `public/assets/type/OFL.txt`。
 
-## 在线访客与聊天
-
-主站与独立实验室共用 `public/assets/visitor-room.js`。所有页面通过同源 `/api/visitors` 连接 `VISITOR_ROOM` 的同一实例。保留原有 CA 的迁移记录和绑定，聊天室不访问 CA 或 D1。仅实时广播，服务端不写入聊天记录。浏览器用本地有效期 24 小时的随机标识合并标签页，禁止本地存储时按页面计数。在线人数包含自己，表示还有连接的浏览器，后台标签页也可能计入。
-
-公开昵称由服务端临时分配。每次连接先发 join，12 秒内未加入将断开。单个浏览器最多 12 个连接，整个房间最多 400 个连接，每条消息上限 280 个 UTF-16 单元，同一标识各标签页共享 1.5 秒发送间隔。页面只显示纯文本，屏蔽仅影响当前页面。客户端断线后保留未确认的草稿，不自动补发。
-
-在 `npm run dev` 或构建后的本地 Worker 上用两个独立浏览器环境测试。同一浏览器新开标签页应保持人数不变。后端测试使用 Miniflare，布局测试使用固定消息，均不向线上访客发送消息。
+实验室在 `app.js` 中将目录浏览和实验选择分开。切换实际参数时清除旧结果，链接只记录公开算法标识、参数集和适用的哈希方案。更改静态脚本或样式时，同步更新两个入口及模块引用的版本号。
 
 ## 本地验证
 

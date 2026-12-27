@@ -98,7 +98,7 @@ export default function Comparison() {
           <h2>连接样本</h2>
           <button type="button" disabled={pending} onClick={() => setDemo(!demo)}>{demo ? "返回我的样本" : "查看算例"}</button>
         </header>
-        <p className="tlcp-hint">{demo ? "合成数据，仅演示计算方法，未实际测量。" : "每次耗时填毫秒，失败填 X，用逗号、空格或换行分隔。"}</p>
+        <p className="tlcp-hint">{demo ? "以下为合成数据，仅供演示。" : "以毫秒为单位，失败填 X。用逗号、空格或换行分隔。"}</p>
         {(["baseline", "candidate"] as const).map((key, i) =>
           <label className="tlcp-in" key={key}>{labels[i]}<textarea
             rows={2} readOnly={demo || pending} spellCheck={false}
@@ -106,7 +106,7 @@ export default function Comparison() {
               setInputs({ ...inputs, [key]: e.target.value });
               setFileMessage("");
             }}
-            placeholder={i ? "改造后的耗时" : "改造前的耗时"} />
+            placeholder={i ? "例如 4.5, 4.7, X, 4.9" : "例如 4.1, 4.3, 4.0, 4.2"} />
           </label>
         )}
         {!demo && <div className="tlcp-files">
@@ -118,7 +118,7 @@ export default function Comparison() {
               if (file) void importData(file);
             }} /></label>
         </div>}
-        <p className="tlcp-hint" role="status">{error || (!demo && fileMessage) || "仅在浏览器内计算，刷新后清空。导入会替换两组样本。"}</p>
+        <p className="tlcp-hint" role="status">{error || (!demo && fileMessage) || "数据只在本地计算，刷新页面后清空。导入会覆盖两组样本。"}</p>
       </section>
       <section aria-label="统计结果">
         <header>
@@ -147,16 +147,16 @@ export default function Comparison() {
           </table>
           <p className="tlcp-hint">
             {error ? "请检查输入后再比较。" : !a.attempts || !b.attempts
-              ? "填入两组数据后自动计算。条件选择仅标注样本，不会换算时延。"
+              ? "输入两组样本后自动计算。切换测试条件只更改标注，请同时核对样本。"
               : !a.p50 || !b.p50 ? "至少一组没有成功样本，无法计算相对变化。"
-              : "变化以基线为分母，正值表示时延增加。失败样本不参与分位数计算。"}
+              : "变化相对基线计算，正值表示时延增加。分位数只统计成功样本。"}
           </p>
         </div>
         {!demo && !pending && a.attempts > 0 && b.attempts > 0 && <RecordResult
           title={`TLCP · ${exchange} · ${auth} · ${scope}`}
           evidence={summary.join("\n")}
         />}
-        <a href="#method">查看复测方法与统计口径</a>
+        <a href="#method">查看复测方法</a>
       </section>
     </div>
   </>;

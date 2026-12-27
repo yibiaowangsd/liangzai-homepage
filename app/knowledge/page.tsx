@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://wangyibiao.com/knowledge" },
 };
 
+const chapters = fields.map(field => ({
+  field, entries: researchEntries.filter(entry => fieldFor(entry.slug) === field),
+}));
+
 export default function Knowledge() {
   return <main id="main-content" className="knowledge reading-page">
     <PageIntro title="密码工程知识库" actions={<>
@@ -21,8 +25,10 @@ export default function Knowledge() {
     </>} />
     <div className="knowledge-body">
       <aside>
-        <nav aria-label="知识库目录">
-          {fields.map(({ id, title }, i) => <a key={id} href={"#" + id}><span>0{i + 1}</span>{title}</a>)}
+        <nav id="knowledge-index" aria-label="知识库目录">
+          {chapters.map(({ field, entries }) => <a key={field.id} href={"#" + field.id}>
+            {field.title}<span>{entries.length} 篇</span>
+          </a>)}
         </nav>
         <form role="search" action="/research#research-archive">
           <input type="search" name="q" aria-label="搜索研究全文" placeholder="搜索研究全文" maxLength={100} required />
@@ -30,21 +36,20 @@ export default function Knowledge() {
         </form>
       </aside>
       <div>
-        {fields.map((field, i) => {
-          const entries = researchEntries.filter(entry => fieldFor(entry.slug) === field);
-          return <section key={field.id} id={field.id} aria-labelledby={field.id + "-title"}>
+        {chapters.map(({ field, entries }, i) => (
+          <section key={field.id} id={field.id} aria-labelledby={field.id + "-title"}>
             <header>
-              <p><span>0{i + 1}</span>{field.title}</p>
+              <p><span>{String(i + 1).padStart(2, "0")}</span>{field.title}</p>
               <SaveNote href={"/knowledge#" + field.id} title={field.question} />
             </header>
             <h2 id={field.id + "-title"}>{field.question}</h2>
             <p>{field.answer}</p>
             <Link className="knowledge-lead" prefetch={false} href={"/research/" + field.lead}>{field.evidence}</Link>
             <dl>
-              <div><dt>查资料</dt><dd>
+              <div><dt>技术资料</dt><dd>
                 {field.references.map(([name, path]) => <Link key={path} href={"/tracking/" + path} prefetch={false}>{name}</Link>)}
               </dd></div>
-              <div><dt>动手验证</dt><dd>
+              <div><dt>实验与工具</dt><dd>
                 {field.practice.map(([name, path]) => <a key={path} href={path}>{name}</a>)}
               </dd></div>
             </dl>
@@ -56,8 +61,9 @@ export default function Knowledge() {
                 </Link>
               </li>)}</ul>
             </details>
-          </section>;
-        })}
+            <a className="knowledge-back" href="#knowledge-index">返回目录 ↑</a>
+          </section>
+        ))}
       </div>
     </div>
   </main>;

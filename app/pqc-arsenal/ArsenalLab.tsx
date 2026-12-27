@@ -36,8 +36,19 @@ function Procedure({ steps }: { steps: Step[] }) {
   );
 }
 
+function ByteSize({ size, maximum }: { size: number; maximum: number }) {
+  return <td>
+    <span className="guide-size">
+      <span className="guide-scale" aria-hidden="true"><span style={{ width: `${100 * size / maximum}%` }} /></span>
+      <span>{bytes.format(size)}</span>
+    </span>
+  </td>;
+}
+
 function Parameters({ selection, onChange }: { selection: Selection; onChange: (value: Selection) => void }) {
   const { item, selected, hash } = selection;
+  // Both byte columns share a scale so public keys and outputs can be compared directly.
+  const maximum = Math.max(...item.parameters.flatMap(row => [row.publicKey, row.output]));
   const falcon = item.id === "fn-dsa";
   const hashBased = item.id === "slh-dsa";
   const prefix = falcon ? "Falcon" : hashBased ? `SLH-DSA-${hash.toUpperCase()}` : item.name;
@@ -79,8 +90,8 @@ function Parameters({ selection, onChange }: { selection: Selection; onChange: (
                     </label>}
                 </th>
                 <td>{row.category}</td>
-                <td>{bytes.format(row.publicKey)}</td>
-                <td>{bytes.format(row.output)}</td>
+                <ByteSize size={row.publicKey} maximum={maximum} />
+                <ByteSize size={row.output} maximum={maximum} />
               </tr>
             );
           })}
@@ -91,7 +102,7 @@ function Parameters({ selection, onChange }: { selection: Selection; onChange: (
         ? <p className="guide-note">数据来自 <a href="https://falcon-sign.info/">Falcon 参考实现</a>，供估算传输量使用。FN-DSA 仅提供原理参考，未接入本地运行。</p>
         : <div className="guide-actions">
           <a className="guide-run" href={`/pqc-practice/index.html?${selectionQuery(selection)}`}>
-            在实验室运行 {selectedName}
+            在实验室打开 {selectedName}
           </a>
           {selectedName === "ML-DSA-65" &&
             <Link href="/naiwa-certificate?profile=pq">用 ML-DSA-65 申请证书</Link>}
@@ -186,7 +197,8 @@ export default function ArsenalLab({ algorithm, variant, hash }: { algorithm?: s
   return (
     <div className="guide-body" id="weapons">
       <aside className="algorithm-directory" aria-label="算法目录">
-        <input type="search" value={catalogQuery} aria-label="查找算法" placeholder="查找算法、用途或标准号"
+        <h2>算法目录</h2>
+        <input type="search" value={catalogQuery} aria-label="查找算法" placeholder="算法名、用途或标准号"
           onChange={event => setCatalogQuery(event.target.value)} />
         <div className="algorithm-directory-grid">
           {visible.map(item => {
@@ -207,13 +219,13 @@ export default function ArsenalLab({ algorithm, variant, hash }: { algorithm?: s
             </article>;
           })}
         </div>
-        {!visible.length && <p role="status">没有匹配的算法。试试“签名”或“FIPS 203”。</p>}
+        {!visible.length && <p role="status">没有匹配的算法。可按用途（如“签名”）或标准号（如“FIPS 203”）查找。</p>}
       </aside>
       <div className="guide-content">
         <article id="algorithm-panel" aria-labelledby="algorithm-title">
           <div className="guide-line">
             <h2 id="algorithm-title">{current.name}</h2>
-            <a href={current.source}>{current.standard}</a>
+            <a href={current.source}>{current.standard}<span aria-hidden="true"> ↗</span></a>
           </div>
           <p className="guide-overview">{current.overview}</p>
           <Parameters selection={selection} onChange={apply} />

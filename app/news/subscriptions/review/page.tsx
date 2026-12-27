@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "日报订阅审核 · 王一彪", ro
 export default function SubscriptionReviewPage() {
   return <main id="main-content" className="subscription-page subscription-review">
     <Link className="subscription-back" href="/news">返回前沿新闻</Link>
-    <header><h1>日报订阅审核</h1><p>审核邮箱和群机器人申请，配置各自的发送板块。邮箱确认后发送；群机器人可同时配置 @ 成员。</p></header>
+    <header><h1>日报订阅审核</h1><p>管理邮箱和群机器人的订阅申请、推送栏目与成员提醒。</p></header>
     <ReviewConsole />
   </main>;
 }

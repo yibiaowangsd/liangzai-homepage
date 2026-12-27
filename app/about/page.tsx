@@ -20,43 +20,41 @@ export default async function About() {
   return (
     <main id="main-content" className="site-width profile">
       <header>
-        <p lang="en">Wang Yibiao</p>
         <h1>{chrome.brand.name}</h1>
+        <p className="profile-name" lang="en">Wang Yibiao</p>
         <p>{about.bio}</p>
         <a id="contact" href="https://github.com/yibiaowangsd" target="_blank" rel="noreferrer">{about.contact}</a>
-        <section className="profile-contact">
-          <h2>{projects.heading}</h2>
-          <p>{projects.invitation}</p>
-          <nav aria-label={projects.heading}>
-            <a href={repo + "/tree/main/research/experiments"}>{projects.sources}</a>
-            <a href={repo + "/issues/new?template=reproduction.md"}>{projects.discuss}</a>
-          </nav>
-        </section>
       </header>
-      <div>
-        <section id="focus">
-          <h2>{about.focus.title}</h2>
-          {directions.map(([id, href, title]) =>
-            <article key={id}>
-              <h3>{about.focus[id].title}</h3>
-              <p>{about.focus[id].description}</p>
-              {id === "pqc" ? <a href={href}>{title}</a> : <Link prefetch={false} href={href}>{title}</Link>}
-            </article>
-          )}
-        </section>
-        <section id="journey">
-          <h2>{about.journey.title}</h2>
-          <dl>
-            {(["work", "master", "bachelor"] as const).map(id => {
-              const item = about.journey[id];
-              return <div key={id}>
-                <dt>{item.period}</dt>
-                <dd><strong>{item.place}</strong><p>{item.type} · {item.detail}</p></dd>
-              </div>;
-            })}
-          </dl>
-        </section>
-      </div>
+      <section id="journey">
+        <h2>{about.journey.title}</h2>
+        <dl>
+          {(["work", "master", "bachelor"] as const).map(id => {
+            const item = about.journey[id];
+            return <div key={id}>
+              <dt>{item.period}</dt>
+              <dd><strong>{item.place}</strong><p>{item.type} · {item.detail}</p></dd>
+            </div>;
+          })}
+        </dl>
+      </section>
+      <section id="focus">
+        <h2>{about.focus.title}</h2>
+        {directions.map(([id, href, title]) =>
+          <article key={id}>
+            <h3>{about.focus[id].title}</h3>
+            <p>{about.focus[id].description}</p>
+            {id === "pqc" ? <a href={href}>{title}</a> : <Link prefetch={false} href={href}>{title}</Link>}
+          </article>
+        )}
+      </section>
+      <section className="profile-contact">
+        <h2>{projects.heading}</h2>
+        <p>{projects.invitation}</p>
+        <nav aria-label={projects.heading}>
+          <a href={repo + "/tree/main/research/experiments"}>{projects.sources}</a>
+          <a href={repo + "/issues/new?template=reproduction.md"}>{projects.discuss}</a>
+        </nav>
+      </section>
     </main>
   );
 }

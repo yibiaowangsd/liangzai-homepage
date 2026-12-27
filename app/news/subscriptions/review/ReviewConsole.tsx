@@ -96,13 +96,12 @@ export default function ReviewConsole() {
     {error && <p role="alert" className="subscription-error review-notice">{error}</p>}
     {!authenticated ? <div className="review-login">
       <div className="review-login-guide">
-        <span className="review-section-label">审核流程</span>
-        <h2>每一份订阅<br />先审核，再送达</h2>
-        <p>查看申请理由，配置发送板块后决定是否通过。已通过的订阅也可调整内容；邮箱需收件人确认，群机器人可配置 @ 成员。</p>
-        <ol><li><span>01</span><div><strong>查看申请</strong><p>核对接收方式、关注板块和申请理由。</p></div></li><li><span>02</span><div><strong>作出审核</strong><p>通过申请，或填写理由后拒绝。</p></div></li><li><span>03</span><div><strong>确认后送达</strong><p>邮箱确认后送达；群机器人按审核配置定时推送。</p></div></li></ol>
+        <h2>审核前请核对</h2>
+        <p>先核对申请人的接收方式、订阅栏目和申请理由。通过申请前可以调整推送内容，拒绝申请时请填写理由。</p>
+        <p>提交审核结果后，邮箱订阅还需收件人确认。群机器人按审核配置定时推送。</p>
       </div>
       <form className="subscription-card review-login-form" onSubmit={login}>
-        <span className="review-section-label">管理员入口</span><h2>进入审核工作台</h2><p>使用审核口令查看和处理订阅申请。</p>
+        <h2>管理员登录</h2>
         <label className="subscription-field">管理员审核口令<input type="password" value={secret} onChange={event => setSecret(event.target.value)} autoComplete="off" required disabled={busy} /></label>
         <button className="subscription-primary" disabled={busy}>{busy ? "正在验证…" : "进入审核"}</button>
         <p className="subscription-footnote">口令仅保留在当前页面，关闭页面后需重新输入。</p>

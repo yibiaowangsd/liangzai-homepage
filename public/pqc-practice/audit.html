@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f6">
+  <meta name="theme-color" content="#fbfaf6">
   <meta name="description" content="查询国内征集候选算法各参数的接入情况、提交团队、构建记录和源码。">
   <title>算法接入记录 · 王一彪</title>
   <link rel="icon" href="/assets/liangzai-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./studio.css?v=20261215-replay">
-  <link rel="stylesheet" href="./audit-layout.css?v=20261215">
-  <script type="module" src="/assets/visitor-room.js?v=2"></script>
+  <link rel="stylesheet" href="./studio.css?v=20261227-paper">
+  <link rel="stylesheet" href="./audit-layout.css?v=20261227-paper">
   <script type="module" src="./navigation.js?v=20261215-2"></script>
   <script type="module" src="./catalog-pages.js?v=20261215"></script>
 </head>
@@ -19,35 +18,32 @@
     <div class="masthead">
       <a class="brand" href="/" aria-label="王一彪 · 首页"><img src="/assets/liangzai-mark.svg" width="32" height="32" alt="">王一彪</a>
       <nav class="site-nav desktop-nav" aria-label="主导航">
-        <a href="/news">前沿新闻</a>
         <a href="/research">深度研究</a>
-        <a href="/knowledge">知识库</a>
         <a href="/pqc-practice" aria-current="page">密码实验室</a>
+        <a href="/knowledge">知识库</a>
+        <a href="/news">前沿新闻</a>
         <a href="/about">关于我</a>
       </nav>
-      <visitor-room style="margin-left:auto;margin-right:12px"></visitor-room>
       <button class="jump-trigger" type="button" aria-label="搜索全站" aria-haspopup="dialog">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="10" cy="10" r="6.5"></circle><path d="m15 15 6 6"></path>
-        </svg>搜索<kbd>⌘ K</kbd>
+        </svg><span>搜索</span><kbd>⌘ K</kbd>
       </button>
     </div>
   </header>
   <main class="main" id="main-content">
-    <div class="page-heading">
-      <div>
-        <h1>算法接入记录</h1>
-        <p>2026 年国内征集的 119 个候选算法，共 586 组参数。点击参数下方的链接可直接进入对应实验。</p>
-      </div>
+    <header class="page-heading">
+      <h1>算法接入记录</h1>
       <nav class="heading-links" aria-label="实验导航">
         <a href="/pqc-practice">返回密码实验室</a>
       </nav>
-    </div>
+      <p>2026 年国内征集的 119 个候选算法，共 586 组参数。选中参数即可运行实验或查阅资料。</p>
+    </header>
     <section class="audit-legend" aria-label="接入概况">
       <p id="audit-summary">正在读取接入状态…</p>
       <details>
-        <summary>查看验证方法与构建记录</summary>
-        <p>已接入的参数已通过对应类型的功能验证，并包含浏览器可运行的 WASM 文件。未接入的参数在表中列出原因。缺少源码仅指本站使用的快照未收录。</p>
+        <summary>验证方法与构建记录</summary>
+        <p>“已接入”表示该组参数通过了相应的功能验证，并提供可在浏览器运行的 WASM 文件。其余参数的原因见表中“本站接入”一栏。“缺少源码”仅指本站使用的快照未收录。</p>
         <p id="audit-breakdown"></p>
         <div id="audit-history"></div>
         <a id="audit-build-link" class="hidden" target="_blank" rel="noopener noreferrer">查看逐参数构建日志与工作流</a>
@@ -77,9 +73,10 @@
       <span id="audit-count" role="status">正在载入…</span>
       <a href="#audit-availability">查看未接入原因</a>
     </div>
-    <div class="audit-table-scroll" tabindex="0" role="region" aria-label="算法接入记录，可滚动表格">
+    <p class="audit-scroll-hint" id="audit-scroll-hint">左右滚动表格可查看团队、源码和接入状态。</p>
+    <div class="audit-table-scroll" tabindex="0" role="region" aria-label="算法接入记录，可滚动表格" aria-describedby="audit-scroll-hint">
       <table class="audit-table">
-        <thead><tr><th>编号 / 算法</th><th>参数实例</th><th>团队成员</th><th>参考实现目录</th><th>本站接入</th><th>来源</th></tr></thead>
+        <thead><tr><th scope="col">编号 / 算法</th><th scope="col">参数实例</th><th scope="col">团队成员</th><th scope="col">参考实现目录</th><th scope="col">本站接入</th><th scope="col">来源</th></tr></thead>
         <tbody id="audit-rows"></tbody>
       </table>
     </div>
@@ -94,11 +91,13 @@
     <div>
       <span>© 2026 王一彪</span>
       <nav aria-label="页脚导航">
+        <a href="/notebook">研究手记</a>
         <a href="/news/subscribe">订阅日报</a>
         <a href="https://github.com/yibiaowangsd/liangzai-homepage" target="_blank" rel="noreferrer">本站源码</a>
         <a href="#site-top">回到顶部</a>
       </nav>
-    </div>
+      <p>2026 年国内征集的 119 个候选算法，共 586 组参数。选中参数即可运行实验或查阅资料。</p>
+    </header>
   </footer>
 </body>
 </html>

@@ -25,7 +25,7 @@ export default function TopicDesk({ topic, summaries, children }: Props) {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   useEffect(() => {
-    const read = () => { try { setTracking(readTracking(localStorage.getItem(TRACKING_KEY))); } catch { setNotice("浏览器无法保存阅读进度，本次仍可正常阅读。"); } };
+    const read = () => { try { setTracking(readTracking(localStorage.getItem(TRACKING_KEY))); } catch { setNotice("浏览器无法保存阅读进度。"); } };
     read();
     window.addEventListener("storage", read);
     return () => window.removeEventListener("storage", read);
@@ -33,7 +33,7 @@ export default function TopicDesk({ topic, summaries, children }: Props) {
   function save(slug: string, value: TopicTracking) {
     const next = { ...tracking, [slug]: value };
     setTracking(next);
-    try { localStorage.setItem(TRACKING_KEY, JSON.stringify(next)); setNotice("已保存在当前浏览器。"); } catch { setNotice("本次操作已生效，但浏览器无法保存阅读进度。"); }
+    try { localStorage.setItem(TRACKING_KEY, JSON.stringify(next)); setNotice("已保存在当前浏览器。"); } catch { setNotice("浏览器无法保存进度，刷新后会丢失这次更改。"); }
   }
   const terms = queryTerms(query);
   function matches(value: string) {
@@ -44,39 +44,42 @@ export default function TopicDesk({ topic, summaries, children }: Props) {
   if (!topic) {
     const topics = summaries.filter(item => (!onlyFollowed || tracking[item.slug]?.followed) && matches(`${item.name} ${item.category} ${item.description} ${item.sources.map(source => source.name).join(" ")}`));
     return <>
-      <div className="dossier-toolbar">
-        <label>查找专题<input type="search" value={query} placeholder="算法、协议或项目" onChange={event => setQuery(event.target.value)} /></label>
+      <div className="dossier-toolbar dossier-index-tools">
+        <label>查找专题<input type="search" value={query} maxLength={100} placeholder="算法、协议或项目" onChange={event => setQuery(event.target.value)} /></label>
         <button type="button" aria-pressed={onlyFollowed} onClick={() => setOnlyFollowed(value => !value)}>
           {onlyFollowed ? "显示全部专题" : "只看我追踪的"}
         </button>
-        <span role="status">{notice || "追踪和阅读进度仅保存在当前浏览器。"}</span>
+        <span role="status">{notice || "追踪和阅读进度仅保存在本机。"}</span>
       </div>
       <div className="dossier-grid">{topics.map(item => {
         const state = tracking[item.slug] || empty;
         const unread = unreadEvents(item.events, state.seen).length;
         const { latest } = item;
+        const total = item.events.length;
+        const progress = !total ? "暂无进展" : total + " 项进展 · " +
+          (unread === 0 ? "已读完" : unread === total ? "全部未读" : `${unread} 项未读`);
         return <article className="dossier-card" key={item.slug}>
-          <div>
-            <div className="dossier-card-top">
-              <span>{item.category}</span>
-              <button type="button" aria-label={`${state.followed ? "取消追踪" : "追踪"}${item.name}`}
-                aria-pressed={state.followed} onClick={() => save(item.slug, { ...state, followed: !state.followed })}>
-                {state.followed ? "已追踪" : "追踪"}
-              </button>
-            </div>
+          <div className="dossier-card-top">
+            <span>{item.category}</span>
             <h2><Link prefetch={false} href={`/topics/${item.slug}`}>{item.name}</Link></h2>
-            <p>{item.description}</p>
           </div>
           {latest && <div className="dossier-latest">
             <time dateTime={latest.date}>{latest.date}</time>
             <Link prefetch={false} href={`/news/${latest.slug}?date=${latest.date}`}>{latest.title}</Link>
           </div>}
           <div className="dossier-card-foot">
-            <span>{item.events.length} 项进展 · {unread} 项未读</span>
-            <Link prefetch={false} href={`/topics/${item.slug}`}>查看进展</Link>
+            <Link prefetch={false} href={`/topics/${item.slug}`} aria-label={`${item.name}，${progress}`}>{progress}</Link>
+            <button type="button" aria-label={`${state.followed ? "取消追踪" : "追踪"}${item.name}`}
+              aria-pressed={state.followed} onClick={() => save(item.slug, { ...state, followed: !state.followed })}>
+              {state.followed ? "已追踪" : "追踪"}
+            </button>
           </div>
         </article>;
-      })}</div>{!topics.length && <p className="dossier-empty">没有匹配的专题。可以切换到全部专题或更换关键词。</p>}
+      })}</div>
+      {!topics.length && <p className="dossier-empty">
+        {onlyFollowed && !terms.length ? "还没有追踪的专题。" : "没有匹配的专题。"}
+        <button type="button" onClick={() => { setQuery(""); setOnlyFollowed(false); }}>清除筛选</button>
+      </p>}
     </>;
   }
   const state = tracking[topic.slug] || empty;
@@ -100,17 +103,20 @@ export default function TopicDesk({ topic, summaries, children }: Props) {
         onClick={() => save(topic.slug, changeReadState(state, visibleUnread, true))}>
         标记已读（{visibleUnread.length} 条）
       </button>
-      <span role="status">显示 {events.length} / {topic.events.length} 条 · {notice || "仅标记当前筛选内的进展，阅读进度保存在本机。"}</span>
+      <span role="status">
+        {(terms.length > 0 || onlyUnread) && `显示 ${events.length} / ${topic.events.length} 条 · `}
+        {notice || "只标记当前列表中的报道，阅读进度保存在本浏览器。"}
+      </span>
     </div>
     <div className="dossier-layout">
       <section aria-label="专题进展时间线">
-        <p className="dossier-date-note">以下日期为本站收录时间。<a href="#dossier-evidence">查看来源与验证资料</a></p>
+        <p className="dossier-date-note">按收录日期倒序排列 <a href="#dossier-evidence">来源与验证资料</a></p>
         <ol className="dossier-timeline">{events.map(event => {
           const read = state.seen[event.id] === event.version;
-          return <li key={event.id} data-read={read}>
+          return <li key={event.id} id={`event-${event.id}`} data-read={read}>
             <div className="dossier-event-meta">
               <time dateTime={event.date}>{event.date}</time><span>{read ? "已读" : "未读"}</span>
-              {event.revisions.length > 1 && <span>报道有更新</span>}
+              {event.revisions.length > 1 && <span>已修订</span>}
               <button type="button" aria-label={`${read ? "标为未读" : "标为已读"} · ${event.title}`}
                 onClick={() => save(topic.slug, changeReadState(state, [event], !read))}>
                 {read ? "标为未读" : "标为已读"}
@@ -125,7 +131,7 @@ export default function TopicDesk({ topic, summaries, children }: Props) {
                 {event.sourceUrl && <a href={event.sourceUrl} target="_blank" rel="noreferrer">原始来源</a>}
               </div>
               {event.revisions.length > 1 && <details>
-                <summary>本站报道记录（{event.revisions.length} 版）</summary>
+                <summary>历次报道（{event.revisions.length} 版）</summary>
                 <ul>{event.revisions.map(revision => <li key={revision.version}>
                   <time>{revision.date}</time> <Link prefetch={false} href={`/news/${revision.slug}?date=${revision.date}`}>{revision.title}</Link>
                 </li>)}</ul>
@@ -135,28 +141,28 @@ export default function TopicDesk({ topic, summaries, children }: Props) {
         })}</ol>
         {!events.length && <p className="dossier-empty">
           {terms.length ? <>没有匹配的进展。<button type="button" onClick={() => { setQuery(""); setOnlyUnread(false); }}>清除筛选</button></> :
-            onlyUnread ? "当前进展已全部读过。后续新增或报道修订会重新显示。" : "已建立专题，暂未收录相关报道。"}
+            onlyUnread ? "已全部读完。新增或修订的报道会在这里出现。" : "尚未收录相关报道。"}
         </p>}
       </section>
       <aside className="dossier-aside" id="dossier-evidence">
         <section>
           <h2>来源与验证</h2>
           {topic.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.name}</a>)}
-          {topic.algorithm && <a href={`/pqc-practice/index.html?algorithm=${topic.algorithm}`}>进入算法实验室</a>}
+          {topic.algorithm && <a href={`/pqc-practice/index.html?algorithm=${topic.algorithm}`}>算法实验室</a>}
           <Link href="/news/subscribe">订阅日报</Link>
           {children}
         </section>
         {topic.candidates.length > 0 && <section>
           <h2>实验室报告快照</h2>
-          <p>核对日期 {topic.reportSnapshot.reviewed}<br />来源更新于 {topic.reportSnapshot.sourceUpdated.slice(0, 10)}</p>
-          {newerReports.length > 0 && <p className="dossier-caution">快照之后有 {newerReports.length} 项相关进展。请结合后续报道查阅原报告。</p>}
+          <p>本站核对　<time>{topic.reportSnapshot.reviewed}</time><br />原文更新　<time>{topic.reportSnapshot.sourceUpdated.slice(0, 10)}</time></p>
+          {newerReports.length > 0 && <p className="dossier-caution">快照之后另有 {newerReports.length} 项进展，详见时间线。</p>}
           <ul className="dossier-findings">
             {topic.reportSnapshot.findings.map(finding => <li key={finding.id}>
               <a href={finding.source_url} target="_blank" rel="noreferrer">{finding.id} · {finding.title}</a>
               <small>{reportStatus[finding.status] || finding.status} · {finding.updated}</small>
             </li>)}
           </ul>
-          <p>以上结论来自外部报告，适用于报告注明的提交版本。</p>
+          <p>报告结论仅适用于所列提交版本。</p>
         </section>}
       </aside>
     </div>

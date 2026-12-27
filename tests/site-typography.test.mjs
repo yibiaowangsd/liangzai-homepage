@@ -6,7 +6,7 @@ import { primaryRoutes, projectGroups } from '../app/experience/project-groups.t
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 test('primary routes are limited to the five main sections, all other sections remain searchable', () => {
-  assert.deepEqual(primaryRoutes, ['/news', '/research', '/knowledge', '/pqc-practice', '/about']);
+  assert.deepEqual(primaryRoutes, ['/research', '/pqc-practice', '/knowledge', '/news', '/about']);
   const directory = ['/', '/about', ...projectGroups.flatMap(group => group.paths)];
   assert.deepEqual(directory.sort(), destinations.map(item => item.href).sort());
   assert.equal(searchDestinations('CSR')[0].href, '/naiwa-certificate');
@@ -17,13 +17,14 @@ test('primary routes are limited to the five main sections, all other sections r
 test('the lab and the site use one palette and ship no alternate themes or character media', async () => {
   for (const css of ['app/globals.css', 'public/pqc-practice/studio.css']) {
     const content = await read(css);
-    for (const token of ['--paper: #faf9f6', '--ink: #17211f', '--accent: #006954', '--line: #dce2db', '--serif: Georgia']) {
+    for (const token of ['--paper: #fbfaf6', '--ink: #212722', '--accent: #185846', '--line: #dcded4', '--serif: Georgia']) {
       assert.ok(content.includes(token), token);
     }
   }
   for (const source of ['app/layout.tsx', 'public/pqc-practice/index.html', 'public/pqc-practice/audit.html']) {
     const html = await read(source);
     assert.doesNotMatch(html, /\/(?:theme|theatre|assets\/naiwa|assets\/book-v2)\/|about-push|ThemePicker|data-pixel/);
+    assert.doesNotMatch(html, /visitor-room|visitor-copy|\/api\/visitors/);
     assert.match(html, /liangzai-mark\.svg/);
   }
 });

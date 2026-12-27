@@ -1,9 +1,9 @@
 import { exportCase, importCase, messageBytes, summarize, IMPLEMENTATION, MAX_CASE, MAX_MESSAGE } from './lab-replay.js';
-import { readSelection, experimentLink, searchKey } from './lab-selection.js';
-import { renderDialogue, animateTransfer, resetTransfers } from './dialogue.js?v=20261002-usability-20261215-replay';
+import { readSelection, experimentLink, searchKey, nistParameters, parameterMatch } from './lab-selection.js?v=20261227-workflow';
+import { renderDialogue, animateTransfer, resetTransfers } from './dialogue.js?v=20261227-workflow';
 import { copyText, missingBrowserFeatures } from './browser-compat.js';
 import { ngccModule } from './ngcc-runtime.js';
-import { candidateModule, setCandidateProvider, showCandidateWork, stopCandidateWork } from './candidate-workbench.js';
+import { candidateModule, setCandidateProvider, showCandidateWork, stopCandidateWork } from './candidate-workbench.js?v=20261227-workflow';
 const $ = selector => document.querySelector(selector);
 const VARIANTS = {
   mlkem: ['512', '768', '1024'],
@@ -41,8 +41,8 @@ const name = () => isNgcc() ? `${selectedCandidate()?.name} / ${selectedCandidat
 const hex = bytes => Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
 const equal = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
 const elapsed = value => value == null ? '—' : `${value.toFixed(2)} ms`;
-let worker, ready = false, busy = false, active = null, serial = 0, resetSerial = 0, sizes = null;
-let catalog = null, catalogPromise = null, reportIndex = null, nistFamily = 'mlkem';
+let worker, ready = false, busy = false, active = null, serial = 0, sizes = null;
+let catalog = null, catalogPromise = null, reportIndex = null, catalogError = '';
 let aliceSecret = null, keyTime = null, actionTime = null;
 let flowOutcome = null;
 let completedCase = null;
@@ -80,6 +80,44 @@ function recordVerification(inputs, valid, previous) {
 }
 
 let expandedLibrary = 'nist';
+const presets = { kem: 'mlkem', sig: 'mldsa', kex: 'kex-02', hash: 'hash-01' };
+const taskButtons = document.querySelectorAll('[data-task]');
+const missing = missingBrowserFeatures();
+function updateTask() {
+  const task = isNgcc() ? selectedCandidate().type : isKem() ? 'kem' : 'sig';
+  for (const button of taskButtons) {
+    const current = button.dataset.task === task;
+    button.setAttribute('aria-pressed', String(current));
+    if (!button.dataset.example) button.dataset.example = button.querySelector('small').textContent;
+    button.querySelector('small').textContent = current
+      ? selectedCandidate()?.name || NAMES[$('#family').value]
+      : button.dataset.example;
+  }
+  $('#replay-link').href = isMlDsa() ? '#replay' : './index.html?algorithm=ml-dsa&variant=65#replay';
+  const path = experimentLink({ family: $('#family').value, variant: $('#variant').value, hash: $('#hash').value });
+  // Preserve the current asset path (including directory aliases), never form data.
+  const search = path.slice(path.indexOf('?'));
+  const fragment = isMlDsa() && location.hash === '#replay' ? '#replay' : '';
+  history.replaceState(null, '', location.pathname + search + fragment);
+}
+
+async function browseLibrary(library) {
+  expandedLibrary = library;
+  $('#sidebar-search').value = '';
+  $('#library-list').scrollTop = 0;
+  renderSidebar();
+  if (library === 'ngcc') await fetchDirectory();
+  if (library === expandedLibrary && !$('#sidebar-search').value) {
+    $('#library-list [aria-expanded=true]')?.focus({ preventScroll: true });
+  }
+}
+
+async function fetchDirectory() {
+  if (catalog) return;
+  try { await loadCatalog(); }
+  catch (error) { catalogError = error.message; }
+  renderSidebar();
+}
 
 function renderSidebar() {
   const selectedLibrary = $('#library').value;
@@ -89,7 +127,8 @@ function renderSidebar() {
   const previousScroll = query ? 0 : root.scrollTop;
   const runnableOnly = $('#runnable-only').checked;
   const nistChoice = id => ({
-    id, name: NAMES[id], ready: true, keywords: [FIPS[id][0], ...VARIANTS[id].map(v => NAMES[id] + v)],
+    id, name: NAMES[id], keywords: [FIPS[id][0]],
+    parameters: nistParameters(NAMES[id], VARIANTS[id], HASHES[id]),
   });
   const libraries = [
     { id: 'nist', label: 'NIST 标准算法', count: '3 种算法', groups: [
@@ -99,9 +138,11 @@ function renderSidebar() {
     { id: 'ngcc', label: '2026 国内征集', count: '119 个候选', groups: catalog
       ? Object.entries(CATEGORIES).map(([type, title]) => [type, title,
         catalog.filter(candidate => candidate.type === type).map(candidate => ({
-          id: candidate.id, name: candidate.name, keywords: candidate.parameters.map(p => p.label),
-          ready: candidate.parameters.some((_, index) =>
-            ngccModule(candidate.id, index) || candidateModule(candidate, index)),
+          id: candidate.id, name: candidate.name, keywords: [],
+          parameters: candidate.parameters.map((p, index) => ({
+            labels: [p.label], variant: String(index),
+            runnable: Boolean(ngccModule(candidate.id, index) || candidateModule(candidate, index)),
+          })),
         }))]) : [] },
   ];
   root.replaceChildren(...libraries.map(library => {
@@ -111,36 +152,39 @@ function renderSidebar() {
     head.type = 'button'; head.className = 'library-pick';
     head.dataset.selectLibrary = library.id;
     head.disabled = busy;
-    head.setAttribute('aria-expanded', String(expandedLibrary === library.id));
+    const expanded = Boolean(query) || expandedLibrary === library.id;
+    head.setAttribute('aria-expanded', String(expanded));
     if (selectedLibrary === library.id) head.setAttribute('aria-current', 'true');
     const label = document.createElement('strong'), count = document.createElement('small');
     label.textContent = library.label; count.textContent = library.count;
     head.append(label, count);
-    head.addEventListener('click', async () => {
-      if (busy) return;
-      const switching = $('#library').value !== library.id;
-      expandedLibrary = switching || expandedLibrary !== library.id ? library.id : null;
-      if (switching) {
-        $('#sidebar-search').value = '';
-        root.scrollTop = 0;
-        $('#library').value = library.id;
-        await switchLibrary();
-      } else renderSidebar();
+    head.addEventListener('click', () => {
+      if (!busy) void browseLibrary(!query && expanded ? null : library.id);
     });
     section.append(head);
-    if (expandedLibrary !== library.id) return section;
+    if (!expanded) return section;
     const content = document.createElement('div');
     content.className = 'library-choices';
     if (library.id === 'ngcc' && !catalog) {
       const loading = document.createElement('p');
-      loading.className = 'sidebar-empty'; loading.textContent = '正在读取征集目录…';
+      loading.className = 'sidebar-empty'; loading.textContent = catalogError || '正在读取征集目录…';
+      if (catalogError) {
+        const retry = document.createElement('button');
+        retry.type = 'button'; retry.textContent = '重试';
+        retry.addEventListener('click', fetchDirectory);
+        loading.append(retry);
+      }
       content.append(loading);
     }
     let visible = 0;
     for (const [, title, algorithms] of library.groups) {
-      const matches = algorithms.filter(algorithm =>
-        (!runnableOnly || algorithm.ready) &&
-        [algorithm.name, algorithm.id, title.split(' · ')[0], ...algorithm.keywords].some(text => searchKey(text).includes(query)));
+      const matches = algorithms.filter(algorithm => {
+        const eligible = algorithm.parameters.filter(p => !runnableOnly || p.runnable);
+        if (!eligible.length) return false;
+        const labels = [algorithm.name, algorithm.id, title.split(' · ')[0], ...algorithm.keywords];
+        return labels.some(text => searchKey(text).includes(query))
+          || eligible.some(p => p.labels.some(text => searchKey(text).includes(query)));
+      });
       if (!matches.length) continue;
       visible += matches.length;
       const group = document.createElement('details');
@@ -157,19 +201,20 @@ function renderSidebar() {
         choice.type = 'button'; choice.className = 'algorithm-choice';
         choice.dataset.selectFamily = algorithm.id;
         choice.disabled = busy;
-        if (selectedLibrary === library.id && selectedFamily === algorithm.id)
-          choice.setAttribute('aria-current', 'true');
+        const parameter = parameterMatch(algorithm.parameters, query);
+        const selected = selectedLibrary === library.id && selectedFamily === algorithm.id;
+        const current = selected && (!parameter || (parameter.variant === $('#variant').value &&
+          (!parameter.hash || parameter.hash === $('#hash').value)));
+        if (current) choice.setAttribute('aria-current', 'true');
         const name = document.createElement('span'), state = document.createElement('small');
-        name.textContent = algorithm.name;
+        name.textContent = parameter?.labels[0] || algorithm.name;
+        const runnable = parameter?.runnable ?? algorithm.parameters.some(p => p.runnable);
         state.textContent = library.id === 'nist' ? FIPS[algorithm.id][0]
-          : `${algorithm.id} · ${algorithm.ready ? '可运行' : '仅资料'}`;
+          : `${algorithm.id} · ${runnable ? '可运行' : '仅资料'}`;
         choice.append(name, state);
-        choice.addEventListener('click', () => {
+        choice.addEventListener('click', async () => {
           if (busy) return;
-          if ($('#family').value !== algorithm.id) {
-            $('#family').value = algorithm.id;
-            $('#family').dispatchEvent(new Event('change'));
-          }
+          if (!current) await selectExperiment({ family: algorithm.id, ...parameter });
           if (window.matchMedia('(max-width: 900px)').matches) {
             setSidebarCollapsed(true);
             $('#flow-title').focus({ preventScroll: true });
@@ -207,7 +252,10 @@ function setSidebarCollapsed(collapsed, focusSearch = false) {
 
 // Start mobile sessions at the workspace; an explicit toggle always wins after load.
 if (window.matchMedia('(max-width: 900px)').matches) setSidebarCollapsed(true);
-$('#sidebar-search').addEventListener('input', renderSidebar);
+$('#sidebar-search').addEventListener('input', () => {
+  renderSidebar();
+  if ($('#sidebar-search').value.trim() && !catalogPromise) void fetchDirectory();
+});
 $('#runnable-only').addEventListener('change', renderSidebar);
 $('#sidebar-toggle').addEventListener('click', () => {
   setSidebarCollapsed(!$('#practice-layout').classList.contains('is-collapsed'), true);
@@ -215,18 +263,27 @@ $('#sidebar-toggle').addEventListener('click', () => {
 document.querySelectorAll('[data-library-shortcut]').forEach(button => button.addEventListener('click', async () => {
   if (busy) return;
   setSidebarCollapsed(false);
-  const library = button.dataset.libraryShortcut;
-  expandedLibrary = library;
-  if ($('#library').value !== library) {
-    $('#sidebar-search').value = '';
-    $('#library-list').scrollTop = 0;
-    $('#library').value = library;
-    await switchLibrary();
-  } else renderSidebar();
+  await browseLibrary(button.dataset.libraryShortcut);
 }));
+for (const button of taskButtons) button.addEventListener('click', () => {
+  if (busy || button.getAttribute('aria-pressed') === 'true') return;
+  $('#sidebar-search').value = '';
+  $('#library-list').scrollTop = 0;
+  void selectExperiment({ family: presets[button.dataset.task] });
+});
 
 function refresh() {
   const local = isMlDsa() && !!sizes && ready;
+  // Never replace a user's key material, message or imported case with a demo.
+  const clean = !Object.keys(FIELD_SIZES).some(id => $('#' + id).value)
+    && !$('#verify-message').value && (!$('#sign-message').value || $('#sign-message').value === $('#sign-message').defaultValue)
+    && messageFormat('sign') === 'text' && messageFormat('verify') === 'text';
+  $('#run-example').hidden = busy || !ready || !sizes || isNgcc() || !clean;
+  $('#edit-received').hidden = busy || isKem() || flowOutcome !== 'pass';
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    const source = $('#' + button.dataset.copy);
+    button.disabled = busy || !(source.value ?? source.textContent).trim() || source.textContent.startsWith('等待');
+  }
   $('#replay').hidden = !local;
   if (local && jumpToReplay) {
     jumpToReplay = false;
@@ -244,8 +301,11 @@ function runtime(value, kind = '') { $('#runtime').className = `runtime ${kind}`
 function setBusy(value) {
   busy = value;
   document.querySelectorAll('[data-work]').forEach(control => { control.disabled = value || !ready || !sizes || !isRunnable(); });
-  document.querySelectorAll('select, [data-field], [data-import], [data-copy], .message-input').forEach(control => { control.disabled = value; });
+  document.querySelectorAll('select, [data-field], .message-input').forEach(control => { control.disabled = value; });
+  document.querySelectorAll('[data-import]').forEach(input => { input.disabled = value || !sizes; });
   $('#clear-all').disabled = value;
+  $('#copy-experiment').disabled = value;
+  for (const button of taskButtons) button.disabled = value;
   document.querySelectorAll('.library-sidebar [data-select-library], .library-sidebar [data-select-family], .library-sidebar [data-library-shortcut]')
     .forEach(control => { control.disabled = value; });
   refresh();
@@ -257,45 +317,51 @@ function request(type, payload = {}) {
     const timer = setTimeout(() => {
       if (active?.requestId !== requestId) return;
       active = null;
-      worker?.terminate(); ready = false;
-      reject(new Error('该参考实现运行超过 45 秒，已停止；正在重新加载工作线程'));
-      startWorker();
+      workerFailure('计算超过 45 秒，已停止');
+      reject(new Error('计算超过 45 秒，已停止。请重新加载或更换参数。'));
     }, 45000);
     active = { requestId, resolve, reject, timer };
     try { worker.postMessage({ type, requestId, library: $('#library').value,
       family: $('#family').value, variant: $('#variant').value, hash: $('#hash').value, ...payload }); }
     catch (error) { clearTimeout(timer); active = null; reject(error); }
+    finally { payload.privateKey?.fill(0); }
   });
 }
-function startWorker() {
-  try {
-    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }) => {
-      if (data.type === 'ready') {
-        ready = true;
-        if (isRunnable()) { runtime(isNgcc() ? '征集实现 · 本地运行' : '本地运行', 'ready'); configureVariant(); }
-      } else if (data.type === 'error' && !ready && !active) {
-        runtime('加载失败', 'error'); status(data.message, 'error');
-      } else if ((data.type === 'result' || data.type === 'error') && data.requestId === active?.requestId) {
-        const pending = active;
-        active = null;
-        clearTimeout(pending.timer);
-        if (data.type === 'error') pending.reject(new Error(data.message));
-        else pending.resolve(data.result);
-      }
-    };
-    worker.onerror = event => {
-      ready = false;
-      const pending = active; active = null;
-      clearTimeout(pending?.timer);
-      pending?.reject(new Error(event.message || '工作线程失败'));
-      runtime('WASM 加载失败', 'error');
-      status(event.message || 'WASM 工作线程失败', 'error');
-      setBusy(false);
-    };
-    worker.postMessage({ type: 'init' });
-  } catch (error) { runtime('浏览器环境不可用', 'error'); status(error.message, 'error'); }
+function workerFailure(message) {
+  ready = false;
+  worker?.terminate();
+  worker = null;
+  $('#retry-worker').hidden = false;
+  runtime('运行中断', 'error');
+  status(message, 'error');
 }
+function startWorker() {
+  if (missing.length) throw new Error(`浏览器缺少 ${missing.join('、')}，请更换浏览器。`);
+  // The first request describes the selected module, not a fixed default.
+  const current = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  worker = current;
+  ready = true;
+  current.onmessage = ({ data }) => {
+    if (worker !== current || !active || data.requestId !== active.requestId) return;
+    const pending = active;
+    active = null;
+    clearTimeout(pending.timer);
+    if (data.type === 'error') pending.reject(new Error(data.message));
+    else pending.resolve(data.result);
+  };
+  current.onerror = event => {
+    if (worker !== current) return;
+    const pending = active; active = null;
+    clearTimeout(pending?.timer);
+    const message = event.message || 'WASM 工作线程加载失败';
+    workerFailure(message);
+    pending?.reject(new Error(message));
+    setBusy(false);
+  };
+}
+$('#retry-worker').addEventListener('click', () => {
+  if (!busy) configureVariant();
+});
 function decodeInput(input, expected, label) {
   const raw = input.trim();
   if (!raw) throw new Error(`${label}为空`);
@@ -350,36 +416,38 @@ function resetKem() {
 }
 function resetSig() { $('#verify-format').value = 'text'; actionTime = null; $('#signature').value = ''; $('#verify-signature').value = ''; $('#verify-message').value = ''; result(); }
 function resetFields({ blankMessage = false } = {}) {
-  resetSerial++;
   $('#sign-format').value = 'text';
   $('#link-feedback').textContent = '';
   resetTransfers();
   document.querySelectorAll('[data-field]').forEach(input => { input.value = ''; input.removeAttribute('aria-invalid'); });
   document.querySelectorAll('[data-import]').forEach(input => { input.value = ''; });
-  $('#sign-message').value = blankMessage ? '' : '这是一条测试消息。'; $('#verify-message').value = '';
+  $('#sign-message').value = blankMessage ? '' : $('#sign-message').defaultValue; $('#verify-message').value = '';
   keyTime = null; resetKem(); resetSig();
 }
 function showSizes() {
   for (const [id, key] of Object.entries(FIELD_SIZES)) $(`#size-${id}`).textContent = `${sizes[key]} B`;
   $('#kem-flow').classList.toggle('hidden', !isKem());
   $('#sig-flow').classList.toggle('hidden', isKem());
-  $('#flow-title').textContent = isKem() ? '密钥封装' : '签名验证';
-  $('#fact-one-label').textContent = isKem() ? (isNgcc() ? '密钥配套情况' : '公私钥对应关系') : '签名状态';
+  $('#flow-title').textContent = isKem() ? '比较双方的共享密钥' : '签署消息并验证签名';
+  $('#fact-one-label').textContent = isKem() ? (isNgcc() ? '密钥配套情况' : '公私钥对应关系') : '签名来源';
   $('#fact-two-label').textContent = isKem() ? '共享密钥逐字节比较' : '签名验证结果';
 }
 async function configureVariant() {
   updateAtlasLink();
-  if (!isRunnable() || !ready) return;
-  sizes = null; resetFields();
+  if (!isRunnable()) return;
+  $('#retry-worker').hidden = true;
+  runtime('正在加载…');
   try {
+    if (!worker) startWorker();
     const pending = request('describe');
     setBusy(true);
     const description = await pending;
     sizes = description.sizes;
     showSizes();
-    status(isNgcc() ? '已载入征集参考实现；请使用与此参数实例配套的密钥。'
-      : '请使用与当前算法、参数和哈希配套的密钥。');
-  } catch (error) { status(error.message, 'error'); }
+    runtime(isNgcc() ? '征集实现 · 本地运行' : '本地运行', 'ready');
+    status(isKem() ? '通道只传公钥与密文，双方各自在本地得到共享密钥。'
+      : '可以按步骤签名，也可以在 Bob 的收件区直接导入公钥、消息和签名。');
+  } catch (error) { workerFailure(error.message); }
   finally { setBusy(false); }
 }
 async function operation(type, payload, onSuccess) {
@@ -390,16 +458,20 @@ async function operation(type, payload, onSuccess) {
     setBusy(true);
     status(`正在执行 ${name()} ${({ generate: '密钥生成', encapsulate: '封装', decapsulate: '解封装', sign: '签名', verify: '验签' })[type]}…`);
     onSuccess(await pending);
-  } catch (error) { status(error.message, 'error'); }
+    return true;
+  } catch (error) {
+    if (type === 'verify' || type === 'decapsulate') result('本次计算未完成');
+    status(error.message, 'error');
+    return false;
+  }
   finally { setBusy(false); }
 }
 function attempt(callback) { try { callback(); } catch (error) { status(error.message, 'error'); } }
 
-function configureVariants(preferDefault = false) {
+function configureVariants(preferred) {
   const family = $('#family').value;
   const variants = VARIANTS[family];
-  const previous = $('#variant').value;
-  const selected = !preferDefault && variants.includes(previous) ? previous : DEFAULT_VARIANT[family];
+  const selected = variants.includes(preferred) ? preferred : DEFAULT_VARIANT[family];
   $('#variant').replaceChildren(...variants.map(variant => {
     const option = new Option(`${NAMES[family]}-${variant.toUpperCase()}`, variant);
     option.selected = variant === selected;
@@ -407,6 +479,7 @@ function configureVariants(preferDefault = false) {
   }));
 }
 async function loadCatalog() {
+  catalogError = '';
   if (!catalogPromise) catalogPromise = fetch('./ngcc-catalog.json').then(async response => {
     if (!response.ok) throw new Error(`无法载入候选目录（HTTP ${response.status}）`);
     const data = await response.json();
@@ -414,6 +487,8 @@ async function loadCatalog() {
     return data.candidates;
   }).catch(error => { catalogPromise = null; throw error; });
   catalog = await catalogPromise;
+}
+async function loadReports() {
   if (!reportIndex) {
     try {
       const response = await fetch('./ngcc-reports-zh.json');
@@ -510,12 +585,12 @@ function showCatalog() {
   const parameter = candidate?.parameters[Number($('#variant').value)];
   if (!candidate || !parameter) return;
   updateAtlasLink();
-  $('#copy-experiment').disabled = false;
-  sizes = null; resetFields();
   const special = candidate.type === 'kex' || candidate.type === 'hash';
   const runnable = special ? Boolean(candidateModule(candidate, Number($('#variant').value))) : isRunnable();
   $('#flow-title').textContent = candidate.type === 'hash' ? '哈希计算'
     : candidate.type === 'kex' ? '密钥交换' : candidate.type === 'sig' ? '签名验证' : '密钥封装';
+  $('#catalog-info').open = !runnable;
+  $('.input-help').hidden = special || !runnable;
   $('#catalog-name').textContent = candidate.name;
   $('#catalog-id').textContent = candidate.id;
   $('#catalog-type').textContent = CATEGORIES[candidate.type].split(' · ')[0];
@@ -532,8 +607,13 @@ function showCatalog() {
   $('#catalog-path').textContent = parameter.source;
   $('#catalog-official').href = candidate.page;
   $('#catalog-archive').href = candidate.archive;
-  $('#report-panel').classList.remove('hidden');
-  showReports(candidate);
+  $('#report-panel').classList.add('hidden');
+  void loadReports().then(() => {
+    if (isNgcc() && selectedCandidate() === candidate) {
+      showReports(candidate);
+      $('#report-panel').classList.remove('hidden');
+    }
+  });
   showCandidateWork(candidate, Number($('#variant').value));
   $('.journey').classList.toggle('hidden', !runnable || special);
   $('#manual-result').classList.toggle('hidden', !runnable || special);
@@ -541,76 +621,70 @@ function showCatalog() {
   $('#kem-flow').classList.add('hidden');
   $('#sig-flow').classList.add('hidden');
   runtime(runnable ? '征集实现 · 本地运行' : '候选资料 · 未接入验证', runnable ? 'ready' : '');
-  status(runnable ? `${candidate.name} / ${parameter.label}：正在载入 WASM…`
-    : `${candidate.name} / ${parameter.label}：可查阅参数；暂无可运行的浏览器实现。`);
+  if (runnable && !special) return configureVariant();
+  status('');
   setBusy(false);
-  if (runnable && !special) configureVariant();
-  else if (runnable) status(`${candidate.name} / ${parameter.label}：已接入，可在下方本地运行。`);
 }
-async function switchLibrary(selection = {}) {
-  sizes = null; resetFields(); stopCandidateWork();
-  const directory = isNgcc();
-  $('#copy-experiment').disabled = directory;
-  $('#catalog-detail').classList.toggle('hidden', !directory);
-  $('#report-panel').classList.add('hidden');
-  $('#candidate-workbench').classList.add('hidden');
-  $('#hash-field').classList.toggle('hidden', directory);
-  $('#clear-all').classList.toggle('hidden', directory);
-  for (const selector of ['.journey', '#kem-flow', '#sig-flow', '#manual-result']) {
-    $(selector).classList.toggle('hidden', directory);
-  }
-  if (directory) {
-    $('#family').replaceChildren(new Option('正在加载征集目录…', ''));
-    updateAtlasLink();
-    $('#variant').replaceChildren();
-    runtime('候选资料 · 加载中');
-    status('正在加载 2026 年征集算法与参数…');
-    renderSidebar();
+// Browsing and filtering never change the active experiment. Commit a new
+// selection only once its directory is available, before starting any workers.
+async function selectExperiment({ family, variant, hash }) {
+  if (busy) return;
+  const note = $('#selection-note');
+  note.textContent = '';
+  let candidate;
+  if (!Object.hasOwn(NAMES, family)) {
+    setBusy(true);
+    note.textContent = '正在读取征集目录…';
     try {
       if (!catalog) await loadCatalog();
-      if (!isNgcc()) return;
-      $('#family').replaceChildren(...Object.entries(CATEGORIES).map(([type, title]) => {
-        const group = document.createElement('optgroup'); group.label = title;
-        group.append(...catalog.filter(item => item.type === type).map(item => new Option(
-          `${item.parameters.some((_, index) => ngccModule(item.id, index) || candidateModule(item, index)) ? '● ' : ''}${item.name} (${item.id})`, item.id)));
-        return group;
-      }));
-      if (catalog.some(candidate => candidate.id === selection.family)) $('#family').value = selection.family;
-      configureCatalogParameters(selection.variant);
-      showCatalog();
+      candidate = catalog.find(item => item.id === family);
+    } catch (error) {
+      catalogError = error.message;
+      note.textContent = error.message + '。请在算法库中重试。';
       renderSidebar();
-    } catch (error) { status(error.message, 'error'); runtime('候选目录加载失败', 'error'); }
-  } else {
-    $('#family').replaceChildren(...[
-      ['密钥封装', ['mlkem']], ['数字签名', ['mldsa', 'slhdsa']],
-    ].map(([label, names]) => {
-      const group = document.createElement('optgroup'); group.label = label;
-      group.append(...names.map(value => new Option(NAMES[value], value)));
-      return group;
-    }));
-    $('#family').value = nistFamily;
-    $('#family').dispatchEvent(new Event('change'));
-    runtime(ready ? '本地运行' : '正在加载…', ready ? 'ready' : '');
+      return;
+    } finally { setBusy(false); }
+    note.textContent = candidate ? '' : '没有找到链接中的算法，当前实验未切换。';
+    if (!candidate) return;
   }
-}
-$('#library').addEventListener('change', switchLibrary);
-$('#family').addEventListener('change', () => {
-  if (isNgcc()) { configureCatalogParameters(); showCatalog(); renderSidebar(); return; }
-  const family = $('#family').value;
-  nistFamily = family;
+
+  expandedLibrary = candidate ? 'ngcc' : 'nist';
+  $('#library').value = expandedLibrary;
+  $('#family').replaceChildren(new Option(candidate?.name || NAMES[family], family));
   $('#hash-field').classList.toggle('hidden', family !== 'slhdsa');
-  $('#hash').replaceChildren(...HASHES[family].map(hash => {
-    const option = new Option(hash === 'sha2' ? 'SHA2' : 'SHAKE', hash);
-    option.selected = hash === DEFAULT_HASH[family];
-    return option;
-  }));
-  configureVariants(true);
-  configureVariant();
-  showNistReports();
+  $('#catalog-detail').classList.toggle('hidden', !candidate);
+  $('#candidate-workbench').classList.add('hidden');
+  if (candidate) {
+    configureCatalogParameters(variant);
+  } else {
+    $('#hash').replaceChildren(...HASHES[family].map(value => new Option(value.toUpperCase(), value)));
+    $('#hash').value = HASHES[family].includes(hash) ? hash : DEFAULT_HASH[family];
+    configureVariants(variant);
+    $('.input-help').hidden = false;
+    for (const selector of ['.journey', '#manual-result', '#clear-all']) $(selector).classList.remove('hidden');
+    $('#kem-flow').classList.toggle('hidden', !isKem());
+    $('#sig-flow').classList.toggle('hidden', isKem());
+    showNistReports();
+  }
+  if ((variant && variant !== $('#variant').value) || (hash && (candidate || hash !== $('#hash').value))) {
+    note.textContent = '链接中的参数不适用，请核对当前选中的参数。';
+  }
+  return applyParameters();
+}
+
+function applyParameters() {
+  stopCandidateWork();
+  sizes = null;
+  resetFields();
+  $('#retry-worker').hidden = true;
+  updateTask();
   renderSidebar();
+  return isNgcc() ? showCatalog() : configureVariant();
+}
+for (const field of ['#hash', '#variant']) $(field).addEventListener('change', () => {
+  $('#selection-note').textContent = '';
+  applyParameters();
 });
-$('#hash').addEventListener('change', () => { if (!isNgcc()) { configureVariants(); configureVariant(); } });
-$('#variant').addEventListener('change', () => isNgcc() ? showCatalog() : configureVariant());
 $('#clear-all').addEventListener('click', () => {
   if (busy || !isRunnable()) return;
   resetFields({ blankMessage: true });
@@ -624,14 +698,13 @@ document.querySelectorAll('[data-field]').forEach(input => input.addEventListene
   else if (input.id === 'sig-private') { keyTime = null; resetSig(); }
   else if (input.id === 'sig-public') { keyTime = null; $('#sig-verifier-public').value = ''; result(); }
   else if (input.id === 'sig-verifier-public' || input.id === 'verify-signature') result();
-  else if (input.id.endsWith('-private') || input.id.endsWith('-public')) keyTime = null;
-  refresh();
 }));
 $('#sign-message').addEventListener('input', resetSig);
 $('#verify-message').addEventListener('input', () => result());
 
-for (const [button, prefix] of [['kem-generate', 'kem'], ['sig-generate', 'sig']]) {
-  $(`#${button}`).addEventListener('click', () => operation('generate', {}, generated => {
+function generateKeys() {
+  const prefix = isKem() ? 'kem' : 'sig';
+  return operation('generate', {}, generated => {
     resetTransfers();
     write(`${prefix}-public`, generated.publicKey); write(`${prefix}-private`, generated.privateKey);
     generated.privateKey.fill(0); keyTime = generated.ms;
@@ -641,43 +714,45 @@ for (const [button, prefix] of [['kem-generate', 'kem'], ['sig-generate', 'sig']
       $('#sig-verifier-public').value = ''; $('#verify-signature').value = ''; resetSig();
     }
     status(`${name()} 密钥对已生成。`, 'success');
-  }));
+  });
 }
-for (const [button, from, to, clear] of [
-  ['kem-send-public', 'kem-public', 'kem-alice-public', resetKem],
-  ['kem-send-cipher', 'kem-cipher', 'kem-bob-cipher', () => { $('#kem-bob-secret').textContent = '等待解封装'; result(); }],
-  ['sig-send-public', 'sig-public', 'sig-verifier-public', () => result()],
-]) {
-  $(`#${button}`).addEventListener('click', () => attempt(() => {
-    write(to, read(from)); clear();
-    const route = { 'kem-send-public': 'kem-route-pk', 'kem-send-cipher': 'kem-route-ct', 'sig-send-public': 'sig-route-pk' }[button];
-    animateTransfer(route, [to]);
-    status(button === 'kem-send-cipher' ? 'Alice 的密文已送达 Bob。' : '公钥已送达另一端，私钥仍留在本地。', 'success');
-  }));
+function sendPublicKey() {
+  const kem = isKem();
+  const to = kem ? 'kem-alice-public' : 'sig-verifier-public';
+  write(to, read(kem ? 'kem-public' : 'sig-public'));
+  if (kem) resetKem(); else result();
+  animateTransfer(kem ? 'kem-route-pk' : 'sig-route-pk', [to]);
+  status('公钥已送达另一端，私钥仍留在本地。', 'success');
 }
-$('#sig-send-result').addEventListener('click', () => attempt(() => {
+function sendCiphertext() {
+  write('kem-bob-cipher', read('kem-cipher'));
+  $('#kem-bob-secret').textContent = '等待解封装';
+  result();
+  animateTransfer('kem-route-ct', ['kem-bob-cipher']);
+  status('Alice 的密文已送达 Bob。', 'success');
+}
+function sendSignature() {
   write('verify-signature', read('signature'));
   $('#verify-format').value = messageFormat('sign');
   $('#verify-message').value = $('#sign-message').value;
   result(); animateTransfer('sig-route-bundle', ['verify-signature']); status('消息与签名已送达 Bob。', 'success');
-}));
-
-$('#kem-encapsulate').addEventListener('click', () => attempt(() => {
+}
+function encapsulate() {
   const publicKey = read('kem-alice-public');
-  operation('encapsulate', { publicKey }, output => {
+  return operation('encapsulate', { publicKey }, output => {
     resetKem(); write('kem-cipher', output.ciphertext);
     aliceSecret = output.sharedSecret; actionTime = output.ms;
     $('#kem-alice-secret').textContent = hex(aliceSecret);
     status('Alice 已生成密文与本地共享密钥。', 'success');
   });
-}));
-$('#kem-decapsulate').addEventListener('click', () => attempt(() => {
+}
+function decapsulate() {
   const privateKey = read('kem-private'), ciphertext = read('kem-bob-cipher');
   const publicKey = $('#kem-alice-public').value.trim() ? read('kem-alice-public') : null;
-  operation('decapsulate', { privateKey, ciphertext, publicKey }, output => {
+  return operation('decapsulate', { privateKey, ciphertext, publicKey }, output => {
     $('#kem-bob-secret').textContent = hex(output.sharedSecret);
     $('#fact-one').textContent = isNgcc() ? '未单独检查' : output.pairMatches === null
-      ? '未提供甲方公钥' : output.pairMatches ? '关联一致' : '关联不一致';
+      ? '未提供 Alice 收到的公钥' : output.pairMatches ? '关联一致' : '关联不一致';
     $('#fact-one').className = output.pairMatches === false ? 'bad' : output.pairMatches ? 'good' : '';
     if (aliceSecret) {
       const matches = equal(aliceSecret, output.sharedSecret);
@@ -691,24 +766,24 @@ $('#kem-decapsulate').addEventListener('click', () => attempt(() => {
     } else {
       flowOutcome = 'partial';
       $('#manual-summary').textContent = 'Bob 已得到共享密钥，等待 Alice 的结果用于比较';
-      $('#fact-two').textContent = '缺少甲方结果';
+      $('#fact-two').textContent = '缺少 Alice 的结果';
       status($('#manual-summary').textContent);
     }
     $('#fact-time').textContent = `生成 ${elapsed(keyTime)} · 封装 ${elapsed(actionTime)} · 解封装 ${elapsed(output.ms)}`;
     output.sharedSecret.fill(0);
   });
-}));
-$('#sign-button').addEventListener('click', () => attempt(() => {
+}
+function signMessage() {
   const message = readMessage('sign');
   const privateKey = read('sig-private');
-  operation('sign', { privateKey, message }, output => {
+  return operation('sign', { privateKey, message }, output => {
     resetSig(); write('signature', output.signature); actionTime = output.ms;
     $('#fact-one').textContent = '已生成'; $('#fact-one').className = 'good';
     $('#manual-summary').textContent = '签名已生成，等待验证方验签';
     $('#fact-time').textContent = `生成 ${elapsed(keyTime)} · 签名 ${elapsed(output.ms)}`;
     status('签名已生成。将公钥、消息和签名交给验证方。', 'success');
   });
-}));
+}
 function verifySignature(previous) {
   const publicKey = read('sig-verifier-public');
   const signature = read('verify-signature');
@@ -720,14 +795,43 @@ function verifySignature(previous) {
     $('#manual-result').classList.add(output.valid ? 'pass' : 'fail');
     $('#manual-summary').textContent = output.valid ? '验证通过 · 签名与公钥、消息匹配' : '验证失败 · 签名与公钥或消息不匹配';
     if (isMlDsa()) recordVerification(inputs, output.valid, previous);
-    $('#fact-one').textContent = previous ? 'JSON 重放' : $('#signature').value ? '本页或外部签名' : '外部签名';
+    const local = !previous && $('#signature').value === hex(signature);
+    $('#fact-one').textContent = previous ? 'JSON 重放' : local ? '本次生成' : '外部签名';
     $('#fact-two').textContent = output.valid ? '有效' : '无效';
     $('#fact-two').className = output.valid ? 'good' : 'bad';
-    $('#fact-time').textContent = previous ? `验签 ${elapsed(output.ms)}` : `生成 ${elapsed(keyTime)} · 签名 ${elapsed(actionTime)} · 验签 ${elapsed(output.ms)}`;
+    $('#fact-time').textContent = local ? `生成 ${elapsed(keyTime)} · 签名 ${elapsed(actionTime)} · 验签 ${elapsed(output.ms)}`
+      : `验签 ${elapsed(output.ms)}`;
     status($('#manual-summary').textContent, output.valid ? 'success' : 'error');
   });
 }
-$('#verify-button').addEventListener('click', () => attempt(() => verifySignature()));
+const actions = {
+  'kem-generate': generateKeys, 'kem-send-public': sendPublicKey,
+  'kem-encapsulate': encapsulate, 'kem-send-cipher': sendCiphertext, 'kem-decapsulate': decapsulate,
+  'sig-generate': generateKeys, 'sig-send-public': sendPublicKey,
+  'sign-button': signMessage, 'sig-send-result': sendSignature, 'verify-button': verifySignature,
+};
+for (const [id, action] of Object.entries(actions)) {
+  $('#' + id).addEventListener('click', () => attempt(action));
+}
+$('#run-example').addEventListener('click', async () => {
+  if (busy || $('#run-example').hidden) return;
+  try {
+    const kem = isKem();
+    if (!kem) $('#sign-message').value = $('#sign-message').defaultValue;
+    if (!await generateKeys()) return;
+    sendPublicKey();
+    if (!await (kem ? encapsulate() : signMessage())) return;
+    if (kem) sendCiphertext(); else sendSignature();
+    await (kem ? decapsulate() : verifySignature());
+  } catch (error) { status(error.message, 'error'); }
+  finally { $('#guide-action').focus({ preventScroll: true }); }
+});
+
+$('#edit-received').addEventListener('click', () => {
+  const input = $('#verify-message');
+  input.focus({ preventScroll: true });
+  input.scrollIntoView({ block: 'center' });
+});
 
 for (const side of ['sign', 'verify']) {
   const input = $(`#${side}-message`);
@@ -794,13 +898,14 @@ $('#replay-export').addEventListener('click', () => {
 });
 
 document.querySelectorAll('[data-import]').forEach(input => input.addEventListener('change', async () => {
-  const file = input.files?.[0]; if (!file) return;
-  if (isMlDsa()) result('等待验证');
-  const id = input.dataset.import, selected = `${$('#library').value}/${$('#family').value}/${$('#variant').value}/${$('#hash').value}`, currentReset = resetSerial;
+  const file = input.files?.[0];
+  if (!file || busy || !sizes) return;
+  const id = input.dataset.import;
+  let bytes;
+  setBusy(true);
   try {
     if (file.size > 256 * 1024) throw new Error('文件超过 256 KiB，请导入单个原始密钥或签名');
     const expected = expectedSize(id);
-    let bytes;
     if (/\.bin$/i.test(file.name)) {
       bytes = new Uint8Array(await file.arrayBuffer());
       const valid = typeof expected === 'number' ? bytes.length === expected
@@ -808,12 +913,15 @@ document.querySelectorAll('[data-import]').forEach(input => input.addEventListen
       if (!valid) throw new Error(`文件长度应为 ${typeof expected === 'number' ? expected : `${expected.min} 至 ${expected.max}`} 字节，当前为 ${bytes.length} 字节`);
     } else if (/\.(hex|txt|b64)$/i.test(file.name)) bytes = decodeInput(await file.text(), expected, file.name);
     else throw new Error('请选择 .bin、.hex、.txt 或 .b64 文件');
-    if (busy || currentReset !== resetSerial || selected !== `${$('#library').value}/${$('#family').value}/${$('#variant').value}/${$('#hash').value}`) return;
     write(id, bytes); $(`#${id}`).dispatchEvent(new Event('input'));
-    if (id.includes('private')) bytes.fill(0);
     status(`${file.name} 已导入。`, 'success');
-  } catch (error) { status(error.message, 'error'); }
-  finally { input.value = ''; }
+  } catch (error) {
+    status(`未替换原输入。${error.message}`, 'error');
+  } finally {
+    if (id.endsWith('-private')) bytes?.fill(0);
+    input.value = '';
+    setBusy(false);
+  }
 }));
 document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
   const target = $(`#${button.dataset.copy}`);
@@ -825,27 +933,18 @@ document.querySelectorAll('[data-copy]').forEach(button => button.addEventListen
   }
   catch { status('复制失败：请检查浏览器剪贴板权限。', 'error'); }
 }));
-const missing = missingBrowserFeatures();
-const requested = readSelection(location.search);
-if (requested.family && !requested.candidate) {
-  $('#family').value = requested.family;
-  $('#family').dispatchEvent(new Event('change'));
-  if (VARIANTS[requested.family].includes(requested.variant)) $('#variant').value = requested.variant;
-  if (HASHES[requested.family].includes(requested.hash)) $('#hash').value = requested.hash;
+async function initialize() {
+  const requested = readSelection(location.search);
+  const unknown = !requested.family && new URLSearchParams(location.search).has('algorithm');
+  await selectExperiment({ ...requested, family: requested.family || 'mlkem' });
+  if (requested.candidate && !isNgcc()) {
+    const warning = $('#selection-note').textContent;
+    await selectExperiment({ family: 'mlkem' });
+    $('#selection-note').textContent = warning;
+  }
+  if (unknown) $('#selection-note').textContent = '无法识别链接中的算法，已选用 ML-KEM-768。';
 }
-if (missing.length) {
-  runtime('浏览器环境不可用', 'error');
-  status(`当前浏览器缺少 ${missing.join('、')}，请使用支持这些功能的浏览器。`, 'error');
-} else startWorker();
-renderSidebar();
-showNistReports();
-if (requested.candidate) {
-  expandedLibrary = 'ngcc';
-  $('#library').value = 'ngcc';
-  // Choose the linked candidate before configuring the worker. Configuring
-  // the first catalog entry first would race with the requested parameters.
-  void switchLibrary(requested);
-}
+void initialize();
 
 $('#copy-experiment').addEventListener('click', async () => {
   if (!$('#family').value || !$('#variant').value) return;

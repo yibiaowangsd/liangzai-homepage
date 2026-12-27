@@ -207,7 +207,7 @@ test("news pages preserve published content and accessible rendering", async (t)
       upstream = () => Response.json(empty);
       const filtered = await render("/news?category=ngcc");
       assert.ok(!filtered.includes(sparse.data[0].coverage.ngcc.note));
-      assert.doesNotMatch(filtered, /下一版简报正在路上/);
+      assert.doesNotMatch(filtered, /暂无已发布的日报/);
     });
 
     await t.test("flash category uses compact briefs and preserves date and reading context", async () => {
@@ -402,7 +402,7 @@ test("news pages preserve published content and accessible rendering", async (t)
       assert.doesNotMatch(offline, /class="(?:news-row|story-image)/);
       upstream = () => Response.json({ data: [], meta: { page: 1, pageSize: 1, totalDays: 0, totalPages: 1 } });
       const empty = await render("/news");
-      assert.match(empty, /下一版简报正在路上/);
+      assert.match(empty, /暂无已发布的日报/);
       assert.doesNotMatch(empty, /class="(?:news-row|story-image)/);
     });
 

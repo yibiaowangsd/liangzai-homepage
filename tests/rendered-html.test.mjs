@@ -46,7 +46,9 @@ test("renders the homepage: the latest research, the latest dispatch and the pra
   const html = await response.text();
   assert.deepEqual(requests, ["GET https://api.wangyibiao.com/api/news/featured"]);
   assert.match(html, /首页离线新闻样本/);
-  assert.doesNotMatch(html, /暂时无法读取最新简报/);
+  assert.doesNotMatch(html, /简报暂时无法更新|visitor-room|\/api\/visitors/);
+  assert.match(html, /让两端得到同一把密钥/);
+  assert.match(html, /id="research".*id="lab".*id="morning"/s);
   assert.match(html, developmentPreviewMeta);
   assert.match(html, /抗量子密码与安全协议/);
   assert.match(html, /最新研究/);
@@ -128,4 +130,35 @@ test("renders the human profile without invented credentials or private contact 
   assert.match(html, /PQC 与 QKD/);
   assert.match(html, /https:\/\/github.com\/yibiaowangsd/);
   assert.doesNotMatch(html, /foxmail|博士|首席|教授/);
+});
+
+test("failed featured news shows distinct dated links to locally available topic entries", async t => {
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  const { default: worker } = await import("../dist/server/index.js?local-briefing");
+  const render = async path => {
+    const response = await worker.fetch(new Request("https://site.test" + path),
+      { ASSETS: { fetch: async () => new Response(null, { status: 404 }) } },
+      { waitUntil() {}, passThroughOnException() {} });
+    assert.equal(response.status, 200);
+    return response.text();
+  };
+  const html = await render("/");
+  assert.match(html, /简报暂时无法更新，先看看专题里的这几条/);
+  const articles = [...html.matchAll(/href="(\/topics\/[a-z0-9-]+)#(event-[0-9a-f]+)"/g)];
+  assert.equal(articles.length, 3);
+  assert.equal(new Set(articles.map(match => match[2])).size, 3);
+  for (const [, path, id] of articles) {
+    assert.ok((await render(path)).includes('id="' + id + '"'));
+  }
+});
+
+test("the retired visitor endpoint cannot upgrade a connection and the certificate service remains", async () => {
+  const worker = await import("../dist/server/index.js?removed-chat");
+  assert.equal(Object.hasOwn(worker, "VisitorRoom"), false);
+  assert.equal(typeof worker.NaiwaAuthority, "function");
+  const response = await worker.default.fetch(
+    new Request("https://site.test/api/visitors", { headers: { Origin: "https://site.test", Upgrade: "websocket" } }),
+    { ASSETS: { fetch: async () => new Response(null, { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} });
+  assert.equal(response.status, 404);
 });

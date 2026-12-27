@@ -40,17 +40,21 @@ function Registration({ initial }: { initial: Draft }) {
       saveDraft({ name, mode: draft.mode, source: draft.source }); go("prepare");
     } catch (e) { setError(message(e)); }
   }
-  return <form className="nc-service-form" onSubmit={proceed}>
+  return <form className="nc-service-form nc-registration" onSubmit={proceed}>
+    <h2>申请信息</h2>
     <label>申请方式<select value={draft.source} onChange={e => setDraft({ ...draft, source: e.target.value as Draft["source"] })}>
       <option value="generate">在浏览器生成密钥和 CSR</option><option value="import">导入已有的 CSR</option></select></label>
-    {draft.source === "generate" && <label>持有人昵称（CN）<input required maxLength={40} value={draft.name} placeholder="1 至 20 个可见字符"
-      onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>}
+    {draft.source === "generate" && <div className="nc-name">
+      <label>持有人昵称（CN）<input required maxLength={40} value={draft.name} placeholder="1 至 20 个可见字符" aria-describedby="nc-name-hint"
+        onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
+      <small id="nc-name-hint">昵称将写入证书，请勿使用真实姓名。</small>
+    </div>}
     <label>签名算法<select value={draft.mode} onChange={e => setDraft({ ...draft, mode: e.target.value as Selection })}>
-      <option value="classic">传统证书 · ECDSA P-256</option><option value="pq">抗量子证书 · ML-DSA-65</option>
-      <option value="both">两种算法各申请一张证书</option></select></label>
+      <option value="classic">ECDSA P-256（传统签名）</option><option value="pq">ML-DSA-65（抗量子签名）</option>
+      <option value="both">各申请一张，共两张证书</option></select></label>
     <div className="nc-start">
       <button className="nc-primary">准备 CSR</button>
-      <a href={route("collect")}>已有领取码</a>
+      <a href={route("collect")}>输入领取码</a>
     </div>
     {error && <p role="alert">{error}</p>}
   </form>;
@@ -103,7 +107,7 @@ function Preparation({ draft }: { draft: Draft }) {
           {item.privateKeyPem && <FileLink name={'naiwa-'+item.profile+'-holder-key.pem'} contents={item.privateKeyPem}
             onDownload={() => setDownloaded(current => [...new Set([...current, item.profile])])}>{downloaded.includes(item.profile) ? "重新下载私钥" : "保存私钥"}</FileLink>}</div></article>)}
         {draft.source === "generate" && <p role="status" className="nc-download-progress">
-          {remaining ? `还有 ${remaining} 把私钥需要保存。逐张点击“保存私钥”后即可继续。` : "请确认私钥文件已下载到本机。离开本页后，无法补发私钥。"}
+          {remaining ? `还有 ${remaining} 把私钥未保存。请依次点击“保存私钥”，再核对申请。` : "请确认私钥文件已下载到本机。离开本页后，无法补发私钥。"}
         </p>}
         <button className="nc-primary" disabled={remaining > 0} onClick={proceed}>核对申请</button>
         <CsrReader requests={items.map(({ profile, csr, fields }) => ({ profile, csr, fields }))} /></>}
@@ -261,6 +265,10 @@ export default function CertificateDesk({ stage = "apply" }: { stage?: Stage }) 
         </div>
         <aside className="nc-note">
           <h2>{scene.note}</h2>
+          {stage === "apply" && <dl className="nc-terms">
+            <div><dt>证书用途</dt><dd>数字签名</dd></div>
+            <div><dt>有效期</dt><dd>最长 30 天</dd></div>
+          </dl>}
           <p>{scene.tip}</p>
         </aside>
       </div>

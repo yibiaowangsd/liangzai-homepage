@@ -1,46 +1,54 @@
 .guide-body {
-  --selected: #e8f1ec;
+  --selected: #e8efe7;
   display: grid;
-  grid-template-columns: clamp(210px, 22vw, 260px) minmax(0, 1fr);
+  grid-template-columns: clamp(210px, 21vw, 246px) minmax(0, 1fr);
   align-items: start;
-  gap: clamp(32px, 5vw, 72px);
-  padding-top: clamp(24px, 3vw, 36px);
+  gap: clamp(32px, 5vw, 64px);
+  padding-top: clamp(20px, 3vw, 36px);
 }
 .guide-body a { color: var(--accent); }
 .guide-body a:hover { text-decoration: underline; }
 .guide-body button { border: 0; background: none; padding: 0; }
 .guide-body input { accent-color: var(--accent); }
-.guide-body h2 { font: 700 clamp(24px, 2.5vw, 32px)/1.35 var(--serif); }
+.guide-body h2 { font: 700 clamp(28px, 2.6vw, 36px)/1.35 var(--serif); }
 .guide-body h3 { font: 700 clamp(20px, 2vw, 23px)/1.5 var(--serif); }
-.guide-body :is(p, li) { line-height: 1.85; }
+.guide-body :is(p, li) { line-height: 1.9; text-wrap: pretty; }
 .guide-body code { font-size: 15px; color: var(--accent); overflow-wrap: anywhere; }
 
 /* The same index provides keyboard navigation, filtering and direct lab links. */
 .algorithm-directory { position: sticky; top: 24px; }
+.algorithm-directory h2 { margin-bottom: 18px; font-size: 22px; }
 .algorithm-directory input {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: white;
+  border-radius: 2px;
+  border: 1px solid #afb5a9;
+  background: #fffefa;
   font-size: 14px;
 }
 .algorithm-directory input::placeholder { color: var(--muted); }
-.algorithm-directory-grid { margin-top: 18px; }
+.algorithm-directory-grid { margin-top: 18px; border-top: 1px solid var(--line); }
 .algorithm-directory-grid article {
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  border-left: 3px solid transparent;
+  position: relative;
 }
-.algorithm-directory-grid [data-current] { border-left-color: var(--accent); background: var(--selected); }
+.algorithm-directory-grid [data-current] { background: var(--selected); }
+.algorithm-directory-grid [data-current]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--accent);
+}
 .algorithm-directory-grid button { flex: 1; text-align: left; min-width: 0; padding: 15px; }
-.algorithm-directory-grid strong { display: block; font-size: 17px; line-height: 1.4; }
+.algorithm-directory-grid strong { display: block; font: 700 19px/1.4 var(--serif); }
 .algorithm-directory-grid button:is([aria-pressed=true], :hover) { color: var(--accent); }
-.algorithm-directory-grid span, .algorithm-directory p { color: var(--muted); font-size: 13px; }
-.algorithm-directory-grid a { padding: 12px 16px; font-size: 13px; }
+.algorithm-directory-grid span, .algorithm-directory p { color: var(--muted); font-size: 14px; }
+.algorithm-directory-grid a { padding: 12px 16px; font-size: 14px; }
 
 /* Algorithm quick reference */
 .guide-line, .guide-actions, .guide-hash, .guide-background nav {
@@ -50,50 +58,58 @@
   gap: 10px 20px;
 }
 .guide-line { justify-content: space-between; }
-.guide-line a { font: 14px var(--mono); }
-.guide-overview, .guide-principle > p { max-width: 50em; margin-top: 10px; }
-.guide-parameters { margin-top: 24px; }
+.guide-line a { font: 14px/1.5 var(--mono); padding-block: 6px; }
+.guide-overview, .guide-principle > p { max-width: 45em; margin-top: 12px; font-size: 17px; }
+.guide-overview { font-family: var(--serif); font-size: 18px; }
+.guide-parameters { margin-top: 30px; }
 .guide-parameters table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 10px;
+  margin-top: 14px;
+  border-top: 1px solid var(--ink);
   font-size: 15px;
   line-height: 1.4;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.guide-parameters :is(th, td) { border-bottom: 1px solid var(--line); padding: 0 16px; height: 44px; }
+.guide-parameters :is(th, td) { border-bottom: 1px solid var(--line); padding: 0 14px; height: 48px; }
 .guide-parameters th:first-child { text-align: left; }
-.guide-parameters thead th { font-size: 13px; color: var(--muted); font-weight: 500; height: 36px; }
+.guide-parameters thead th { font-size: 14px; color: var(--muted); font-weight: 500; height: 40px; }
 .guide-parameters tbody th { font-weight: 600; }
+.guide-parameters td { font: 15px/1.4 var(--mono); }
+.guide-size { display: inline-flex; align-items: center; gap: 10px; }
+.guide-size > :last-child { min-width: 6ch; }
+.guide-scale { display: inline-block; width: 62px; height: 4px; background: var(--line); }
+.guide-scale > span { display: block; min-width: 1px; height: 100%; background: #829789; }
+.guide-parameters [data-selected] .guide-scale > span { background: var(--accent); }
 .guide-parameters tr[data-selected] { background: var(--selected); color: var(--accent); }
 .guide-parameters tbody tr { position: relative; }
-.guide-parameters tbody tr:has(input):hover { background: #edf3ef; }
+.guide-parameters tbody tr:has(input):hover { background: #edf1e9; }
 .guide-parameters th label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .guide-parameters th label::after { content: ""; position: absolute; inset: 0; }
 .guide-parameters input { position: relative; z-index: 1; cursor: pointer; width: 16px; height: 16px; margin: 0; }
 .guide-hash { color: var(--muted); gap: 10px; font-size: 14px; }
 .guide-hash select {
-  background: white;
+  background: #fffefa;
   color: var(--ink);
   padding: 5px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid #afb5a9;
+  border-radius: 2px;
 }
-.guide-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
-.guide-actions { margin-top: 20px; font-size: 14px; }
+.guide-note { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.guide-actions { margin-top: 20px; font-size: 15px; }
 .guide-body a.guide-run {
   padding: 11px 20px;
   text-align: center;
   color: white;
   font-weight: 600;
   background: var(--accent);
-  border-radius: 6px;
+  border-radius: 2px;
 }
-.guide-body a.guide-run:hover { background: #005142; text-decoration: none; }
+.guide-body a.guide-run:hover { background: #103f32; text-decoration: none; }
 
 /* Step-by-step explanation and optional background */
-.guide-principle, .guide-background { margin-top: clamp(30px, 3.5vw, 44px); }
+.guide-principle, .guide-background { margin-top: clamp(28px, 3.5vw, 42px); border-top: 1px solid var(--line); padding-top: 24px; }
 .guide-steps, .guide-systems { display: flex; gap: 4px; margin-top: 20px; }
 .guide-steps button, .guide-systems button {
   padding: 9px;
@@ -110,7 +126,7 @@
   border-color: currentColor;
 }
 .guide-steps button:hover, .guide-systems button:hover { color: var(--accent); background: var(--selected); }
-.guide-explanation { padding: 18px 22px; background: var(--selected); }
+.guide-explanation { padding: 18px 22px; background: #f1f1e9; }
 .guide-explanation p { margin-top: 8px; font-size: 15px; }
 .guide-body details { border-bottom: 1px solid var(--line); }
 .guide-body summary { padding-block: 16px; font-weight: 600; }
@@ -127,27 +143,33 @@
 .guide-lattice label { display: flex; gap: 8px; margin-top: 10px; font-size: 14px; }
 .guide-lattice input { width: 100%; margin: 0; min-height: 36px; }
 
+@media (max-width: 1080px) {
+  .guide-scale { display: none; }
+  .guide-size > :last-child { min-width: 0; }
+}
 @media (max-width: 920px) {
+  .algorithm-directory h2 { display: none; }
   .guide-body { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .algorithm-directory { position: static; }
-  .algorithm-directory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .algorithm-directory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6px; margin-top: 12px; }
   .algorithm-directory-grid button { padding: 10px; }
-  .algorithm-directory-grid strong { font-size: 15px; }
-  .algorithm-directory-grid a { padding-inline: 8px; }
+  .algorithm-directory-grid strong { font-size: 16px; }
+  .algorithm-directory-grid a { padding-inline: 8px; font-size: 13px; }
 }
 @media (max-width: 680px) {
   .algorithm-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .algorithm-directory input, .guide-hash select { font-size: 16px; }
   .guide-parameters :is(th, td) { padding-inline: 6px; }
-  .guide-parameters table { font-size: 14px; }
+  .guide-parameters table, .guide-parameters td { font-size: 14px; }
   .guide-parameters thead th { font-size: 12px; }
   .guide-parameters th label { gap: 6px; }
   .guide-prefix { display: none; }
   .guide-actions a.guide-run { width: 100%; padding-inline: 6px; }
-  .guide-body :is(p, li) { font-size: 15px; }
+  .guide-body :is(p, li) { font-size: 16px; }
+  .guide-body .guide-overview { font-size: 17px; }
   .guide-body .guide-note { font-size: 13px; }
   .guide-steps { gap: 0; }
-  .guide-steps button { padding: 8px 2px; font-size: 12px; }
+  .guide-steps button { padding: 8px 2px; font-size: 13px; }
   .guide-steps button span { display: block; margin: 0 0 4px; }
   .guide-lattice { grid-template-columns: 1fr; gap: 16px; }
   .guide-lattice svg { max-width: 260px; margin-inline: auto; }
@@ -157,6 +179,7 @@
   .algorithm-directory-grid a { padding-inline: 5px; }
   .algorithm-directory-grid strong { font-size: 14px; }
   .guide-parameters :is(th, td) { padding-inline: 3px; }
+  .guide-steps button { font-size: 12px; }
 }
 @media (max-height: 440px) {
   .algorithm-directory { position: static; }

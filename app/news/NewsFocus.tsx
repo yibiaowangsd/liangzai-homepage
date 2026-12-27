@@ -21,12 +21,12 @@ export default function NewsFocus({ stories, listing }: { stories: FocusStory[];
   }
 
   return (
-    <section className="news-focus" id="focus" aria-labelledby="focus-heading">
+    <section className="news-focus" id="focus" data-compact={!active && !editing && !temporary || undefined} aria-labelledby="focus-heading">
       <div className="news-focus-top">
         <h2 id="focus-heading">我的关注</h2>
         <span role="status">{active
-          ? matches.length ? `当前列表有 ${matches.length} 条相关动态` : "当前列表暂无相关动态"
-          : "按研究方向选读"}</span>
+          ? matches.length ? `本期有 ${matches.length} 条相关报道` : "本期没有匹配的报道"
+          : "按关键词选读"}</span>
         <button type="button" aria-expanded={editing} aria-controls="focus-form"
           onClick={() => setEditing(!editing)}>
           {editing ? "取消" : active ? "调整关注" : "选择方向"}
@@ -39,7 +39,7 @@ export default function NewsFocus({ stories, listing }: { stories: FocusStory[];
           const data = new FormData(event.currentTarget);
           update(data.getAll("interest").map(String), String(data.get("keyword") || ""));
         }}>
-          <p>可多选。按标题和摘要中的关键词匹配，首页简报优先展示相关内容。偏好仅保存在此浏览器。</p>
+          <p>可选多个方向，也可以填入关键词。首页会优先显示标题或摘要中含有这些词的报道。选择只保存在当前浏览器。</p>
           <div className="news-interests">
             {interests.map(({ id, label }) => <label key={id}>
               <input type="checkbox" name="interest" value={id} defaultChecked={settings.directions.includes(id)} />

@@ -8,10 +8,11 @@ import { useFocus } from "../news/useFocus";
 type Props = {
   data: (FocusStory & { category: string; source_name: string | null })[];
   date: string | null;
+  dateLabel: string | null;
   listing: string;
 };
 
-export default function FocusDispatch({ data, date, listing }: Props) {
+export default function FocusDispatch({ data, date, dateLabel, listing }: Props) {
   const settings = useFocus();
   return (
     <ol className="home-list">
@@ -19,7 +20,7 @@ export default function FocusDispatch({ data, date, listing }: Props) {
         <li key={item.slug}>
           <Link prefetch={false} href={newsStoryHref(item.slug, listing)}>
             <div className="home-meta">
-              {date && <time dateTime={date}>{date.replaceAll("-", ".")}</time>}
+              {date && <time dateTime={date}>{dateLabel}</time>}
               <span>{item.category}</span>
               {(match || item.source_name) && <small lang="zh-CN">
                 {match && <strong>关注 · {match.term}</strong>}

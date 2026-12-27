@@ -2,11 +2,9 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-import { connectVisitors, type VisitorBindings } from "./visitor-room";
-export { VisitorRoom } from "./visitor-room";
 export { NaiwaAuthority } from "./naiwa-authority";
 
-interface Env extends VisitorBindings {
+interface Env {
   NAIWA_CA?: { idFromName(name: string): unknown; get(id: unknown): { fetch(req: Request): Promise<Response> } };
   NAIWA_ENROLL_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -33,8 +31,6 @@ interface ExecutionContext {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-
-    if (url.pathname === "/api/visitors") return connectVisitors(request, env);
 
     if (url.pathname.startsWith("/api/naiwa-ca/")) {
       const failure = (error: string, status: number) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });

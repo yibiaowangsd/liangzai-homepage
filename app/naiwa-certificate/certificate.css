@@ -1,6 +1,6 @@
 .nc-desk {
-  --nc-tint: #eff5f1;
-  --nc-error: #a33629;
+  --nc-tint: #e8efe7;
+  --nc-error: var(--rust);
 }
 .nc-route {
   display: grid;
@@ -12,25 +12,26 @@
   justify-content: center;
   align-items: baseline;
   gap: 10px;
-  padding: 15px 0 13px;
+  padding: 18px 0 16px;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   font-size: 15px;
   color: var(--muted);
 }
-.nc-route span { font: 13px/1 var(--mono); }
+.nc-route span { font: 14px/1 var(--mono); }
+.nc-route [aria-current] span { color: var(--rust); }
 .nc-route a:hover { color: var(--accent); background: var(--nc-tint); }
 .nc-route [aria-current] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .nc-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-  gap: clamp(32px, 6vw, 88px);
+  grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr);
+  gap: clamp(36px, 8vw, 108px);
   align-items: start;
-  margin-top: clamp(24px, 3vw, 40px);
+  margin-top: clamp(24px, 3.6vw, 48px);
 }
 .nc-workspace :where(h2, p, figure, pre, dl, dd, ol) { margin: 0; }
-.nc-workspace h2 { font: 700 21px/1.45 var(--serif); }
-.nc-workspace p { font-size: 15px; line-height: 1.8; }
+.nc-workspace h2 { font: 700 23px/1.45 var(--serif); }
+.nc-workspace p { font-size: 16px; line-height: 1.9; text-wrap: pretty; }
 .nc-workspace a:not(.nc-primary), .nc-workspace summary { color: var(--accent); font-size: 15px; }
 .nc-workspace a:not(.nc-primary):hover, .nc-workspace summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .nc-workspace summary { cursor: pointer; padding: 6px 0; }
@@ -38,7 +39,7 @@
   display: block;
   margin-top: 8px;
   padding: 12px 16px;
-  border-radius: 4px;
+  border-radius: 2px;
   font: 14px/1.65 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -47,7 +48,19 @@
 }
 .nc-workspace pre { max-height: 34vh; overflow: auto; }
 .nc-note { border-left: 1px solid var(--line); padding-left: clamp(24px, 3vw, 40px); }
-.nc-note p { margin-top: 10px; color: var(--muted); }
+.nc-note p { margin-top: 16px; color: #4c534c; }
+.nc-terms { margin-top: 12px; }
+.nc-terms > div {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+}
+.nc-terms dt { font-size: 15px; color: var(--muted); }
+.nc-terms dd { font: 700 17px/1.5 var(--serif); }
+.nc-name small { display: block; margin-top: 6px; color: var(--muted); font: 400 14px/1.7 var(--sans); }
 .nc-task, .nc-task * { min-width: 0; }
 .nc-workspace :is(.nc-service-form, .nc-credentials, .nc-map-reader, .nc-chains) {
   display: grid;
@@ -55,27 +68,28 @@
   gap: 20px;
   align-items: start;
 }
-.nc-task > form { max-width: 36rem; }
-.nc-workspace label { display: grid; gap: 7px; font-size: 15px; font-weight: 600; }
+.nc-task > form { max-width: 38rem; }
+.nc-workspace label { display: grid; gap: 9px; font-size: 15px; font-weight: 600; }
 .nc-workspace :is(input, select, textarea) {
   width: 100%;
   min-height: 46px;
   padding: 9px 12px;
   color: var(--ink);
-  background: #fff;
-  border: 1px solid #abbab2;
-  border-radius: 6px;
+  background: #fffefa;
+  border: 1px solid #afb5a9;
+  border-radius: 2px;
   font: 400 16px/1.5 var(--sans);
 }
+.nc-workspace :is(input, select, textarea):hover { border-color: var(--accent); }
 .nc-workspace textarea { font-family: var(--mono); resize: vertical; }
 .nc-workspace select { cursor: pointer; }
 .nc-workspace :is(button, .nc-primary) {
   justify-self: start;
   padding: 9px 16px;
-  min-height: 42px;
-  border: 1px solid #b5c6bc;
+  min-height: 44px;
+  border: 1px solid #afb5a9;
   background: transparent;
-  border-radius: 6px;
+  border-radius: 2px;
   font: 600 15px/1.5 var(--sans);
   cursor: pointer;
   color: var(--accent);
@@ -88,7 +102,7 @@
   color: #fff;
 }
 .nc-workspace :is(button.nc-primary:enabled, a.nc-primary, .nc-tour-action:enabled, .nc-read-fields:enabled):hover {
-  background: #00503f;
+  background: #103f32;
 }
 .nc-workspace button:disabled { cursor: not-allowed; opacity: .55; }
 .nc-workspace :is([role="alert"], [data-verdict="invalid"], [data-verdict="error"]) { color: var(--nc-error); }
@@ -109,7 +123,7 @@
 .nc-chains .nc-read-fields { margin-block: 16px 8px; }
 
 /* Fields stay in document order, including when the grid collapses. */
-.nc-doc { background: white; border: 1px solid var(--line); border-radius: 6px; }
+.nc-doc { background: #fffefa; border: 1px solid var(--line); border-radius: 2px; }
 .nc-doc-title { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 16px; }
 .nc-doc-title small { color: var(--muted); font: 14px/1.5 var(--mono); }
 .nc-doc-grid, .nc-doc-sign {
@@ -127,7 +141,7 @@
   align-content: start;
   gap: 3px;
   width: 100%;
-  background: #fff;
+  background: #fffefa;
   border-radius: 0;
   border: none;
   text-align: left;
@@ -140,7 +154,7 @@
 .nc-doc .nc-name-spot strong { font: 700 18px/1.45 var(--serif); }
 .nc-doc .nc-band-spot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .nc-doc-caption { padding: 10px 16px; }
-.nc-doc .nc-spot:hover { background: #e3eee7; }
+.nc-doc .nc-spot:hover { background: var(--nc-tint); }
 .nc-doc .nc-spot:hover span { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 
 /* Each dialog retains the field navigation while long DER values scroll. */
@@ -151,7 +165,7 @@
   max-height: min(85vh, 48rem);
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 4px;
   color: var(--ink);
   background: var(--paper);
 }
@@ -178,10 +192,16 @@
   .nc-workspace { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .nc-note { border-left: 0; padding: 20px 0 0; border-top: 1px solid var(--line); }
   .nc-task > form { max-width: none; }
+  .nc-workspace h2 { font-size: 21px; }
+  .nc-workspace .nc-registration { gap: 16px; }
+  .nc-registration label { gap: 6px; }
+  .nc-note p { font-size: 15px; }
 }
 @media (max-width: 640px) {
   .nc-route a { flex-direction: column; gap: 4px; align-items: center; padding-block: 12px; font-size: 14px; }
   .nc-route span { font-size: 12px; }
+  .nc-start { gap: 8px 16px; }
+  .nc-workspace .nc-start .nc-primary { padding-inline: 18px; }
   .nc-doc-id, .nc-doc-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nc-doc-id .nc-spot:last-child, .nc-doc-dates .nc-spot:first-child { grid-column: 1/-1; }
   .nc-doc .nc-spot { padding: 10px; }

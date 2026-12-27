@@ -52,15 +52,14 @@ export default async function ResearchArticle({ params, searchParams }: { params
   return <main id="main-content" className="research-page research-article reading-page">
     <PageIntro
       title={entry.title}
-      actions={<>
+      back={<>
+        <Link href={returnHref}>{suffix ? "返回筛选结果" : "全部研究"}</Link>
+        <time dateTime={entry.date}>{entry.date}</time>
+      </>}
+      meta={<>
         <SaveNote href={"/research/" + entry.slug} title={entry.title} />
         <a href="#reproduction">{guide.title}</a>
-        <a href={brief} download>下载摘要 · Markdown</a>
-      </>}
-      back={<><Link href={returnHref}>{suffix ? "返回筛选结果" : "全部研究"}</Link><time dateTime={entry.date}>{entry.date}</time></>}
-      meta={<>
-        <Link href={`/knowledge#${field.id}`}>知识库 · {field.title}</Link>
-        {entry.tags.map(tag => <Link key={tag} prefetch={false} href={tagHref(tag)}>{tag}</Link>)}
+        <a href={brief} download>下载摘要（Markdown）</a>
       </>}
     >
       <p>{entry.subtitle}</p>
@@ -73,7 +72,7 @@ export default async function ResearchArticle({ params, searchParams }: { params
           <section id="question" className="research-conclusions">
             <h2>{entry.question}</h2>
             <ul>{entry.summary.map(item => <li key={item}>{cite(item)}</li>)}</ul>
-            <p className="research-scope">证据边界：{cite(entry.scope)}</p>
+            <p className="research-scope"><strong>适用范围</strong>{cite(entry.scope)}</p>
           </section>
           <section id="process">
             <h2>研究过程</h2>
@@ -106,10 +105,10 @@ export default async function ResearchArticle({ params, searchParams }: { params
               <p>含 24 次正常连接、8 次主机名不匹配的记录和可填写的复测栏。错名时均收到最终 ServerHello，身份验证失败，未记录成功协商组。样例只验证到加密 EHLO/250，未测试邮件投递。</p>
             </div>}
             <div className="reproduction-links">
-              <a href={brief} download>下载引用、摘要与复核记录模板 · Markdown</a>
+              <a href={brief} download>下载引用、摘要与复核模板（Markdown）</a>
               <a href={guide.feedback} target="_blank" rel="noreferrer">在 GitHub 反馈或勘误 ↗</a>
             </div>
-            <p className="research-scope">GitHub 讨论公开可见。请只提供可公开的版本、步骤和差异，移除密钥、内部地址和业务数据。</p>
+            <p className="research-scope">GitHub 讨论公开可见。反馈时请写明版本、复测步骤和结果差异，删去密钥、内部地址和业务数据。</p>
           </section>
           <section id="sources">
             <h2>原始来源与版本</h2>
@@ -123,12 +122,16 @@ export default async function ResearchArticle({ params, searchParams }: { params
             {entry.revisions.map((revision, i) => <p key={i}><time dateTime={revision.date}>{revision.date}</time> · {revision.detail}</p>)}
             <p className="research-scope">最后更新于 <time dateTime={entry.updated}>{entry.updated}</time></p>
           </section>
+          <nav className="research-related" aria-label="相关研究">
+            <Link href={`/knowledge#${field.id}`}>知识库 · {field.title}</Link>
+            {entry.tags.map(tag => <Link key={tag} prefetch={false} href={tagHref(tag)}>{tag}</Link>)}
+          </nav>
           {relatedTopics.length > 0 && <nav className="research-related" aria-label="相关专题">
             <strong>专题追踪</strong>
             {relatedTopics.map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}
           </nav>}
           <nav className="research-next" aria-label="连续阅读">
-            <Link href={returnHref}>{suffix ? "返回筛选结果" : "返回研究记录"} · {position + 1} / {results.length}</Link>
+            <Link href={returnHref}>{suffix ? "返回筛选结果" : "全部研究"} · {position + 1} / {results.length}</Link>
             {[position - 1, position + 1].map(i => results[i] && <Link prefetch={false} key={i} href={`/research/${results[i].slug}${suffix}`}>
               <small>{i < position ? "上一篇" : "下一篇"} · {results[i].date}</small>{results[i].title}
             </Link>)}

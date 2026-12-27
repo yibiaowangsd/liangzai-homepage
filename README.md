@@ -1,18 +1,16 @@
 # 王一彪 · 抗量子密码与安全协议
 
-[wangyibiao.com](https://wangyibiao.com) 收录我的协议研究、技术简报和浏览器密码实验。我关注一条连接协商了什么、不同实现如何互通，以及抗量子改造的实际开销。量仔是站点标识。
+[wangyibiao.com](https://wangyibiao.com) 收录我的协议研究、技术简报和浏览器密码实验。我关注一条连接协商了什么、不同实现如何互通，以及抗量子改造的实际开销。首页用转子图和一组实验记录作引，站内收录原文与复测资料。
 
 | 入口 | 主要内容 | 相关页面 |
 | --- | --- | --- |
-| [前沿新闻](/app/news) | 按日期和栏目读简报，打开原文或继续阅读同一期 | [专题追踪](/app/topics)、[每周回顾](/app/news/weekly)、[订阅](/app/news/subscribe) |
 | [深度研究](/app/research) | 围绕一个工程问题记录实验方法、结果、原始证据和限制 | [研究原稿](/research)、[专题追踪](/app/topics) |
-| [知识库](/app/knowledge) | 按协议、算法、证书和迁移问题找研究、资料及验证工具 | [技术资料](/app/tracking)、[时延对比](/app/research/tlcp-benchmark) |
 | [密码实验室](/public/pqc-practice) | 在本机运行密钥封装、签名、密钥交换与哈希 | [算法图鉴](/app/pqc-arsenal)、[参数接入记录](/public/pqc-practice/audit.html)、[证书实验](/app/naiwa-certificate) |
+| [知识库](/app/knowledge) | 按协议、算法、证书和迁移问题找研究、资料及验证工具 | [技术资料](/app/tracking)、[时延对比](/app/research/tlcp-benchmark) |
+| [前沿新闻](/app/news) | 按日期和栏目读简报，打开原文或继续阅读同一期 | [专题追踪](/app/topics)、[每周回顾](/app/news/weekly)、[订阅](/app/news/subscribe) |
 | [关于我](/app/about) | 研究方向、学习和工作经历、GitHub | [作者主页](https://github.com/yibiaowangsd) |
 
 搜索可用 Ctrl / ⌘ K 打开。首页、作者、导航和搜索界面支持八种语言，新闻与研究原文保留中文。
-
-页首的在线人数也是[访客聊天室](https://wangyibiao.com/)入口。主站和独立实验室共享一个公开房间。连接后可用临时昵称发言、挥手或屏蔽其他访客。消息只发给当时在线的访客，当前页面最多保留最近 60 条，刷新即清除。请勿分享私钥、个人信息或内部资料。
 
 ## 把问题带到实验里
 
@@ -24,6 +22,8 @@
 [研究手记](https://wangyibiao.com/notebook)和[新闻关注](https://wangyibiao.com/news#focus)使用当前浏览器本地存储，不同步、不加密。手记支持导出 Markdown 与 JSON 备份，恢复时只添加尚不存在的编号。清除站点数据前请先备份。
 
 ## 密码实验
+
+从首页的实验目录直接进入预设实验，或在实验室按任务选择算法。首次体验可用 ML-KEM 或 ML-DSA 的“运行完整示例”，也可以逐步生成、传递并核对测试数据。签名通过后，点击“修改收到的消息”，改动一个字再验签，观察结果如何变化。
 
 图鉴与实验室通过 URL 传递算法名、参数和哈希选择。NIST 部分提供 ML-KEM、ML-DSA、SLH-DSA 的 18 组参数，WASM 源自 PQMagic。FN-DSA 在图鉴中讲解。国内征集目录包含 119 个候选、586 组参数，其中 85 个候选的 349 组参数已接入。详见[实验室实现说明](docs/pqc-practice.md)、[未接入清单](docs/pqc-unavailable.md)和[安全报告索引](docs/pqc-security-index.md)。
 

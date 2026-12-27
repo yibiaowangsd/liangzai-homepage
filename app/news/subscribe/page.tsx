@@ -24,14 +24,18 @@ export default async function SubscribePage({ searchParams }: {
       <div className="subscription-layout">
         <header className="subscription-intro">
           <h1>{isAction ? action === "confirm" ? "确认订阅邮箱" : "管理日报订阅" : "订阅日报与周报"}</h1>
-          <p>{isAction ? action === "confirm" ? "请核对收件邮箱与订阅板块，确认后开始接收日报。" : "通过邮件中的专属链接管理订阅。" : <>从 {Object.keys(policy.categories).length} 个栏目中选择感兴趣的方向，也可单独订阅快讯。日报每天北京时间 08:10 开始更新，周五另发周报。</>}</p>
-          {!isAction && <section className="subscription-preview" aria-label="订阅说明">
-            <ul>
-              <li><strong>审核与确认</strong><span>提交后由管理员审核。邮箱订阅还需点击邮件中的确认链接。</span></li>
-              <li><strong>修改与退订</strong><span>邮箱订阅可通过邮件中的链接管理。群机器人订阅请联系管理员调整或停用。</span></li>
-            </ul>
-          </section>}
+          <p>{isAction ? action === "confirm" ? "核对收件邮箱和栏目后即可确认订阅。" : "请从订阅邮件里的专属链接进入此页。" : <>日报每天北京时间 {policy.schedule.daily} 开始更新，周五另发周报。可从 {Object.keys(policy.categories).length} 个栏目中任选，也可单独订阅快讯。</>}</p>
+          {!isAction && <nav className="subscription-samples" aria-label="订阅样刊">
+            <Link href="/news">阅读日报</Link>
+            <Link href="/news/weekly">阅读周报</Link>
+          </nav>}
         </header>
+        {!isAction && <section className="subscription-preview" aria-label="订阅说明">
+          <ul>
+            <li><strong>何时开始接收</strong><span>管理员审核通过后，群机器人按时推送。邮箱订阅还需点击确认邮件中的链接。</span></li>
+            <li><strong>修改与退订</strong><span>邮件底部有管理和退订链接。群推送的修改或停用请联系管理员。</span></li>
+          </ul>
+        </section>}
         <SubscriptionForm key={`${action}:${value("token")}`} action={action} token={value("token")} initialCategory={value("category")} />
       </div>
     </main>

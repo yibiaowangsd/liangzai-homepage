@@ -10,33 +10,10 @@ export async function checkProjectJourneys(page, base, output, name) {
   await open('/');
   await expect(page.locator('#morning a[href^="/news/"]').first()).toBeVisible();
   await expect(page.locator('#research a[href^="/research/"]').first()).toBeVisible();
-  const chat = page.locator('visitor-room');
-  await chat.getByRole('button', { name: /访客聊天室.*2 人在线/ }).click();
-  const room = chat.getByRole('dialog');
-  await expect(room).toBeVisible();
-  if (output) await room.screenshot({ path: output + '/' + name + '-visitor-empty.png' });
-  const draft = room.getByRole('textbox');
-  await draft.fill('大家好，今天在读什么？');
-  await draft.press('Enter');
-  await expect(draft).toHaveValue('');
-  await expect(room.locator('article')).toHaveCount(2);
-  await expect(room.getByText('你好！我在读 <b>ML-KEM</b>。')).toBeVisible();
-  await expect(room.locator('article b')).toHaveCount(0);
-  if (output) await room.screenshot({ path: output + '/' + name + '-visitor-chat.png' });
-  await room.getByRole('button', { name: /屏蔽 Falcon/ }).click();
-  await expect(room.locator('article')).toHaveCount(1);
-  await room.getByRole('button', { name: /挥手/ }).click();
-  await expect(room.locator('article.own p').last()).toHaveText('👋');
-  await expect(room.locator('article:not(.own)')).toHaveCount(0);
-  await draft.fill('保留这份草稿');
-  await page.context().setOffline(true);
-  await expect(room.getByRole('status')).toHaveText('连接已断开');
-  await expect(room.getByRole('button', { name: '发送' })).toBeDisabled();
-  await page.context().setOffline(false);
-  await expect(room.getByRole('status')).toHaveText('2 人在线');
-  await expect(draft).toHaveValue('保留这份草稿');
-  await page.keyboard.press('Escape');
-  await expect(room).toBeHidden();
+  await expect(page.locator('visitor-room')).toHaveCount(0);
+  await expect(page.locator('.home-actions a')).toHaveCount(2);
+  await expect(page.locator('.home-actions a').first()).toHaveAttribute('href', '/research');
+  await expect(page.locator('.home-actions a').last()).toHaveAttribute('href', '/pqc-practice');
   const resources = await page.locator('#projects a').evaluateAll(nodes => nodes.map(node => node.pathname));
   for (const path of ['/topics', '/pqc-arsenal', '/naiwa-certificate', '/tracking/algorithms', '/tracking/performance']) {
     assert.ok(resources.includes(path), 'missing home resource ' + path);
@@ -93,6 +70,87 @@ export async function checkProjectJourneys(page, base, output, name) {
   await expect(page.locator('#kem-decapsulate')).toBeDisabled();
   await expect(page.locator('#message')).not.toContainText('验证通过');
   console.log(name, 'parameter links, ML-KEM exchange and stale result invalidation passed');
+
+  // Browsing other algorithms must not discard an experiment. Selecting a
+  // precise result should switch both the family and the parameter.
+  await page.locator('[data-library-shortcut="ngcc"]').click();
+  await expect(page.locator('[data-select-family="kem-01"]')).toBeAttached();
+  await expect(page.locator('#family')).toHaveValue('mlkem');
+  await expect(page.locator('#kem-bob-cipher')).toHaveValue('00');
+  await page.locator('#sidebar-search').fill('ML‑KEM 512');
+  await page.locator('[data-select-family="mlkem"]').click();
+  await expect(page.locator('#variant')).toHaveValue('512');
+  await expect(page.locator('#kem-bob-cipher')).toHaveValue('');
+  await page.locator('#run-example').click();
+  await expect(page.locator('#guide-number')).toHaveText('✓');
+  await expect(page.locator('#fact-two')).toContainText('32 / 32');
+  await expect(page.locator('#guide-detail')).toContainText('密文 768 B');
+  assert.equal(new URL(page.url()).search, '?algorithm=ml-kem&variant=512');
+
+  // Bob can use imported inputs without Alice's local result. This alone
+  // cannot establish that both parties obtained the same shared secret.
+  {
+    const key = await page.locator('#kem-private').inputValue();
+    const ciphertext = await page.locator('#kem-bob-cipher').inputValue();
+    await page.locator('#clear-all').click();
+    await page.locator('#kem-private').fill(key);
+    await expect(page.locator('#run-example')).toBeHidden();
+    await page.locator('#kem-bob-cipher').fill(ciphertext);
+    await page.locator('#guide-action[data-target="kem-decapsulate"]').click();
+    await expect(page.locator('#guide')).toHaveAttribute('data-result', 'partial');
+    await expect(page.locator('#guide-detail')).toContainText('暂时无法比较');
+    await expect(page.locator('#step-list li.complete')).toHaveCount(1);
+  }
+
+  await page.locator('[data-task="sig"]').click();
+  await expect(page.locator('#kem-private')).toHaveValue('');
+  await page.locator('#run-example').click();
+  await expect(page.locator('#signature-verdict-title')).toHaveText('签名有效');
+  await page.locator('#edit-received').click();
+  await expect(page.locator('#verify-message')).toBeFocused();
+  await page.locator('#verify-message').fill('另一条测试消息');
+  await expect(page.locator('#replay-export')).toBeDisabled();
+  await page.locator('#guide-action[data-target="verify-button"]').click();
+  await expect(page.locator('#signature-verdict-title')).toHaveText('签名无效');
+  await expect(page.locator('#guide')).toHaveAttribute('data-result', 'fail');
+  await page.locator('#sidebar-toggle').click();
+  await page.locator('#sidebar-search').fill('SLH-DSA-SHAKE-192f');
+  await page.locator('[data-select-family="slhdsa"]').click();
+  await expect(page.locator('#variant')).toHaveValue('192f');
+  await expect(page.locator('#hash')).toHaveValue('shake');
+  await expect(page.locator('#verify-message')).toHaveValue('');
+  assert.equal(new URL(page.url()).search, '?algorithm=slh-dsa&variant=192f&hash=shake');
+  console.log(name, 'directory browsing, exact parameters, complete examples and edited-message verification passed');
+
+  await page.locator('[data-task="hash"]').click();
+  await page.locator('#candidate-message').fill('abc');
+  await page.locator('#candidate-run').click();
+  await expect(page.locator('#candidate-output')).toHaveText(/^[a-f0-9]{256}$/);
+  await page.locator('#candidate-message').fill('abcd');
+  await expect(page.locator('#candidate-output')).toHaveText('等待计算');
+  await page.locator('#sidebar-toggle').click();
+  await page.locator('#sidebar-search').fill('Garnet_1024_DM4x4');
+  await page.locator('#runnable-only').check();
+  await expect(page.locator('[data-select-family="hash-11"]')).toHaveCount(0);
+  await page.locator('#runnable-only').uncheck();
+  await page.locator('[data-select-family="hash-11"]').click();
+  await expect(page.locator('#variant')).toHaveValue('1');
+  await expect(page.locator('#candidate-workbench')).toBeHidden();
+  await expect(page.locator('#catalog-info')).toHaveAttribute('open', '');
+  await expect(page.locator('#candidate-message')).toHaveValue('');
+
+  await page.locator('[data-task="kex"]').click();
+  await expect(page.locator('#family')).toHaveValue('kex-02');
+  // Prepare, send both public keys, compute + send each of four messages,
+  // then derive the two secrets separately.
+  for (let i = 0; i < 13; i++) await page.locator('#kex-next').click();
+  await expect(page.locator('#kex-exchange')).toHaveAttribute('data-state', 'done');
+  await expect(page.locator('#kex-messages li')).toHaveCount(6);
+  await expect(page.locator('#candidate-output')).toContainText('相同的 16 B 密钥');
+  await page.locator('#kex-reset').click();
+  await expect(page.locator('#kex-messages li')).toHaveCount(0);
+  await expect(page.locator('#kex-next')).toBeEnabled();
+  console.log(name, 'hash invalidation, documentation-only parameters and guided exchange passed');
 
   await open('/research');
   const query = page.getByLabel('搜索研究全文');

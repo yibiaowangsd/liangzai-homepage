@@ -14,9 +14,7 @@ export default function NotebookPage() {
     <PageIntro title="研究手记" actions={<>
       <Link href="/knowledge">知识库</Link>
       <Link href="/research">研究记录</Link>
-    </>}>
-      <p>记录想验证的问题，留下判断依据和下一步实验。</p>
-    </PageIntro>
+    </>} />
     <Notebook />
   </main>;
 }

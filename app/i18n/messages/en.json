@@ -115,15 +115,15 @@
       "siteName": "Wang Yibiao",
       "description": "I write about integrating post-quantum algorithms into TLS, TLCP, SSH and IKE, with a focus on performance and interoperability."
     },
-    "title": "Post-quantum cryptography and secure protocols",
-    "intro": "I write about integrating post-quantum algorithms into TLS, TLCP, SSH and IKE, with a focus on performance and interoperability.",
+    "title": "Cryptography notes",
+    "intro": "I’m Wang Yibiao. I write about the details I find in packet traces and the experiments I run while bringing post-quantum cryptography to TLS, SSH and IKE.",
     "research": "Recent research",
     "allResearch": "All research",
     "allNews": "All news",
     "morning": {
       "title": "Latest briefing",
       "loading": "…",
-      "unavailable": "The latest briefing is temporarily unavailable. Try again soon.",
+      "unavailable": "Live briefing unavailable. From the topic archives.",
       "newsLink": "Go to the news page",
       "source": "Original source"
     },
@@ -133,7 +133,7 @@
       "Benchmarks",
       "Migration policies"
     ],
-    "experiment": "Choose parameters to open the lab",
+    "experiment": "Compare key, ciphertext and signature sizes",
     "news": "Read the news",
     "lab": "Open the lab",
     "params": {
@@ -141,7 +141,13 @@
       "publicKey": "Public key",
       "output": "Ciphertext or signature"
     },
-    "focus": "My interests"
+    "focus": "My interests",
+    "read": "Browse the archive",
+    "tasks": {
+      "ml-kem": "How do both parties get the same key?",
+      "ml-dsa": "Does a signature hold after a one-letter edit?",
+      "slh-dsa": "How large is a hash-based signature?"
+    }
   },
   "about": {
     "metadata": {

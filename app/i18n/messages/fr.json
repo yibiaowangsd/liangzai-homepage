@@ -115,15 +115,15 @@
       "siteName": "Wang Yibiao",
       "description": "Je documente l’intégration des algorithmes post-quantiques dans TLS, TLCP, SSH et IKE, leurs performances et leur interopérabilité."
     },
-    "title": "Cryptographie post-quantique et protocoles sécurisés",
-    "intro": "Je documente l’intégration des algorithmes post-quantiques dans TLS, TLCP, SSH et IKE, leurs performances et leur interopérabilité.",
+    "title": "Notes de cryptographie",
+    "intro": "Je m’appelle Wang Yibiao. Je consigne ici mes essais d’interopérabilité et mes observations sur les échanges TLS, SSH et IKE en cryptographie post-quantique.",
     "research": "Dernières études",
     "allResearch": "Toutes les études",
     "allNews": "Toute l’actualité",
     "morning": {
       "title": "Dernier bulletin",
       "loading": "…",
-      "unavailable": "Le dernier bulletin est momentanément indisponible. Réessayez dans un instant.",
+      "unavailable": "Le bulletin en direct est indisponible. Voici les archives thématiques.",
       "newsLink": "Aller aux actualités",
       "source": "Source originale"
     },
@@ -133,15 +133,21 @@
       "Performances",
       "Politiques de migration"
     ],
-    "experiment": "Choisir les paramètres pour le labo",
+    "experiment": "Comparer les tailles des clés, des chiffrés et des signatures",
     "news": "Lire l’actualité",
-    "lab": "Ouvrir le labo",
+    "lab": "Le laboratoire",
     "params": {
       "algorithm": "Algorithme",
       "publicKey": "Clé publique",
       "output": "Chiffré ou signature"
     },
-    "focus": "Mes sujets"
+    "focus": "Mes sujets",
+    "read": "Les articles",
+    "tasks": {
+      "ml-kem": "Comment obtenir la même clé des deux côtés ?",
+      "ml-dsa": "La signature reste-t-elle valide si on change une lettre ?",
+      "slh-dsa": "Quelle taille fait une signature fondée sur le hachage ?"
+    }
   },
   "about": {
     "metadata": {

@@ -6,6 +6,7 @@ import PageIntro from "../../experience/PageIntro";
 import { catalogDate, findPage, searchTracking, sections, sectionPath, sourceHref, sourceRoot, trackingHref } from "../catalog";
 import TrackingContent, { TrackingLink } from "../TrackingContent";
 import BenchmarkExplorer from "../BenchmarkExplorer";
+import TrackingContents from "../TrackingContents";
 import { topicReferences } from "../../topics/references";
 
 type Options = Record<string, string | string[] | undefined>;
@@ -38,7 +39,7 @@ function TrackingNavigation({ path, query }: { path: string; query?: string }) {
         aria-current={sectionPath(path) === section.path ? "page" : undefined}>{section.name}</TrackingLink>)}
     </nav>
     <form action={trackingHref("search")} role="search" className="tracking-search">
-      <input type="search" name="q" aria-label="搜索技术资料" placeholder="搜索算法、RFC 或组件" defaultValue={query} maxLength={120} required />
+      <input type="search" name="q" aria-label="搜索技术资料" placeholder="算法、RFC 或组件名" defaultValue={query} maxLength={120} required />
       <button type="submit">搜索</button>
     </form>
   </div>;
@@ -46,9 +47,9 @@ function TrackingNavigation({ path, query }: { path: string; query?: string }) {
 
 function TrackingSources({ path }: { path: string }) {
   return <aside className="tracking-sources" aria-label="来源">
-    <p>资料索引参考腾讯云与腾讯玄武实验室的 PQC InfoHub，收录于 <time dateTime={catalogDate}>{catalogDate}</time>。</p>
+    <p>资料来自腾讯云与腾讯玄武实验室的 PQC InfoHub，收录于 <time dateTime={catalogDate}>{catalogDate}</time>。</p>
     <div>
-      <TrackingLink href={sourceHref(path)}>查看原站页面 ↗</TrackingLink>
+      <TrackingLink href={sourceHref(path)}>原站中文页 ↗</TrackingLink>
       <TrackingLink href={sourceHref(path, "en")} lang="en">English ↗</TrackingLink>
     </div>
     {!path && <div className="tracking-source-contact">
@@ -84,7 +85,7 @@ export default async function TrackingRoute({ params, searchParams }: Props) {
           <Link href="/topics">专题追踪</Link>
           <Link href="/knowledge">知识库</Link>
         </> : page && <>
-          {topic && <Link href={`/topics/${topic}`}>相关专题进展</Link>}
+          {topic && <Link href={`/topics/${topic}`}>专题进展</Link>}
           <Link href="/knowledge">知识库</Link>
           <SaveNote href={trackingHref(path)} title={page.title} />
         </>}
@@ -96,7 +97,7 @@ export default async function TrackingRoute({ params, searchParams }: Props) {
       <TrackingNavigation path={path} query={query} />
       {searching ? <section className="tracking-results" aria-labelledby="tracking-result-title">
         <h2 id="tracking-result-title">{query ? "找到 " + matches.length + " 个页面" : "输入关键词开始搜索"}</h2>
-        {query && !matches.length && <p>试试算法名、标准编号或组件名，例如 ML-KEM、RFC 9954 或 OpenSSL。</p>}
+        {query && !matches.length && <p>可以搜算法名、标准编号或组件名，如 ML-KEM、RFC 9954 或 OpenSSL。</p>}
         {query && <p className="tracking-related-search">
           <Link href={"/research?" + new URLSearchParams({ q: query }) + "#research-archive"} prefetch={false}>在深度研究中查找“{query}”</Link>
         </p>}
@@ -117,11 +118,12 @@ export default async function TrackingRoute({ params, searchParams }: Props) {
 
         {path === "performance" ? <BenchmarkExplorer /> : page?.toc ? <div className="tracking-reading">
           <aside className="ref-rail">
-            <nav aria-label="本篇目录">
-              <p>本篇目录</p>
-              {page.toc.map(heading => <a key={heading.id} href={"#" + heading.id}>{heading.label}</a>)}
-              <TrackingLink href={sourceHref(path)}>查看原文 ↗</TrackingLink>
-            </nav>
+            <TrackingContents title="本篇目录">
+              <nav aria-label="本篇目录">
+                {page.toc.map(heading => <a key={heading.id} href={"#" + heading.id}>{heading.label}</a>)}
+                <TrackingLink href={sourceHref(path)}>查看原文 ↗</TrackingLink>
+              </nav>
+            </TrackingContents>
           </aside>
           <article aria-label="文章导读" className="tracking-reading-body">
             <TrackingContent nodes={page.nodes} />

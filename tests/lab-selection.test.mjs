@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readSelection, experimentLink, searchKey } from "../public/pqc-practice/lab-selection.js";
+import { readSelection, experimentLink, searchKey, nistParameters, parameterMatch } from "../public/pqc-practice/lab-selection.js";
 
 test("laboratory links round trip all 18 NIST suites without any experiment material", () => {
   for (const [family, levels] of Object.entries({
@@ -36,4 +36,17 @@ test("laboratory search handles pasted nonbreaking hyphens and fullwidth text", 
   assert.equal(searchKey("ML‑ＤＳＡ 65"), searchKey("mldsa-65"));
   assert.equal(searchKey("Aigis-Enc＋"), searchKey("aigisenc+"));
   assert.notEqual(searchKey("Aigis-Enc+"), searchKey("Aigis-Enc"));
+});
+
+test("a parameter search respects the exact variant and hash and ignores partial matches", () => {
+  const slh = nistParameters("SLH-DSA", ["128s", "192f"], ["sha2", "shake"]);
+  const exact = parameterMatch(slh, "SLH‑ＤＳＡ Shake 192f");
+  assert.equal(exact.variant, "192f");
+  assert.equal(exact.hash, "shake");
+  assert.equal(parameterMatch(slh, "SLH-DSA-SHA"), undefined);
+  assert.equal(parameterMatch(slh, "SLH-DSA-192f").variant, "192f");
+  assert.equal(parameterMatch(nistParameters("ML-KEM", ["512", "768"], ["shake"]), "mlkem512").variant, "512");
+  const candidate = { labels: ["Garnet_1024_DM4x4"], variant: "1", runnable: false };
+  assert.equal(parameterMatch([candidate], "Garnet-1024-DM4x4"), candidate);
+  assert.equal(parameterMatch([candidate], "Garnet"), undefined);
 });

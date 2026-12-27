@@ -25,6 +25,8 @@ export function resetTransfers() {
   receipts.clear();
   for (const [id, timer] of timers) { clearTimeout(timer); $('#' + id)?.classList.remove('sending'); }
   timers.clear();
+  document.querySelectorAll('.material.incoming').forEach(item => item.classList.remove('incoming'));
+  document.querySelectorAll('.packet-details').forEach(item => { item.open = false; });
 }
 
 export function animateTransfer(id, targets) {
@@ -123,12 +125,14 @@ export function renderDialogue(state) {
   };
   for (const [id, available] of Object.entries(prerequisites)) $('#' + id).disabled = state.busy || !state.ready || !available;
   const passed = state.outcome === 'pass', failed = state.outcome === 'fail';
+  $('#guide').dataset.result = state.outcome || '';
   let stage;
   if (state.kem) {
     stage = passed ? 5 : has('kem-bob-cipher') ? 4 : has('kem-cipher') ? 3 : has('kem-alice-public') ? 2 : has('kem-public') ? 1 : 0;
   } else {
     stage = passed ? 5 : has('sig-public') && !has('sig-verifier-public') ? 1
-      : has('verify-signature') ? 4 : has('signature') ? 3 : has('sig-private') ? 2 : has('sig-verifier-public') ? 4 : 0;
+      : has('verify-signature') ? 4 : has('signature') ? 3 : has('sig-private') || has('sig-public') ? 2
+        : has('sig-verifier-public') || messageValue('verify-message') ? 4 : 0;
   }
   const kind = state.kem ? 'kem' : 'sig';
   if (visibleKind !== kind) {
@@ -139,11 +143,15 @@ export function renderDialogue(state) {
     }));
     visibleKind = kind;
   }
+  // Imported material can skip earlier actions. Don't mark unperformed steps as done.
+  const completed = state.kem
+    ? [has('kem-public') && has('kem-private'), has('kem-alice-public'), has('kem-cipher'), has('kem-bob-cipher'), passed]
+    : [has('sig-public') && has('sig-private'), has('sig-verifier-public'), has('signature'), has('verify-signature'), passed];
   Array.from($('#step-list').children).forEach((li, index) => {
     li.classList.toggle('current', index === stage);
-    li.classList.toggle('complete', index < stage);
+    li.classList.toggle('complete', completed[index] && index < stage);
     if (index === stage) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    li.querySelector('.step-dot').textContent = index < stage ? '✓' : String(index + 1).padStart(2, '0');
+    li.querySelector('.step-dot').textContent = completed[index] && index < stage ? '✓' : String(index + 1).padStart(2, '0');
   });
   const guidance = state.kem ? [
     ['准备 Bob 的密钥', '生成测试密钥对，或在 Bob 端粘贴或导入测试公钥和私钥。'],
@@ -151,14 +159,14 @@ export function renderDialogue(state) {
     ['Alice 可以开始封装', '确认收到的公钥，生成密文和 Alice 的本地共享密钥。'],
     ['把密文送回 Bob', '点击第二条通道的“发送密文”。共享密钥保留在 Alice 端。'],
     [has('kem-private') ? '轮到 Bob 解封装' : '补入 Bob 的本地私钥', has('kem-private') ? '使用本地私钥处理收到的密文，再逐字节比较双方结果。' : '密文已经就绪；粘贴或导入配套私钥后，即可解封装。'],
-    ['双方已建立相同的共享密钥', `两端的 ${state.sizes?.ss ?? 32} 字节完全一致。传输区只传送了公钥和密文。`],
+    ['双方已建立相同的共享密钥', `两端的 ${state.sizes?.ss ?? 32} 字节完全一致。公钥 ${state.sizes?.pk} B，密文 ${state.sizes?.out} B。共享密钥留在各自本地。`],
   ] : [
     ['准备 Alice 的密钥', '生成测试密钥对，或在 Alice 端粘贴或导入测试密钥。'],
     ['让 Bob 收到公钥', '点击传输区的“发送公钥”，为另一端验签做好准备。'],
     ['Alice 可以签署消息', '填写待签名消息，再使用 Alice 的本地私钥生成签名。'],
     ['把原文和签名一起发送', '点击“发送消息与签名”，把对应的数据放入 Bob 的收件区。'],
     ['轮到 Bob 验证', '核对收到的公钥、消息和签名；也可以修改原文，观察结果变化。'],
-    ['Bob 已验证这份签名', '签名与收到的公钥、消息匹配。修改消息后可重新验证。'],
+    ['Bob 已验证这份签名', `签名 ${materials['verify-signature']?.length} B，与收到的公钥和消息匹配。修改 Bob 收到的消息后可以再次验签。`],
   ];
   let [title, detail] = guidance[stage];
   if (failed) {
@@ -186,7 +194,6 @@ export function renderDialogue(state) {
     const next = state.kem ? ['kem-generate', 'kem-send-public', 'kem-encapsulate', 'kem-send-cipher', 'kem-decapsulate']
       : ['sig-generate', 'sig-send-public', 'sign-button', 'sig-send-result', 'verify-button'];
     target = $('#' + next[stage]);
-    target.classList.add('is-next');
     label = target.textContent.trim();
     if (state.outcome) {
       target = $('#manual-result');
@@ -204,6 +211,11 @@ export function renderDialogue(state) {
       label = '检查输入';
       $('#guide-title').textContent = '有一项输入需要修正';
       $('#guide-detail').textContent = invalid.validationMessage || '请核对标红的字节数，使用 HEX 或 Base64 格式。';
+    } else if (!state.kem && stage === 2 && !has('sig-private')) {
+      target = $('#sig-private');
+      label = '补入私钥';
+      $('#guide-title').textContent = '还需 Alice 的私钥';
+      $('#guide-detail').textContent = '请导入配套的测试私钥以签名，或在 Bob 的收件区直接验签。';
     } else if (stage === 0 && state.kem && value('kem-private')) {
       target = $('#kem-public');
       label = '补入公钥';
@@ -211,6 +223,7 @@ export function renderDialogue(state) {
       $('#guide-detail').textContent = '请补入配套公钥，或直接在收件区导入密文。';
     }
   }
+  if (target.matches('button:enabled')) target.classList.add('is-next');
   guide.dataset.target = target.id;
   guide.textContent = state.busy ? '计算中…' : label;
   guide.disabled = !state.ready || !state.sizes || (!state.busy && Boolean(target.disabled));

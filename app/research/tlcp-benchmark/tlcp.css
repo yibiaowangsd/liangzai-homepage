@@ -1,43 +1,41 @@
-.tlcp-study h2 { font: 650 23px/1.5 var(--serif); }
+.tlcp-study h2 { font: 700 clamp(22px, 2vw, 26px)/1.5 var(--serif); }
 .tlcp-conditions, .tlcp-workspace {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: clamp(28px,5vw,76px);
-  padding: 28px 0;
+  gap: clamp(36px, 6vw, 84px);
+  padding: 30px 0;
   border-bottom: 1px solid var(--line);
 }
 .tlcp-conditions { align-items: center; }
-.tlcp-controls { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.tlcp-controls { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
 .tlcp-study label { font-size: 14px; }
 .tlcp-study :is(select,textarea) {
   display: block;
   margin-top: 6px;
   width: 100%;
-  background: white;
+  background: transparent;
   padding: 8px 10px;
   font-size: 16px;
-  border: 1px solid #c7d2cb;
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 33%, var(--paper));
+  border-radius: 2px;
   min-height: 44px;
 }
+.tlcp-controls select { border-width: 0 0 1px; border-radius: 0; padding-inline: 0; font-weight: 600; }
 .tlcp-line { display: flex; justify-content: space-between; list-style: none; padding: 0; color: var(--muted); }
-.tlcp-line li { flex: 1; position: relative; text-align: center; font-size: 13px; }
-.tlcp-line li::before { content: ""; position: absolute; left: -50%; top: 15px; width: 100%; border-top: 1px dashed var(--line); }
+.tlcp-line li { flex: 1; position: relative; text-align: center; font-size: 14px; }
+.tlcp-line li::before { content: ""; position: absolute; left: -50%; top: 13px; width: 100%; border-top: 1px dashed var(--line); }
 .tlcp-line li:first-child::before { display: none; }
 .tlcp-line span {
   background: var(--paper);
   position: relative;
-  z-index: 1;
   display: block;
   margin: 0 auto 10px;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  font: 13px/30px var(--mono);
+  width: 38px;
+  font: 15px/26px var(--mono);
+  z-index: 1;
 }
 .tlcp-line [data-active] { color: var(--accent); }
-.tlcp-line [data-active] span { color: white; background: var(--accent); border-color: var(--accent); }
+.tlcp-line [data-active] span { font-weight: 700; }
 .tlcp-line [data-active] + li::before { border-top: 2px solid var(--accent); }
 .tlcp-workspace header, .tlcp-files { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
 .tlcp-files { justify-content: start; margin-top: 8px; }
@@ -48,34 +46,42 @@
 .tlcp-files label:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .tlcp-files input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .tlcp-hint { margin-top: 6px; font-size: 14px; color: var(--muted); }
-.tlcp-in { display: block; margin-top: 16px; }
-.tlcp-study textarea { resize: vertical; font-family: var(--mono); }
-.tlcp-study textarea:read-only { background: #eef3ee; }
-.tlcp-study table { width: 100%; margin: 12px 0 20px; table-layout: fixed; border-collapse: collapse; font-size: 15px; }
-.tlcp-study :is(th,td) { position: relative; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: right; }
+.tlcp-in { display: block; margin-top: 18px; }
+.tlcp-study textarea { resize: vertical; font: 16px/1.65 var(--mono); padding: 10px 12px; }
+.tlcp-study textarea:read-only { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+.tlcp-study table { width: 100%; margin: 20px 0; table-layout: fixed; border-collapse: collapse; font-size: 16px; }
+.tlcp-study :is(th,td) { position: relative; padding: 13px 0; border-bottom: 1px solid var(--line); text-align: right; }
 .tlcp-study th { font-size: 14px; font-weight: 500; }
+.tlcp-study thead th { border-color: var(--ink); padding-top: 0; }
 .tlcp-study th:first-child { text-align: left; }
-.tlcp-study td { font-family: var(--mono); }
+.tlcp-study td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .tlcp-study td:last-child { color: var(--accent); }
-.tlcp-bar { position: absolute; height: 3px; bottom: 0; right: 0; background: #8baea1; }
+.tlcp-bar { position: absolute; height: 3px; bottom: 0; right: 0; background: color-mix(in srgb, var(--accent) 45%, var(--paper)); }
 .tlcp-study td:nth-child(3) .tlcp-bar { background: var(--accent); }
-.tlcp-methods { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px 40px; margin-top: 32px; }
-.tlcp-methods h2 { grid-column: 1 / -1; }
-.tlcp-methods h3 { font-size: 16px; }
-.tlcp-methods p { color: var(--muted); font-size: 15px; margin-top: 8px; line-height: 1.9; }
+.tlcp-record { margin-top: 14px; border-top: 1px solid var(--line); padding-block: 10px; }
+.tlcp-record p { margin-top: 0; }
+.tlcp-methods { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 3fr); gap: 24px 48px; margin-top: 32px; scroll-margin-top: 20px; }
+.tlcp-methods h2 { grid-row: span 3; }
+.tlcp-methods h3 { font-size: 17px; }
+.tlcp-methods p { max-width: 45em; font-size: 16px; margin-top: 8px; line-height: 1.9; }
 @media(max-width: 900px) {
   .tlcp-conditions, .tlcp-workspace, .tlcp-methods { grid-template-columns: minmax(0,1fr); gap: 22px; }
   .tlcp-workspace, .tlcp-conditions { padding: 20px 0; }
   .tlcp-workspace section + section { border-top: 1px solid var(--line); padding-top: 20px; }
+  .tlcp-methods h2 { grid-row: auto; }
 }
 @media(max-width: 460px) {
-  .tlcp-controls { grid-template-columns: 1fr; gap: 8px; }
+  .tlcp-controls { gap: 10px; }
+  .tlcp-controls label, .tlcp-line li { font-size: 13px; }
+  .tlcp-study :is(th,td) { font-size: 14px; }
+}
+@media(max-width: 365px) {
+  .tlcp-controls { grid-template-columns: 1fr; gap: 6px; }
   .tlcp-controls label { display: flex; align-items: center; }
-  .tlcp-controls select { margin: 0 0 0 auto; width: calc(100% - 80px); }
-  .tlcp-study :is(th,td), .tlcp-line li { font-size: 12px; }
+  .tlcp-controls select { margin: 0 0 0 auto; width: calc(100% - 78px); }
+  .tlcp-line li { font-size: 12px; }
+  .tlcp-study td { font-size: 13px; }
 }
 @media print {
   .tlcp-workspace :is(button,.tlcp-files,a), .site-chrome, .site-footer { display: none; }
 }
-.tlcp-record { margin-top:14px; border-top:1px solid var(--line); padding-block:10px }
-.tlcp-record p { margin-top:0 }

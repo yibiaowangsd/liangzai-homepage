@@ -16,15 +16,14 @@ const localBindingConfig = {
   compatibility_flags: ["nodejs_compat"],
   durable_objects: { bindings: [
     { name: "NAIWA_CA", class_name: "NaiwaAuthority" },
-    { name: "VISITOR_ROOM", class_name: "VisitorRoom" },
   ] },
   migrations: [
     { tag: "naiwa-ca-v1", new_sqlite_classes: ["NaiwaAuthority"] },
     { tag: "visitor-room-v1", new_sqlite_classes: ["VisitorRoom"] },
+    { tag: "retire-chat-v1", deleted_classes: ["VisitorRoom"] },
   ],
   ratelimits: [
     { name: "NAIWA_ENROLL_LIMIT", namespace_id: "2101", simple: { limit: 12, period: 60 as const } },
-    { name: "VISITOR_CONNECT_LIMIT", namespace_id: "2102", simple: { limit: 60, period: 60 as const } },
   ],
   d1_databases: d1
     ? [

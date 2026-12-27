@@ -115,15 +115,15 @@
       "siteName": "Wang Yibiao",
       "description": "Ich dokumentiere den Einsatz von Post-Quanten-Verfahren in TLS, TLCP, SSH und IKE sowie Fragen zu Leistung und Interoperabilität."
     },
-    "title": "Post-Quanten-Kryptografie und sichere Protokolle",
-    "intro": "Ich dokumentiere den Einsatz von Post-Quanten-Verfahren in TLS, TLCP, SSH und IKE sowie Fragen zu Leistung und Interoperabilität.",
+    "title": "Notizen zur Kryptografie",
+    "intro": "Ich bin Wang Yibiao. Hier notiere ich, was mir beim Lesen von Standards und beim Testen von Post-Quanten-Verfahren in TLS, SSH und IKE auffällt.",
     "research": "Neue Studien",
     "allResearch": "Alle Studien",
     "allNews": "Alle Nachrichten",
     "morning": {
       "title": "Neuestes Briefing",
       "loading": "…",
-      "unavailable": "Das aktuelle Briefing ist vorübergehend nicht verfügbar. Versuche es später erneut.",
+      "unavailable": "Live-Briefing nicht verfügbar. Beiträge aus dem Themenarchiv.",
       "newsLink": "Zur Nachrichtenseite",
       "source": "Originalquelle"
     },
@@ -133,15 +133,21 @@
       "Leistungsvergleich",
       "Migrationspläne"
     ],
-    "experiment": "Parameter für das Labor auswählen",
+    "experiment": "Schlüssel-, Chiffrat- und Signaturgrößen vergleichen",
     "news": "Nachrichten lesen",
-    "lab": "Labor öffnen",
+    "lab": "Ins Labor",
     "params": {
       "algorithm": "Algorithmus",
       "publicKey": "Public Key",
       "output": "Chiffrat oder Signatur"
     },
-    "focus": "Meine Themen"
+    "focus": "Meine Themen",
+    "read": "Zum Archiv",
+    "tasks": {
+      "ml-kem": "Wie erhalten beide Seiten denselben Schlüssel?",
+      "ml-dsa": "Bleibt die Signatur nach Änderung eines Buchstabens gültig?",
+      "slh-dsa": "Wie groß ist eine hashbasierte Signatur?"
+    }
   },
   "about": {
     "metadata": {

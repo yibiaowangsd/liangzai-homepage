@@ -169,9 +169,9 @@ try {
   }
   // Check the shared light palette in the rendered form.
   await expect(page.locator('.subscription-primary')).toHaveCSS('color', 'rgb(255, 255, 255)');
-  await expect(page.locator('.subscription-primary')).toHaveCSS('background-color', 'rgb(0, 105, 84)');
-  await expect(page.locator('.subscription-categories strong').first()).toHaveCSS('color', 'rgb(23, 33, 31)');
-  await expect(page.locator('.subscription-field-label')).toHaveCSS('color', 'rgb(23, 33, 31)');
+  await expect(page.locator('.subscription-primary')).toHaveCSS('background-color', 'rgb(24, 88, 70)');
+  await expect(page.locator('.subscription-categories strong').first()).toHaveCSS('color', 'rgb(33, 39, 34)');
+  await expect(page.locator('.subscription-field-label')).toHaveCSS('color', 'rgb(33, 39, 34)');
   await page.getByLabel('邮箱地址').fill('reader@example.com');
   await page.getByLabel('申请理由').fill('研究学习');
   await page.locator('input[name=categories][value=pqc]').check();
@@ -229,7 +229,7 @@ try {
     await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     await page.screenshot({ path: resolve(output, `review-${width}.png`), fullPage: true });
   }
-  await expect(page.locator('.review-application-heading h2').first()).toHaveCSS('color', 'rgb(23, 33, 31)');
+  await expect(page.locator('.review-application-heading h2').first()).toHaveCSS('color', 'rgb(33, 39, 34)');
   const application = page.locator('.review-application').filter({ has: page.getByRole('heading', { name: 'reader@example.com', exact: true }) });
   await application.getByRole('button', { name: '拒绝申请', exact: true }).click();
   await application.getByRole('button', { name: '确认拒绝', exact: true }).click();

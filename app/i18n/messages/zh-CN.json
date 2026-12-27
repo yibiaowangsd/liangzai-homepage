@@ -10,8 +10,8 @@
       "home": "首页"
     },
     "directory": {
-      "read": "前沿阅读",
-      "lab": "密码实践"
+      "read": "文章与资料",
+      "lab": "实验与工具"
     },
     "settings": {
       "language": "选择语言"
@@ -23,17 +23,17 @@
       "title": "搜索全站",
       "close": "关闭",
       "closeLabel": "关闭搜索",
-      "placeholder": "搜索文章、算法或栏目，如 AWS、ML-KEM",
-      "all": "所有栏目",
+      "placeholder": "搜文章、协议名或算法名",
+      "all": "站内栏目",
       "loading": "正在搜索新闻…",
-      "error": "新闻搜索暂时不可用，可继续浏览栏目",
+      "error": "新闻搜索暂时不可用，仍可查找研究文章和栏目。",
       "results": "{articles} 篇新闻 · {sections} 个栏目",
       "partial": "显示 {count} / {total} 篇新闻 · {sections} 个栏目",
       "article": "新闻",
       "section": "栏目",
-      "articles": "新闻文章",
-      "sections": "栏目导航",
-      "empty": "没有找到匹配的文章或栏目。试试其他关键词。",
+      "articles": "新闻",
+      "sections": "栏目",
+      "empty": "没找到相关内容，换个词试试。",
       "keys": "↑ ↓ 选择 · Enter 进入",
       "shortcut": "Ctrl / ⌘ K 随时打开"
     },
@@ -65,11 +65,11 @@
       },
       "/research": {
         "name": "深度研究",
-        "description": "从协议报文、源码与实验结果中核对技术问题。"
+        "description": "协议分析、测试方法和实验记录。"
       },
       "/topics": {
         "name": "专题追踪",
-        "description": "按算法和协议串联历次报道，回查原始资料。"
+        "description": "按时间查找同一主题的报道和原文。"
       },
       "/tracking": {
         "name": "技术资料",
@@ -81,7 +81,7 @@
       },
       "/pqc-practice": {
         "name": "密码实验室",
-        "description": "在浏览器里运行密钥封装、签名和验签实验。"
+        "description": "在浏览器中分步验证密钥封装、数字签名、密钥交换和哈希。"
       },
       "/naiwa-certificate": {
         "name": "证书实验",
@@ -89,7 +89,7 @@
       },
       "/about": {
         "name": "关于我",
-        "description": "从山东大学，到量子安全工程。"
+        "description": "个人经历、研究和联系方式。"
       },
       "/news/subscribe": {
         "name": "订阅日报",
@@ -111,19 +111,19 @@
   },
   "home": {
     "metadata": {
-      "title": "王一彪 · 抗量子密码与安全协议",
+      "title": "王一彪的密码工程笔记",
       "siteName": "王一彪",
-      "description": "我在这里记录如何把后量子算法接入 TLS、TLCP、SSH 和 IKE，以及迁移中遇到的性能与互通问题。"
+      "description": "我研究抗量子密码与安全协议。这里有 TLS、TLCP、SSH 和 IKE 的互通实验、抓包记录和浏览器里的密码实验室。"
     },
-    "title": "抗量子密码与安全协议",
-    "intro": "我是王一彪，研究 TLS、TLCP、SSH 与 IKE 的抗量子迁移。我用实验记录连接如何协商、不同实现能否互通，以及改造带来的性能开销。",
+    "title": "密码工程笔记",
+    "intro": "我是王一彪，研究抗量子密码与安全协议。\n我把读标准和做互通实验的过程记在这里。",
     "research": "最新研究",
-    "allResearch": "全部研究",
+    "allResearch": "全部文章",
     "allNews": "全部新闻",
     "morning": {
       "title": "前沿简报",
       "loading": "…",
-      "unavailable": "暂时无法读取最新简报，请稍后重试。",
+      "unavailable": "简报暂时无法更新，先看看专题里的这几条。",
       "newsLink": "前往新闻页",
       "source": "原始来源"
     },
@@ -133,24 +133,30 @@
       "性能评估",
       "迁移政策"
     ],
-    "experiment": "选择参数进入实验室",
+    "experiment": "对照公钥、密文和签名长度",
     "news": "阅读前沿新闻",
-    "lab": "进入密码实验室",
+    "lab": "动手做实验",
     "params": {
       "algorithm": "算法",
       "publicKey": "公钥",
       "output": "密文或签名"
     },
-    "focus": "我的关注"
+    "focus": "关注的主题",
+    "read": "文章归档",
+    "tasks": {
+      "ml-kem": "让两端得到同一把密钥",
+      "ml-dsa": "把签过名的消息改一个字",
+      "slh-dsa": "比较哈希签名的长度"
+    }
   },
   "about": {
     "metadata": {
-      "title": "关于我 Wang Yibiao",
+      "title": "关于王一彪",
       "description": "Yibiao 的个人主页。2018 至 2025 年在山东大学学习网络空间安全，现就职于中电信量子集团，关注抗量子密码、安全协议与密码工程。"
     },
-    "bio": "我在山东大学完成网络空间安全专业的本科与硕士学习，现就职于中电信量子集团，从事抗量子密码与安全协议研究。",
+    "bio": "我在山东大学读了七年网络空间安全，现在就职于中电信量子集团。我的工作涉及安全协议的抗量子迁移，也关注 PQC 与 QKD 怎么配合。",
     "journey": {
-      "title": "学习与工作经历",
+      "title": "履历",
       "work": {
         "period": "2025 至今",
         "type": "工作",
@@ -171,28 +177,28 @@
       }
     },
     "focus": {
-      "title": "研究方向",
+      "title": "我做过的实验",
       "pqc": {
-        "title": "抗量子密码",
-        "description": "我关注密码算法的实现和互操作验证。换一个库、换一种消息编码，同一条签名用例还能通过吗？"
+        "title": "让另一套实现来验签",
+        "description": "把消息、公钥和签名存进一个文件，就能在另一套实现上重放同一次验签。实验室里也可以直接导入二进制消息。"
       },
       "protocols": {
-        "title": "安全协议",
-        "description": "我研究 TLS、TLCP、SSH 与 IKE 的抗量子迁移，跟踪一条连接从算法协商到身份认证的全过程。"
+        "title": "邮件连接里的密钥协商",
+        "description": "我在本机做了 32 次 SMTP STARTTLS 对照实验。即便客户端都把混合组列在首位，最后选中的算法也可能不同。"
       },
       "engineering": {
-        "title": "密码工程",
-        "description": "我关注 PQC 与 QKD 在协议中的协同，也研究如何分开测量证书加载、TCP 建连和握手本身的耗时。"
+        "title": "一次握手花了多久",
+        "description": "比较两组 TLCP 握手耗时前，我会先确认计时从哪里开始。加载证书和建立 TCP 连接花的时间，有时也被算了进去。"
       }
     },
-    "contact": "访问我的 GitHub",
+    "contact": "GitHub · yibiaowangsd",
     "projects": {
       "replay": "复现 ML-DSA 验签",
-      "smtp": "查看 SMTP 协商实验",
-      "sources": "公开实验与源码",
-      "heading": "交流与复测",
-      "invitation": "同一个实验，在你的环境中结果如何？欢迎附上公开用例、实现版本和预期结果，一起找出差异。",
-      "discuss": "在 GitHub 讨论"
+      "smtp": "查看 SMTP 实验",
+      "sources": "实验记录和源码",
+      "heading": "复测与勘误",
+      "invitation": "如果你跑出了不同的结果，欢迎在 GitHub 留下实现版本和可公开的复现步骤。请勿附上私钥或内部数据。",
+      "discuss": "提交问题"
     }
   }
 }

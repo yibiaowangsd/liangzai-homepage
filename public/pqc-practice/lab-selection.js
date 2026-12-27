@@ -24,3 +24,25 @@ export function experimentLink({ family, variant, hash }) {
 export function searchKey(value) {
   return value.normalize('NFKC').toLowerCase().replace(/[\s_‐‑–—-]+/gu, '');
 }
+
+// A precise query selects that parameter, even for documentation-only entries.
+// A family name or a partial query leaves the current/default parameter alone.
+export function parameterMatch(parameters, query) {
+  const key = searchKey(query);
+  if (!key) return;
+  const exact = parameters.filter(p => p.labels.some(label => searchKey(label) === key));
+  // A hash-less SLH-DSA name still identifies a variant. Use the first
+  // (default) hash, but never guess between distinct parameter indices.
+  if (exact.length && exact.every(p => p.variant === exact[0].variant)) return exact[0];
+}
+
+export function nistParameters(name, variants, hashes) {
+  return variants.flatMap(variant => hashes.map(hash => {
+    const labels = [name + '-' + variant, variant];
+    if (hashes.length > 1) {
+      labels.unshift([name, hash.toUpperCase(), variant].join('-'));
+      labels.push(hash + '-' + variant, name + '-' + variant + '-' + hash);
+    }
+    return { variant, hash, labels, runnable: true };
+  }));
+}

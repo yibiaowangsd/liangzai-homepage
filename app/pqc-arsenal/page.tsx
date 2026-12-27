@@ -24,7 +24,7 @@ export default async function PqcArsenalPage({ searchParams }: {
         <Link href="/naiwa-certificate">证书实验</Link>
         <a href="/pqc-practice">密码实验室</a>
       </>}>
-        <p>比较后量子密码算法的用途与参数，选择一组参数进入实验室。</p>
+        <p>查阅四种后量子密码算法的参数，比较公钥、密文和签名各占的字节数。</p>
       </PageIntro>
       <ArsenalLab key={`${id}-${parameter}-${digest}`} algorithm={id} variant={parameter} hash={digest} />
     </main>

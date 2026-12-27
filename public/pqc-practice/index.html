@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f6">
+  <meta name="theme-color" content="#fbfaf6">
   <meta name="description" content="在浏览器中运行后量子算法，逐步验证密钥封装、数字签名、密钥交换和哈希。">
   <title>密码实验室 · 王一彪</title>
   <link rel="icon" href="/assets/liangzai-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./studio.css?v=20261215-replay">
-  <script type="module" src="/assets/visitor-room.js?v=2"></script>
+  <link rel="stylesheet" href="./studio.css?v=20261227-paper">
   <script type="module" src="./navigation.js?v=20261215-2"></script>
-  <script type="module" src="./app.js?v=20261215-replay"></script>
+  <script type="module" src="./app.js?v=20261227-workflow"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -18,78 +17,68 @@
     <div class="masthead">
       <a class="brand" href="/" aria-label="王一彪 · 首页"><img src="/assets/liangzai-mark.svg" width="32" height="32" alt="">王一彪</a>
       <nav class="site-nav desktop-nav" aria-label="主导航">
-        <a href="/news">前沿新闻</a>
         <a href="/research">深度研究</a>
-        <a href="/knowledge">知识库</a>
         <a href="/pqc-practice" aria-current="page">密码实验室</a>
+        <a href="/knowledge">知识库</a>
+        <a href="/news">前沿新闻</a>
         <a href="/about">关于我</a>
       </nav>
-      <visitor-room style="margin-left:auto;margin-right:12px"></visitor-room>
       <button class="jump-trigger" type="button" aria-label="搜索全站" aria-haspopup="dialog">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="10" cy="10" r="6.5"></circle><path d="m15 15 6 6"></path>
-        </svg>搜索<kbd>⌘ K</kbd>
+        </svg><span>搜索</span><kbd>⌘ K</kbd>
       </button>
     </div>
   </header>
   <main class="main" id="main-content">
-    <div class="page-heading">
-      <div>
-        <h1>密码实验室</h1>
-        <p>在浏览器中运行算法，观察双方如何交换数据、核对结果。请只使用测试数据。</p>
-      </div>
+    <header class="page-heading">
+      <h1>密码实验室</h1>
       <nav class="heading-links" aria-label="实验导航">
         <a id="atlas-link" href="/pqc-arsenal">算法图鉴</a>
         <a href="/naiwa-certificate">证书实验</a>
         <a id="audit-link" href="./audit.html">接入记录</a>
       </nav>
+      <p>数据留在浏览器里，请只用测试密钥和测试消息。</p>
+    </header>
+    <div class="practice-layout" id="practice-layout"><aside class="library-sidebar" id="library-sidebar" aria-label="算法库与算法选择"><div class="sidebar-top"><h2>算法库</h2><button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-controls="sidebar-body" aria-expanded="true" aria-label="收起算法栏"><span aria-hidden="true">‹</span></button></div><div id="sidebar-shortcuts" class="sidebar-shortcuts" aria-label="展开算法栏"><button type="button" data-library-shortcut="nist" aria-label="展开 NIST 标准算法">NIST</button><button type="button" data-library-shortcut="ngcc" aria-label="展开国内征集算法库">国内征集</button></div><div class="sidebar-body" id="sidebar-body"><label class="sr-only" for="sidebar-search">查找算法</label><input id="sidebar-search" type="search" autocomplete="off" placeholder="算法名称、参数或编号"><label class="ready-filter"><input type="checkbox" id="runnable-only">仅看可运行的算法</label><nav id="library-list" aria-label="选择算法"></nav></div></aside><div class="practice-content">
+    <div class="task-picker" role="group" aria-label="选择实验类型">
+      <button type="button" data-task="kem" aria-pressed="true">密钥封装<small>ML-KEM</small></button>
+      <button type="button" data-task="sig" aria-pressed="false">数字签名<small>ML-DSA</small></button>
+      <button type="button" data-task="kex" aria-pressed="false">密钥交换<small>AFS-KEX</small></button>
+      <button type="button" data-task="hash" aria-pressed="false">哈希计算<small>AFS-TrEDM</small></button>
     </div>
-    <div class="practice-layout" id="practice-layout"><aside class="library-sidebar" id="library-sidebar" aria-label="算法库与算法选择"><div class="sidebar-top"><h2>算法库</h2><button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-controls="sidebar-body" aria-expanded="true" aria-label="收起算法栏"><span aria-hidden="true">‹</span></button></div><div id="sidebar-shortcuts" class="sidebar-shortcuts" aria-label="展开算法栏"><button type="button" data-library-shortcut="nist" aria-label="展开 NIST 标准算法">NIST</button><button type="button" data-library-shortcut="ngcc" aria-label="展开国内征集算法库">国内征集</button></div><div class="sidebar-body" id="sidebar-body"><label class="sr-only" for="sidebar-search">查找算法</label><input id="sidebar-search" type="search" autocomplete="off" placeholder="查找算法、参数或编号"><label class="ready-filter"><input type="checkbox" id="runnable-only">仅看可运行的算法</label><nav id="library-list" aria-label="选择算法"></nav></div></aside><div class="practice-content">
-    <div class="lab-heading"><h2 id="flow-title" tabindex="-1">密钥封装</h2><p>切换算法或参数会清空当前输入。</p></div>
-    <section class="configuration" aria-label="参数集与哈希方案"><div class="control-state" hidden><label for="library">算法库</label><select id="library"><option value="nist">NIST 标准算法 · 本地验证</option><option value="ngcc">2026 国内征集 · 119 项 / 查看各参数状态</option></select></div><div class="control-state" hidden><label for="family">算法</label><select id="family"><optgroup label="密钥封装"><option value="mlkem">ML-KEM</option></optgroup><optgroup label="数字签名"><option value="mldsa">ML-DSA</option><option value="slhdsa">SLH-DSA</option></optgroup></select></div><div class="select-field"><label for="variant">参数集</label><select id="variant"><option value="512">ML-KEM-512</option><option value="768" selected>ML-KEM-768</option><option value="1024">ML-KEM-1024</option></select></div><div class="select-field hidden" id="hash-field"><label for="hash">哈希方案</label><select id="hash"><option value="shake" selected>SHAKE</option></select></div><div class="runtime" id="runtime" role="status"><i></i><span>正在加载…</span></div><button id="copy-experiment" type="button" class="quiet-button">复制实验链接</button><button id="clear-all" type="button" class="quiet-button">清空输入</button></section>
+    <div class="lab-heading">
+      <h2 id="flow-title" tabindex="-1">密钥封装</h2>
+      <p>更换算法或参数将清空输入</p>
+    </div>
+    <section class="configuration" aria-label="参数集与哈希方案"><div class="control-state" hidden><label for="library">算法库</label><select id="library"><option value="nist">NIST 标准算法 · 本地验证</option><option value="ngcc">2026 国内征集 · 119 项 / 查看各参数状态</option></select></div><div class="control-state" hidden><label for="family">算法</label><select id="family"><optgroup label="密钥封装"><option value="mlkem">ML-KEM</option></optgroup><optgroup label="数字签名"><option value="mldsa">ML-DSA</option><option value="slhdsa">SLH-DSA</option></optgroup></select></div><div class="select-field"><label for="variant">参数集</label><select id="variant"><option value="512">ML-KEM-512</option><option value="768" selected>ML-KEM-768</option><option value="1024">ML-KEM-1024</option></select></div><div class="select-field hidden" id="hash-field"><label for="hash">哈希方案</label><select id="hash"><option value="shake" selected>SHAKE</option></select></div><div class="runtime" id="runtime" role="status"><i></i><span>正在加载…</span></div><button id="copy-experiment" type="button" class="quiet-button">复制链接</button><button id="clear-all" type="button" class="quiet-button">清空输入</button></section>
     <p id="link-feedback" role="status"></p>
+    <p id="selection-note" role="status"></p>
     <details class="input-help">
-        <summary>输入格式</summary>
-        <p>密钥、密文和签名支持 HEX、Base64，也可导入 .bin、.hex、.txt、.b64 文件。文本按 UTF-8 编码。ML-DSA 还可输入 HEX 或导入原始消息文件。</p>
+        <summary>可用的输入格式</summary>
+        <p>密钥、密文和签名可粘贴 HEX 或 Base64，也可导入 .bin、.hex、.txt、.b64 文件。文本使用 UTF-8 编码。ML-DSA 还接受 HEX 消息和原始文件。</p>
       </details>
-    <section class="replay" id="replay" hidden aria-labelledby="replay-title">
-      <div class="replay-heading">
-        <h3 id="replay-title">ML-DSA 验签复现</h3>
-        <div class="replay-actions">
-          <button class="quiet-button" type="button" id="replay-import">导入 JSON 并验签</button>
-          <input id="replay-file" type="file" hidden accept=".json,application/json">
-          <button class="quiet-button" type="button" id="replay-export" disabled>导出验签用例</button>
-        </div>
-      </div>
-      <p>仅支持普通消息和空上下文，不支持预哈希或外部 μ。导入会替换 Bob 的验签输入，并在本机重新计算。</p>
-      <p>验签后可导出公钥、完整消息、签名与参数，本次结果作为重放预期。用例不含私钥，请只使用可公开的测试消息。</p>
-      <p id="replay-status" role="status"></p>
-      <details id="replay-details" hidden>
-        <summary>核对输入长度、SHA-256 与实现版本</summary>
-        <dl>
-          <dt>公钥</dt><dd id="replay-public"></dd>
-          <dt>消息</dt><dd id="replay-message"></dd>
-          <dt>签名</dt><dd id="replay-signature"></dd>
-          <dt>实现</dt><dd id="replay-version"></dd>
-        </dl>
-      </details>
-    </section>
-    <section class="catalog-detail hidden" id="catalog-detail" aria-live="polite"><div class="catalog-heading"><span class="catalog-tag" id="catalog-type">候选</span><h2 id="catalog-name">选择征集算法</h2><span class="catalog-id" id="catalog-id"></span></div><p class="catalog-notice" id="catalog-notice">正在读取候选的参考实现信息。</p><dl class="catalog-facts" id="catalog-facts"></dl><p class="catalog-team"><strong>提交团队成员</strong><span id="catalog-team"></span></p><p class="catalog-source">参数来自提交实现的参考目录：<code id="catalog-path"></code></p><div class="catalog-links"><a id="catalog-official" target="_blank" rel="noopener noreferrer">官方候选资料 </a><a id="catalog-archive" target="_blank" rel="noopener noreferrer">提交源码压缩包 </a><a href="https://ngcc.dev/reports/index.html" target="_blank" rel="noopener noreferrer">ngcc.dev 测试报告 </a></div></section>
+    <section class="catalog-detail hidden" id="catalog-detail" aria-live="polite"><div class="catalog-heading"><span class="catalog-tag" id="catalog-type">候选</span><h2 id="catalog-name">选择征集算法</h2><span class="catalog-id" id="catalog-id"></span></div><p class="catalog-notice" id="catalog-notice">正在读取候选的参考实现信息。</p><details id="catalog-info"><summary>参数大小、提交团队与源码</summary><dl class="catalog-facts" id="catalog-facts"></dl><p class="catalog-team"><strong>提交团队成员</strong><span id="catalog-team"></span></p><p class="catalog-source">参数来自提交实现的参考目录：<code id="catalog-path"></code></p><div class="catalog-links"><a id="catalog-official" target="_blank" rel="noopener noreferrer">官方候选资料 </a><a id="catalog-archive" target="_blank" rel="noopener noreferrer">提交源码压缩包 </a><a href="https://ngcc.dev/reports/index.html" target="_blank" rel="noopener noreferrer">ngcc.dev 测试报告 </a></div></details></section>
     <section class="candidate-workbench hash-workbench hidden" id="candidate-workbench" aria-label="所选候选的本地运行"><div class="candidate-work-heading"><h2 id="candidate-work-title">本地验证</h2></div><p id="candidate-work-description"></p><div id="kex-exchange" class="kex-exchange hidden" aria-label="密钥交换双方会话教学">
       <div class="kex-guide" aria-live="polite"><span id="kex-step-number">准备阶段</span><strong id="kex-step-title">认识双方的本地材料</strong><p id="kex-step-detail">Alice 和 Bob 各持有自己的密钥与本地状态。点击下方按钮，沿协议顺序查看双方如何交换消息。</p></div>
       <ol id="kex-progress" class="kex-progress" aria-label="交换步骤"></ol>
+      <div class="kex-controls"><button id="kex-next" type="button" class="primary">开始：生成双方本地材料</button><button id="kex-reset" type="button" class="quiet-button">重新开始</button></div>
       <div class="kex-peers">
         <article class="kex-peer" id="kex-alice"><header><strong>Alice</strong><small>发起方</small></header><span id="kex-alice-state">等待开始</span><small id="kex-alice-material">本地秘密不会进入通信通道</small><div class="kex-operation"><p id="kex-alice-recipe">先为双方准备本地材料</p><button id="kex-alice-action" class="primary" type="button" disabled>Alice 本地计算</button></div><h4>本地材料</h4><div id="kex-alice-inventory" class="kex-inventory"></div><h4>收到的公开材料</h4><div id="kex-alice-inbox" class="kex-inbox">尚未收到消息</div><code id="kex-alice-fingerprint">尚未派生共享密钥</code></article>
         <div class="kex-channel"><div class="channel-heading">公开通信通道</div><small>只传公钥和协议消息</small><div id="kex-route" class="route" data-state="empty"><div class="route-top"><strong id="kex-direction">Alice → Bob</strong><span id="kex-route-state" class="route-state">等待生成</span></div><div class="wire" aria-hidden="true"><i class="traveller"></i><i class="wire-tip"></i></div><div class="packet"><div class="packet-head"><strong id="kex-packet-title">待发送区</strong></div><div id="kex-outbox">本地计算后，真实消息会出现在这里。</div></div><button id="kex-send" type="button" class="send-button" disabled><span>发送给 Bob</span></button><p id="kex-route-note" class="route-note">点击发送后，对方才会收到。</p></div><div class="kex-wire"><strong id="kex-passes">— 轮</strong><small id="kex-traffic">已传输 0 B</small></div></div>
         <article class="kex-peer" id="kex-bob"><header><strong>Bob</strong><small>响应方</small></header><span id="kex-bob-state">等待开始</span><small id="kex-bob-material">本地秘密不会进入通信通道</small><div class="kex-operation"><p id="kex-bob-recipe">等待 Alice 的公开输入</p><button id="kex-bob-action" class="primary" type="button" disabled>Bob 本地计算</button></div><h4>本地材料</h4><div id="kex-bob-inventory" class="kex-inventory"></div><h4>收到的公开材料</h4><div id="kex-bob-inbox" class="kex-inbox">尚未收到消息</div><code id="kex-bob-fingerprint">尚未派生共享密钥</code></article>
       </div>
-      <div class="kex-controls"><button id="kex-next" type="button" class="primary">开始：生成双方本地材料</button><button id="kex-reset" type="button" class="quiet-button">重新开始</button></div>
       <details class="kex-transcript"><summary>查看完整公开传输记录（不含私钥和共享密钥）</summary><ol id="kex-messages" aria-label="公开通信记录"></ol></details>
       <p class="kex-note">私钥为实验临时生成，双方在浏览器内传递消息。0 B 表示当前参数无需该项材料。长材料预览前 128 字节，指纹按完整内容计算。</p>
-    </div><div id="candidate-message-field" class="hidden"><label for="candidate-message">待计算消息</label><textarea id="candidate-message" rows="5" placeholder="输入要计算摘要的消息"></textarea></div><div class="hash-actions"><button id="candidate-run" type="button" class="primary">运行</button><span id="candidate-status" role="status" aria-live="polite">等待运行</span></div><label for="candidate-output" id="candidate-output-label">运行结果</label><output id="candidate-output">等待运行</output></section>
-    <div class="journey"><ol id="step-list" class="step-list" aria-label="会话进度"></ol><div class="guide" id="guide" aria-live="polite"><span id="guide-number">01</span><div><strong id="guide-title">准备 Bob 的密钥</strong><p id="guide-detail">生成一组测试密钥，或粘贴、导入你已有的测试密钥。</p></div><button type="button" class="primary" id="guide-action" disabled>准备中…</button></div></div>
-    <p class="message" id="message" role="status" aria-live="polite">正在加载当前算法…</p>
-    <section class="dialogue" id="kem-flow" aria-label="Bob 与 Alice 的密钥交换">
+    </div><div id="candidate-message-field" class="hidden"><label for="candidate-message">待计算消息</label><textarea id="candidate-message" autocomplete="off" rows="5" placeholder="输入要计算摘要的消息"></textarea></div><div class="hash-actions"><button id="candidate-run" type="button" class="primary">运行</button><span id="candidate-status" role="status" aria-live="polite">等待运行</span></div><label for="candidate-output" id="candidate-output-label">运行结果</label><output id="candidate-output">等待运行</output></section>
+    <div class="journey"><ol id="step-list" class="step-list" aria-label="会话进度"></ol><div class="guide" id="guide" aria-live="polite"><span id="guide-number">01</span><div><strong id="guide-title">准备 Bob 的密钥</strong><p id="guide-detail">生成一组测试密钥，或粘贴、导入你已有的测试密钥。</p></div><div class="guide-actions">
+      <button type="button" class="primary" id="guide-action" disabled>准备中…</button>
+      <button type="button" class="quiet-button" id="run-example" hidden>运行完整示例</button>
+      <button type="button" class="quiet-button" id="edit-received" hidden>修改收到的消息</button>
+    </div></div></div>
+    <p class="message" id="message" role="status">正在加载当前算法…</p>
+    <button id="retry-worker" class="quiet-button" type="button" hidden>重新加载实验</button>
+    <section class="dialogue" id="kem-flow" aria-label="Bob 与 Alice 的密钥封装">
       <article class="actor actor-left is-active" id="kem-bob"><header class="actor-head"><h2>Bob</h2><span class="actor-status" id="kem-bob-status">待开始</span></header><div class="actor-body"><section class="material-group"><div class="group-heading"><h3>本地密钥</h3></div><button id="kem-generate" class="primary" data-work disabled>生成密钥对</button><div class="material" id="material-kem-public">
       <div class="material-head"><label for="kem-public"><span class="symbol">pk</span>公钥</label><div class="field-tools"><label class="tool import-tool" for="file-kem-public">导入<input type="file" id="file-kem-public" data-import="kem-public" accept=".bin,.hex,.txt,.b64" /></label><button class="tool" data-copy="kem-public" type="button">复制</button></div></div>
       <textarea id="kem-public" data-field="kem-public" spellcheck="false" autocomplete="off"  placeholder="粘贴公钥，或生成一组测试密钥" aria-describedby="size-kem-public"></textarea>
@@ -100,7 +89,7 @@
       <div class="material-foot"><span id="size-kem-private" class="byte-count">— B</span></div>
     </div></section><section class="material-group inbox-group"><div class="group-heading"><h3>收件区</h3></div><div class="material" id="material-kem-bob-cipher">
       <div class="material-head"><label for="kem-bob-cipher"><span class="symbol">ct</span>收到的密文</label><div class="field-tools"><label class="tool import-tool" for="file-kem-bob-cipher">导入<input type="file" id="file-kem-bob-cipher" data-import="kem-bob-cipher" accept=".bin,.hex,.txt,.b64" /></label><button class="tool" data-copy="kem-bob-cipher" type="button">复制</button></div></div>
-      <textarea id="kem-bob-cipher" data-field="kem-bob-cipher" spellcheck="false" autocomplete="off"  placeholder="从传输区接收，也可粘贴或导入外部密文" aria-describedby="size-kem-bob-cipher"></textarea>
+      <textarea id="kem-bob-cipher" data-field="kem-bob-cipher" spellcheck="false" autocomplete="off"  placeholder="接收 Alice 的密文，或粘贴、导入密文" aria-describedby="size-kem-bob-cipher"></textarea>
       <div class="material-foot"><span id="size-kem-bob-cipher" class="byte-count">— B</span></div>
     </div><button id="kem-decapsulate" class="primary" data-work disabled>解封装并比较</button></section><div class="secret-box" id="box-kem-bob-secret"><div class="secret-head"><span class="symbol">ss</span><span>共享密钥</span><span class="local-only">仅 Bob</span><button class="tool" data-copy="kem-bob-secret" type="button">复制</button></div><code id="kem-bob-secret">等待解封装</code><div class="secret-state" id="state-kem-bob-secret">尚未建立 · 32 B</div></div></div></article><div class="channel" id="kem-channel"><div class="channel-heading">传输</div><div class="route to-right" id="kem-route-pk" data-state="empty">
       <div class="route-top"><span>Bob</span><span class="route-state">等待生成</span><span>Alice</span></div>
@@ -118,7 +107,7 @@
       <div class="material-foot"><span id="size-kem-alice-public" class="byte-count">— B</span></div>
     </div><button id="kem-encapsulate" class="primary" data-work disabled>封装共享密钥</button></section><section class="material-group outbox-group"><div class="group-heading"><h3>发件区</h3></div><div class="material" id="material-kem-cipher">
       <div class="material-head"><label for="kem-cipher"><span class="symbol">ct</span>密文</label><div class="field-tools"><button class="tool" data-copy="kem-cipher" type="button">复制</button></div></div>
-      <textarea id="kem-cipher" data-field="kem-cipher" spellcheck="false" autocomplete="off" readonly placeholder="封装完成后，密文会出现在这里" aria-describedby="size-kem-cipher"></textarea>
+      <textarea id="kem-cipher" data-field="kem-cipher" spellcheck="false" autocomplete="off" readonly placeholder="封装后显示密文" aria-describedby="size-kem-cipher"></textarea>
       <div class="material-foot"><span id="size-kem-cipher" class="byte-count">— B</span></div>
     </div></section><div class="secret-box" id="box-kem-alice-secret"><div class="secret-head"><span class="symbol">ss</span><span>共享密钥</span><span class="local-only">仅 Alice</span><button class="tool" data-copy="kem-alice-secret" type="button">复制</button></div><code id="kem-alice-secret">等待封装</code><div class="secret-state" id="state-kem-alice-secret">尚未建立 · 32 B</div></div></div></article></section><section class="dialogue hidden" id="sig-flow" aria-label="Alice 与 Bob 的签名验证"><article class="actor actor-left" id="sig-alice"><header class="actor-head"><h2>Alice</h2><span class="actor-status" id="sig-alice-status">待开始</span></header><div class="actor-body"><section class="material-group"><div class="group-heading"><h3>本地密钥</h3></div><button id="sig-generate" class="primary" data-work disabled>生成签名密钥对</button><div class="material" id="material-sig-public">
       <div class="material-head"><label for="sig-public"><span class="symbol">pk</span>公钥</label><div class="field-tools"><label class="tool import-tool" for="file-sig-public">导入<input type="file" id="file-sig-public" data-import="sig-public" accept=".bin,.hex,.txt,.b64" /></label><button class="tool" data-copy="sig-public" type="button">复制</button></div></div>
@@ -168,11 +157,33 @@
       </div>
       <label class="sr-only" for="verify-message">收到的消息</label><textarea id="verify-message" class="message-input" spellcheck="false" autocomplete="off" placeholder="接收消息，或粘贴需要验签的原文"></textarea><div class="material" id="material-verify-signature">
       <div class="material-head"><label for="verify-signature"><span class="symbol">sig</span>收到的签名</label><div class="field-tools"><label class="tool import-tool" for="file-verify-signature">导入<input type="file" id="file-verify-signature" data-import="verify-signature" accept=".bin,.hex,.txt,.b64" /></label><button class="tool" data-copy="verify-signature" type="button">复制</button></div></div>
-      <textarea id="verify-signature" data-field="verify-signature" spellcheck="false" autocomplete="off"  placeholder="从传输区接收，或粘贴 / 导入签名" aria-describedby="size-verify-signature"></textarea>
+      <textarea id="verify-signature" data-field="verify-signature" spellcheck="false" autocomplete="off"  placeholder="接收 Alice 的签名，或粘贴、导入签名" aria-describedby="size-verify-signature"></textarea>
       <div class="material-foot"><span id="size-verify-signature" class="byte-count">— B</span></div>
     </div><button id="verify-button" class="primary" data-work disabled>验证签名</button></section><div class="verification-card" id="signature-verdict"><span class="verification-mark">σ</span><div><strong id="signature-verdict-title">等待验证</strong><p id="signature-verdict-detail">公钥、消息和签名就绪后，即可核对。</p></div></div></div></article></section><section class="result-panel" id="manual-result" tabindex="-1" aria-live="polite"><div class="result-heading"><div><h2 id="manual-summary">等待本次会话</h2></div></div><div class="result-facts"><div><span id="fact-one-label">公私钥对应关系</span><strong id="fact-one">待检查</strong></div><div><span id="fact-two-label">共享密钥比较</span><strong id="fact-two">待比较</strong></div><div><span>计算耗时</span><strong id="fact-time">—</strong></div></div></section>
+    <section class="replay" id="replay" hidden aria-labelledby="replay-title">
+      <div class="replay-heading">
+        <h3 id="replay-title">ML-DSA 验签复现</h3>
+        <div class="replay-actions">
+          <button class="quiet-button" type="button" id="replay-import">导入 JSON 并验签</button>
+          <input id="replay-file" type="file" hidden accept=".json,application/json">
+          <button class="quiet-button" type="button" id="replay-export" disabled>导出验签用例</button>
+        </div>
+      </div>
+      <p>导入 JSON 后，浏览器会替换 Bob 的输入并重新验签。仅支持普通消息和空上下文，不支持预哈希或外部 μ。</p>
+      <p>导出的用例含公钥、完整消息、签名、参数和本次验签结果，供下次核对。用例不含私钥，请只用可公开的测试消息。</p>
+      <p id="replay-status" role="status"></p>
+      <details id="replay-details" hidden>
+        <summary>核对输入长度、SHA-256 与实现版本</summary>
+        <dl>
+          <dt>公钥</dt><dd id="replay-public"></dd>
+          <dt>消息</dt><dd id="replay-message"></dd>
+          <dt>签名</dt><dd id="replay-signature"></dd>
+          <dt>实现</dt><dd id="replay-version"></dd>
+        </dl>
+      </details>
+    </section>
     <nav class="lab-reading" aria-label="实验参考">
-      <a href="./index.html?algorithm=ml-dsa&amp;variant=65#replay">ML-DSA 验签复现</a>
+      <a id="replay-link" href="./index.html?algorithm=ml-dsa&amp;variant=65#replay">ML-DSA 验签复现</a>
       <a href="/knowledge#algorithms">算法标准与参数</a>
       <a href="/research/tlcp-benchmark">TLCP 性能测试工具</a>
     </nav>
@@ -184,11 +195,13 @@
     <div>
       <span>© 2026 王一彪</span>
       <nav aria-label="页脚导航">
+        <a href="/notebook">研究手记</a>
         <a href="/news/subscribe">订阅日报</a>
         <a href="https://github.com/yibiaowangsd/liangzai-homepage" target="_blank" rel="noreferrer">本站源码</a>
         <a href="#site-top">回到顶部</a>
       </nav>
-    </div>
+      <p>数据留在浏览器里，请只用测试密钥和测试消息。</p>
+    </header>
   </footer>
 </body>
 </html>

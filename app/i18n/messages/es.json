@@ -115,15 +115,15 @@
       "siteName": "Wang Yibiao",
       "description": "Documento cómo incorporar algoritmos poscuánticos en TLS, TLCP, SSH e IKE y los problemas de rendimiento e interoperabilidad de la migración."
     },
-    "title": "Criptografía poscuántica y protocolos seguros",
-    "intro": "Documento cómo incorporar algoritmos poscuánticos en TLS, TLCP, SSH e IKE y los problemas de rendimiento e interoperabilidad de la migración.",
+    "title": "Notas de criptografía",
+    "intro": "Soy Wang Yibiao. Aquí anoto lo que descubro al leer estándares y probar cómo funcionan los algoritmos poscuánticos en TLS, SSH e IKE.",
     "research": "Estudios recientes",
     "allResearch": "Todos los estudios",
     "allNews": "Todas las noticias",
     "morning": {
       "title": "Último boletín",
       "loading": "…",
-      "unavailable": "El último boletín no está disponible en este momento. Vuelve a intentarlo más tarde.",
+      "unavailable": "Boletín en vivo no disponible. Mostramos el archivo temático.",
       "newsLink": "Ir a la página de noticias",
       "source": "Fuente original"
     },
@@ -133,15 +133,21 @@
       "Rendimiento",
       "Políticas de migración"
     ],
-    "experiment": "Elige los parámetros para el laboratorio",
+    "experiment": "Comparar tamaños de claves, textos cifrados y firmas",
     "news": "Leer noticias",
-    "lab": "Abrir el laboratorio",
+    "lab": "Laboratorio",
     "params": {
       "algorithm": "Algoritmo",
       "publicKey": "Clave pública",
       "output": "Cifrado o firma"
     },
-    "focus": "Mis temas"
+    "focus": "Mis temas",
+    "read": "Archivo de artículos",
+    "tasks": {
+      "ml-kem": "¿Cómo obtienen ambas partes la misma clave?",
+      "ml-dsa": "¿Es válida la firma si se cambia una letra?",
+      "slh-dsa": "¿Cuánto ocupa una firma basada en hash?"
+    }
   },
   "about": {
     "metadata": {

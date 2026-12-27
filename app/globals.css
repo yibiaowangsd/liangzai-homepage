@@ -1,18 +1,20 @@
 :root {
   color-scheme: light;
-  --ink: #17211f;
-  --paper: #faf9f6;
-  --accent: #006954;
-  --muted: #5a6863;
-  --line: #dce2db;
+  --ink: #212722;
+  --paper: #fbfaf6;
+  --accent: #185846;
+  --rust: #a44028;
+  --muted: #646b61;
+  --line: #dcded4;
   --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+  --hand: "Ma Shan Zheng", "Kaiti SC", KaiTi, var(--serif);
   --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --gutter: clamp(18px, 4vw, 56px);
-  --measure: min(1160px, 100% - 2 * var(--gutter));
+  --measure: min(1120px, 100% - 2 * var(--gutter));
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+html { background: var(--paper); color: var(--ink); accent-color: var(--accent); -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
 body { margin: 0; font: 16px/1.7 var(--sans); display: flex; min-height: 100vh; flex-direction: column; }
 .site-content { flex: 1; min-width: 0; }
 :where(h1,h2,h3,h4,h5,h6,p,ol,ul,figure,dl,dd,blockquote,pre) { margin: 0; }
@@ -24,20 +26,27 @@ body { margin: 0; font: 16px/1.7 var(--sans); display: flex; min-height: 100vh; 
 :where(button:disabled) { cursor: not-allowed; }
 :where(code,pre,kbd) { font-family: var(--mono); }
 :where(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
-::selection { background: #c6e8dd; color: var(--ink); }
+::selection { background: #d8e7da; color: var(--ink); }
 .site-width { width: var(--measure); margin-inline: auto; }
 .skip-link { position: absolute; top: -150px; left: 1rem; padding: 12px; background: var(--ink); color: white; z-index: 50; }
 .skip-link:focus { top: 8px; }
 .site-chrome { border-bottom: 1px solid var(--line); }
 .masthead, .site-footer > div { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.masthead { min-height: 75px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; font: 700 21px/1.1 var(--serif); white-space: nowrap; letter-spacing: .025em; }
+.masthead { min-height: 78px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 700 22px/1.1 var(--serif); white-space: nowrap; letter-spacing: .06em; }
 .desktop-nav, .chrome-actions, .site-footer nav { display: flex; align-items: center; }
-.desktop-nav { gap: clamp(20px, 3.15vw, 44px); font-weight: 500; font-size: 15px; }
+.desktop-nav { gap: clamp(20px, 3vw, 40px); font-weight: 500; font-size: 16px; }
 .desktop-nav a { position: relative; padding: 12px 0; white-space: nowrap; }
 .desktop-nav a:is([aria-current],:hover) { color: var(--accent); }
-.desktop-nav a[aria-current]::after { content: ""; position: absolute; bottom: 3px; height: 2px; inset-inline: 0; background: var(--accent); }
-.chrome-actions { gap: 18px; }
+.desktop-nav a[aria-current]::after { content: ""; position: absolute; bottom: 4px; height: 1.5px; inset-inline: 0; background: var(--accent); }
+.chrome-actions { gap: 20px; }
+.site-chrome .brand { color: var(--accent); }
+.masthead[data-localized] .brand { letter-spacing: 0; }
+.site-chrome :is(.language-picker, .jump-trigger) { font-size: 14px; }
+.site-chrome .language-picker::before { content: ""; position: absolute; height: 15px; left: -10px; border-left: 1px solid var(--line); }
+@media (max-width: 920px) {
+  .site-chrome .language-picker::before { display: none; }
+}
 .site-footer { margin-top: clamp(44px, 6vw, 88px); border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .site-footer > div { padding-block: 22px; flex-wrap: wrap; gap: 8px 20px; }
 .site-footer nav { gap: 24px; flex-wrap: wrap; }
@@ -80,4 +89,11 @@ body { margin: 0; font: 16px/1.7 var(--sans); display: flex; min-height: 100vh; 
   .masthead .brand { font-size: 16px; }
   .masthead .brand img { width: 24px; }
   .masthead .chrome-actions { gap: 7px; }
+}
+
+/* The Chinese title and byline use just nine glyphs, served from this origin. */
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url("/assets/type/ma-shan-zheng.woff") format("woff");
+  font-display: swap;
 }

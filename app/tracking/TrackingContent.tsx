@@ -1,6 +1,7 @@
 import { createElement, Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import type { ContentNode } from "./catalog";
+import TrackingContents from "./TrackingContents";
 
 type Filter = { region?: string; scene?: string };
 
@@ -33,6 +34,17 @@ function renderNode(node: ContentNode, filter: Filter): ReactNode {
     "aria-current": node["aria-current"],
     "aria-hidden": node["aria-hidden"],
   };
+  if (node.tag === "nav" && node.style === "topics-nav") {
+    return <aside className="ref-rail"><TrackingContents title="标准目录">
+      <nav {...props}>{renderNodes(node.children, filter)}</nav>
+    </TrackingContents></aside>;
+  }
+  const heading = node.children[0];
+  if (node.tag === "nav" && !node.style && typeof heading === "object" && heading.style === "kicker") {
+    return <TrackingContents title={renderNodes(heading.children, filter)}>
+      <nav {...props}>{renderNodes(node.children.slice(1), filter)}</nav>
+    </TrackingContents>;
+  }
   // Identify the source of the imported reading list separately from our research.
   const children = node.tag === "h2" && node.id === "articles" && node.children[0] === "原创文章"
     ? "PQC InfoHub 系列文章"

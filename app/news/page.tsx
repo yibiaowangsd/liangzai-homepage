@@ -154,12 +154,12 @@ export default async function NewsPage({
       {failed ? (
         <section className="news-state">
           <h2>新闻暂时无法载入</h2>
-          <p>请稍后刷新，继续阅读最新消息。</p>
+          <p>请稍后刷新。也可以先读<Link href="/topics">专题追踪</Link>中的往期报道。</p>
         </section>
       ) : !newest ? (
         <section className="news-state">
-          <h2>{date ? "该日期暂无日报" : "下一版简报正在路上"}</h2>
-          {date ? <p>请选择日历中已发布的日期，或<Link href={newsListingHref({ page: 1, category })}>阅读最新一期</Link>。</p> : <p>自动发布完成后，这里会直接读取最新一期。</p>}
+          <h2>{date ? "该日期暂无日报" : "暂无已发布的日报"}</h2>
+          {date ? <p>请选择日历中已发布的日期，或<Link href={newsListingHref({ page: 1, category })}>阅读最新一期</Link>。</p> : <p>日报每天北京时间 08:10 开始更新。<Link href="/news/weekly">查看每周回顾</Link></p>}
         </section>
       ) : (
         <>
@@ -186,9 +186,9 @@ export default async function NewsPage({
                 />
               ))}
               {category && !availableSections.length && <p className="news-state">
-                本期暂无{categoryLabels[category]}。<Link href={newsListingHref({ page: 1, date: newest.date })}>查看本期其他栏目</Link>
+                本期没有“{categoryLabels[category]}”的报道。<Link href={newsListingHref({ page: 1, date: newest.date })}>查看本期其他栏目</Link>
               </p>}
-              {!category && !availableSections.length && <p className="news-state">本期暂无新闻，请选择其他日期。</p>}
+              {!category && !availableSections.length && <p className="news-state">本期没有报道，请从日历中选择其他日期。</p>}
             </div>
           </div>
 

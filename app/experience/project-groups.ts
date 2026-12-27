@@ -2,8 +2,8 @@ import type { Messages } from "../i18n/site-language";
 
 type Route = keyof Messages["chrome"]["destinations"];
 
-export const primaryRoutes = ["/news", "/research", "/knowledge", "/pqc-practice", "/about"] as const satisfies readonly Route[];
+export const primaryRoutes = ["/research", "/pqc-practice", "/knowledge", "/news", "/about"] as const satisfies readonly Route[];
 export const projectGroups = [
-  { id: "read", paths: ["/news", "/news/subscribe", "/research", "/knowledge", "/topics", "/tracking", "/notebook"] },
-  { id: "lab", paths: ["/research/tlcp-benchmark", "/pqc-arsenal", "/pqc-practice", "/naiwa-certificate"] },
+  { id: "read", paths: ["/research", "/knowledge", "/tracking", "/topics", "/news", "/news/subscribe", "/notebook"] },
+  { id: "lab", paths: ["/pqc-practice", "/pqc-arsenal", "/naiwa-certificate", "/research/tlcp-benchmark"] },
 ] as const satisfies ReadonlyArray<{ id: string; paths: readonly Route[] }>;

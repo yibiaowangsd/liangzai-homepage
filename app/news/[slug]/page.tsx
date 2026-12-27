@@ -113,7 +113,6 @@ export default async function NewsDetailPage({
             <time dateTime={item.published_at}>日报日期 · {formatNewsDate(item.published_at)}</time>
             <span>{item.source_name || "原始来源"}</span>
             <span>约 {readingMinutes} 分钟阅读</span>
-            {tags.map((tag) => <i key={tag}>{tag}</i>)}
             <SaveNote href={newsStoryHref(item.slug, "/news")} title={item.title} />
           </div>
           <div className="article-reading-start">
@@ -137,9 +136,8 @@ export default async function NewsDetailPage({
                 阅读原文
               </a>
             )}
-            <p>
-              {isFlash ? "快讯摘录了原始资料中的主要事实。" : "正文根据原始资料编译，较长的原文保留主要事实与论证。"}
-            </p>
+            <p>{isFlash ? "快讯摘录原文要点。" : "正文据原文编译。完整论证和数据请参阅原文。"}</p>
+            {!!tags.length && <div className="article-tags">{tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
           </footer>
           {relatedTopics.length > 0 && <nav className="article-topic-links" aria-label="相关专题"><strong>专题追踪</strong>{relatedTopics.map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}</nav>}
           <nav className="article-reading-nav" aria-label="本期连续阅读">

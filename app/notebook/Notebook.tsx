@@ -117,15 +117,18 @@ export default function Notebook() {
 
   return <div className="book-grid">
       <section className="book-editor" aria-labelledby="editor-heading">
-        <h2 id="editor-heading">{editing ? "编辑手记" : "写一条手记"}</h2>
-        <p className="book-tip">仅存当前浏览器，未加密。请勿记录密钥或内部资料。</p>
+        <div className="book-row">
+          <h2 id="editor-heading">{editing ? "编辑手记" : "写手记"}</h2>
+          {notes.length > 0 && <a className="book-jump" href="#records-heading">我的记录（{notes.length}）↓</a>}
+        </div>
+        <p className="book-tip">手记仅保存在当前浏览器，未经加密。请勿写入密钥或内部资料。</p>
         {error && <p role="alert">{error}</p>}
         <form autoComplete="off" spellCheck={false} onSubmit={event => { event.preventDefault(); save(); }}>
-          <label>问题<input ref={question} value={draft.title} maxLength={limits.title} required placeholder="这次想弄清什么？"
+          <label>问题<input ref={question} value={draft.title} maxLength={limits.title} required placeholder="写下要查证的问题"
             onChange={event => { setDraft({ ...draft, title: event.target.value }); setFeedback(""); }} /></label>
-          <label>判断与证据<textarea rows={4} value={draft.evidence} maxLength={limits.evidence} placeholder="初步结论、版本、复测结果或参考资料"
+          <label>判断与证据<textarea rows={4} value={draft.evidence} maxLength={limits.evidence} placeholder="记录观察结果、测试版本或出处"
             onChange={event => setDraft({ ...draft, evidence: event.target.value })} /></label>
-          <label>下一步<textarea rows={2} value={draft.next} maxLength={limits.next} placeholder="还有哪一步需要确认？"
+          <label>下一步<textarea rows={2} value={draft.next} maxLength={limits.next} placeholder="下次要复核的细节"
             onChange={event => setDraft({ ...draft, next: event.target.value })} /></label>
           <div className="book-row">
             <select aria-label="手记状态" value={draft.status} onChange={event => setDraft({ ...draft, status: event.target.value as Status })}>
@@ -162,19 +165,19 @@ export default function Notebook() {
             <div className="book-row">
               {note.href && <a href={note.href}>查看来源</a>}
               <button onClick={() => edit(note)}>编辑</button>
-              <button onClick={() => remove(note)}>删除</button>
+              <button className="book-delete" onClick={() => remove(note)}>删除</button>
             </div>
           </article>)}
         </> : <div className="book-empty">
-          <p>在文章里选择「加入手记」，或从下面的问题开始。</p>
+          <p>读文章时点「加入手记」，或选一个问题起草。</p>
           {examples.map(item => <div key={item.href}>
             <h3><a href={item.href}>{item.title}</a></h3>
-            <button onClick={() => edit(null, item)}>用这个问题起草</button>
+            <button onClick={() => edit(null, item)}>用此题起草</button>
           </div>)}
         </div>}
         <section id="backup" className="book-backup" aria-label="本地备份">
           <h3>备份与迁移</h3>
-          <p className="book-tip">清除站点数据会删除手记。JSON 备份包含全部记录，恢复时保留本机同编号的内容。</p>
+          <p className="book-tip">清除网站数据前，请先备份全部手记。恢复 JSON 时，编号相同的记录以本机为准。</p>
           <div className="book-row">
             <button onClick={() => download(notes, "json")} disabled={!notes.length}>备份 JSON</button>
             <button onClick={() => file.current?.click()} disabled={!!error}>恢复备份</button>
