@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import SaveNote from "../../notebook/SaveNote";
+import { coverStory } from "../keyword-cover";
 import StoryImage from "../StoryImage";
 import { topicsForStory } from "../../../news/topics.js";
 import { newsListingHref, newsStoryHref, parseNewsContext, type NewsSearchParams } from "../navigation";
@@ -14,6 +15,7 @@ import {
   getNewsDetail,
   getNewsEditions,
   parseTags,
+  type NewsItem,
 } from "../news-api";
 
 function NewsBody({ content }: { content: string }) {
@@ -84,11 +86,19 @@ export default async function NewsDetailPage({
   searchParams: Promise<NewsSearchParams>;
 }) {
   const { slug } = await params;
-  const context = parseNewsContext(await searchParams);
-  const listingHref = newsListingHref(context);
   const item = await getNewsDetail(slug);
-  if (!item || !item.content) notFound();
+  if (!item?.content) notFound();
 
+  // Keep the 404 check in the page probe, but resolve edition navigation
+  // only during the actual render, when category and date are available.
+  return <Article item={{ ...item, content: item.content }} context={parseNewsContext(await searchParams)} />;
+}
+
+async function Article({ item, context }: {
+  item: NewsItem & { content: string };
+  context: ReturnType<typeof parseNewsContext>;
+}) {
+  const listingHref = newsListingHref(context);
   const editionDate = newsEditionDate(item.published_at);
   const readingCategory = context.category === item.category ? context.category : undefined;
   const editionHref = newsListingHref({ page: 1, category: readingCategory, date: editionDate || undefined });
@@ -106,7 +116,7 @@ export default async function NewsDetailPage({
     <main id="main-content" className={isFlash ? "article-page article-flash" : "article-page"}>
       <article className="article-shell">
         <header className="article-header">
-          <Link className="article-back" href={listingHref}>返回前沿新闻</Link>
+          <Link prefetch={false} className="article-back" href={listingHref}>返回前沿新闻</Link>
           <span className="article-kicker">{categoryLabels[item.category] || item.category}</span>
           <h1>{item.title}</h1>
           <div className="article-byline">
@@ -118,7 +128,7 @@ export default async function NewsDetailPage({
           </div>
           <div className="article-reading-start">
             {!isFlash && <figure className="article-hero-image">
-              <StoryImage item={item} eager />
+              <StoryImage item={coverStory(item)} eager />
             </figure>}
             <div className="article-takeaway">
               {item.summary && <p className="article-deck">{item.summary}</p>}
@@ -141,9 +151,9 @@ export default async function NewsDetailPage({
               {isFlash ? "快讯摘录了原始资料中的主要事实。" : "正文根据原始资料编译，较长的原文保留主要事实与论证。"}
             </p>
           </footer>
-          {relatedTopics.length > 0 && <nav className="article-topic-links" aria-label="相关专题"><strong>专题追踪</strong>{relatedTopics.map(topic => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}</nav>}
+          {relatedTopics.length > 0 && <nav className="article-topic-links" aria-label="相关专题"><strong>专题追踪</strong>{relatedTopics.map(topic => <Link prefetch={false} key={topic.slug} href={`/topics/${topic.slug}`}>{topic.name}</Link>)}</nav>}
           <nav className="article-reading-nav" aria-label="本期连续阅读">
-            <Link className="article-edition-return" href={editionHref}>
+            <Link prefetch={false} className="article-edition-return" href={editionHref}>
               <span>返回本期{position && <b> · {position.number} / {position.total}</b>}</span>
               <small>{editionDate}{readingCategory ? ` · ${categoryLabels[readingCategory]}` : " · 全部新闻"}</small>
             </Link>

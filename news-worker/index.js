@@ -38,7 +38,10 @@ function corsHeaders(request) {
 }
 
 function json(request, data, status = 200) {
-  return new Response(JSON.stringify(data, null, 2), {
+  // A public cache hit already contains our serialized JSON. Recreate
+  // the client headers (especially CORS), but keep the body streaming.
+  const body = data instanceof ReadableStream ? data : JSON.stringify(data, null, 2);
+  return new Response(body, {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { coverStory } from "./keyword-cover";
 import StoryImage from "./StoryImage";
 import NewsFocus from "./NewsFocus";
 import NewsDatePicker from "./NewsDatePicker";
@@ -56,7 +57,7 @@ function TopicDesk({
                 </div>
                 {!flash && <Link className="news-thumbnail" prefetch={false} href={href}
                   aria-label={"阅读：" + item.title}>
-                  <StoryImage item={item} eager={lead} />
+                  <StoryImage item={coverStory(item)} eager={lead} />
                 </Link>}
               </article>
             </li>
@@ -67,7 +68,13 @@ function TopicDesk({
   );
 }
 
-export default async function NewsPage({
+// vinext calls the page once to probe it and again to render it. Keep I/O in
+// the child so a dated listing never fetches an extra, unfiltered latest issue.
+export default function NewsPage(props: { searchParams: Promise<NewsSearchParams> }) {
+  return <NewsListing {...props} />;
+}
+
+async function NewsListing({
   searchParams,
 }: {
   searchParams: Promise<NewsSearchParams>;
@@ -113,20 +120,20 @@ export default async function NewsPage({
       <PageIntro
         title="前沿新闻"
         actions={<>
-          <Link href="/news/weekly">每周回顾</Link>
-          <Link href="/topics">专题追踪</Link>
-          <Link className="news-subscribe-link" href={category ? `/news/subscribe?category=${encodeURIComponent(category)}` : "/news/subscribe"}>订阅日报</Link>
+          <Link prefetch={false} href="/news/weekly">每周回顾</Link>
+          <Link prefetch={false} href="/topics">专题追踪</Link>
+          <Link prefetch={false} className="news-subscribe-link" href={category ? `/news/subscribe?category=${encodeURIComponent(category)}` : "/news/subscribe"}>订阅日报</Link>
         </>}
       />
 
       <section className="news-toolbar" aria-label="前沿新闻导航">
         {!failed && selectedDate ? (
           <nav className="news-day-controls" aria-label="本期日期与日刊切换">
-            <Link href={makeHref(Math.max(meta.page - 1, 1))} aria-label="查看较新一天" aria-disabled={meta.page <= 1} tabIndex={meta.page <= 1 ? -1 : undefined}>←</Link>
+            <Link prefetch={false} href={makeHref(Math.max(meta.page - 1, 1))} aria-label="查看较新一天" aria-disabled={meta.page <= 1} tabIndex={meta.page <= 1 ? -1 : undefined}>←</Link>
             <div>
               <NewsDatePicker key={selectedDate} date={selectedDate} dates={availableDates} category={category} />
             </div>
-            <Link href={makeHref(Math.min(meta.page + 1, meta.totalPages))} aria-label="查看较早一天" aria-disabled={meta.page >= meta.totalPages} tabIndex={meta.page >= meta.totalPages ? -1 : undefined}>→</Link>
+            <Link prefetch={false} href={makeHref(Math.min(meta.page + 1, meta.totalPages))} aria-label="查看较早一天" aria-disabled={meta.page >= meta.totalPages} tabIndex={meta.page >= meta.totalPages ? -1 : undefined}>→</Link>
           </nav>
         ) : <span />}
         <NewsCategoryMenu className="news-category-menu">
@@ -135,11 +142,12 @@ export default async function NewsPage({
             <i aria-hidden="true">⌄</i>
           </summary>
           <nav aria-label="新闻方向">
-            <Link href={categoryHref()} aria-current={!category ? "page" : undefined}>
+            <Link prefetch={false} href={categoryHref()} aria-current={!category ? "page" : undefined}>
               <span>全部新闻</span>
             </Link>
             {coreCategories.map((key) => (
               <Link
+                prefetch={false}
                 key={key}
                 href={categoryHref(key)}
                 aria-current={category === key ? "page" : undefined}
@@ -159,7 +167,7 @@ export default async function NewsPage({
       ) : !newest ? (
         <section className="news-state">
           <h2>{date ? "该日期暂无日报" : "下一版简报正在路上"}</h2>
-          {date ? <p>请选择日历中已发布的日期，或<Link href={newsListingHref({ page: 1, category })}>阅读最新一期</Link>。</p> : <p>自动发布完成后，这里会直接读取最新一期。</p>}
+          {date ? <p>请选择日历中已发布的日期，或<Link prefetch={false} href={newsListingHref({ page: 1, category })}>阅读最新一期</Link>。</p> : <p>自动发布完成后，这里会直接读取最新一期。</p>}
         </section>
       ) : (
         <>
@@ -186,7 +194,7 @@ export default async function NewsPage({
                 />
               ))}
               {category && !availableSections.length && <p className="news-state">
-                本期暂无{categoryLabels[category]}。<Link href={newsListingHref({ page: 1, date: newest.date })}>查看本期其他栏目</Link>
+                本期暂无{categoryLabels[category]}。<Link prefetch={false} href={newsListingHref({ page: 1, date: newest.date })}>查看本期其他栏目</Link>
               </p>}
               {!category && !availableSections.length && <p className="news-state">本期暂无新闻，请选择其他日期。</p>}
             </div>
@@ -194,6 +202,7 @@ export default async function NewsPage({
 
           <nav className="news-pagination" aria-label="新闻按日分页">
             <Link
+              prefetch={false}
               href={makeHref(Math.max(meta.page - 1, 1))}
               aria-disabled={meta.page <= 1}
               className={meta.page <= 1 ? "is-disabled" : undefined}
@@ -204,6 +213,7 @@ export default async function NewsPage({
             <div>
               {paginationPages.map((pageNumber) => (
                 <Link
+                  prefetch={false}
                   key={pageNumber}
                   href={makeHref(pageNumber)}
                   aria-current={pageNumber === meta.page ? "page" : undefined}
@@ -213,6 +223,7 @@ export default async function NewsPage({
               ))}
             </div>
             <Link
+              prefetch={false}
               href={makeHref(Math.min(meta.page + 1, meta.totalPages))}
               aria-disabled={meta.page >= meta.totalPages}
               className={

@@ -5,6 +5,10 @@ export type CoverStory = {
     title?: string;
     tags?: string | null;
 };
+// Only these four fields belong in the client image component's RSC payload.
+export function coverStory({ title, tags, category, cover_image }: CoverStory): CoverStory {
+    return { title, tags, category, cover_image };
+}
 const chip = "/news-covers/compute-v2.webp", network = "/news-covers/connection-v2.webp";
 const kem = "/assets/pqc/ml-kem-studio-v2.webp", signature = "/assets/pqc/ml-dsa-studio-v2.webp", hash = "/assets/pqc/slh-dsa-studio-v2.webp";
 const rules: {

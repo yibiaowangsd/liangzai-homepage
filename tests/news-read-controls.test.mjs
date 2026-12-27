@@ -60,6 +60,24 @@ test('public cache canonicalizes ignored parameters and keeps CORS specific to e
   assert.equal(invalid.status, 400); assert.equal(f.counters.reads, reads);
 });
 
+test('a HIT forwards the exact JSON bytes with fresh client headers and no database work', async t => {
+  const f = fixture(t);
+  const body = '{ "data": [ "中文", 1.00 ] }\n';
+  f.cache.match = async () => new Response(body, { headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': 'https://other.example',
+  } });
+  f.fail(true);
+  const response = await f.request('/api/news/editions', { Origin: 'https://wangyibiao.com' });
+  assert.equal(response.headers.get('X-News-Cache'), 'HIT');
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://wangyibiao.com');
+  assert.equal(response.headers.get('X-News-Rows-Read'), '0');
+  assert.equal(response.headers.get('Server-Timing'), 'd1;dur=0.000');
+  assert.equal(await response.text(), body);
+  assert.deepEqual(f.counters, { reads: 0, limits: 0, writes: 0 });
+});
+
 test('cached data expires within 60 seconds after publishing and date links remain correct', async t => {
   const f = fixture(t);
   assert.equal((await (await f.request('/api/news/editions')).json()).data[0].date, '2026-10-20');

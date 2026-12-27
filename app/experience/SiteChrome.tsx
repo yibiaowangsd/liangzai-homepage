@@ -20,7 +20,7 @@ export function SiteHeader() {
       <a className="skip-link" href="#main-content">{chrome.brand.skip}</a>
       <header className="site-chrome" id="site-top">
         <div className="site-width masthead" data-localized={locale !== "zh-CN" || undefined}>
-          <Link className="brand" href="/" aria-label={chrome.brand.home} aria-current={path === "/" ? "page" : undefined}>
+          <Link prefetch={false} className="brand" href="/" aria-label={chrome.brand.home} aria-current={path === "/" ? "page" : undefined}>
             <Image unoptimized src="/assets/liangzai-mark.svg" width={32} height={32} alt="" />
             {chrome.brand.name}
           </Link>
