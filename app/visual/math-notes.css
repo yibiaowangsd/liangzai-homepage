@@ -1,0 +1,30 @@
+.math-notes { border-bottom: 1px solid var(--line); }
+.math-notes summary { padding: 16px 0; font: 600 clamp(16px, 1.7vw, 20px)/1.6 var(--serif); color: var(--accent); }
+.math-notes summary::marker { font-size: .76em; }
+.math-columns { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 5%; padding: 12px 0 28px; align-items: center; line-height: 1.85; }
+.math-columns :is(p, output) + p { margin-top: .75em; }
+.math-columns figcaption { text-align: center; color: var(--muted); font-size: 14px; margin-top: 11px; }
+.math-columns output { display: block; font: 500 clamp(16px,1.65vw,21px)/1.6 var(--mono); color: var(--rust); margin-top: 12px; }
+.math-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; font: 17px/2 var(--mono); text-align: center; }
+.math-grid span, .math-bit, .math-bits button { color: var(--accent); background: #e4eee6; transition: background .28s; }
+.math-grid [data-out=true] { text-decoration: line-through 2px; color: var(--rust); background: #f5e5d9; }
+.math-filter { display: flex; gap: 5px 22px; flex-wrap: wrap; margin: 10px 0; }
+.math-filter :is(label, button) { display: flex; gap: 6px; align-items: center; min-height: 38px; cursor: pointer; font-size: 15px; }
+.math-filter button { padding: 3px 12px; color: var(--accent); border: 1px solid currentColor; background: transparent; }
+.math-filter button:hover { color: var(--rust); }
+.math-bits > div { display: grid; grid-template-columns: 2.4em repeat(8,minmax(0,1fr)) 2em; gap: 3px; font: 17px/2.35 var(--mono); text-align: center; margin: 4px 0; }
+.math-bits > div > span:first-child { font-family: var(--sans); font-size: 14px; align-self: center; }
+.math-bits button { font-family: var(--mono); border: 1px solid var(--accent); padding: 0; }
+.math-bits :is([data-on=true],[aria-pressed=true]) { color: white; background: var(--accent); }
+.math-bits div:first-child button:first-of-type { border-color: var(--rust); color: var(--rust); }
+.math-bits div:first-child button:first-of-type[aria-pressed=true] { color: white; background: var(--rust); }
+.math-bits div:last-child { border-top: 1px solid var(--muted); padding-top: 5px; }
+.math-poly { display: block; width: 100%; max-width: 465px; margin: auto; }
+.math-poly text { dominant-baseline: central; text-anchor: middle; font: 21px var(--mono); }
+.math-poly g path { animation: math-shift .65s ease-out; }
+@keyframes math-shift { from { stroke-dasharray: 0 410; } to { stroke-dasharray: 410 410; } }
+@media(max-width: 760px) {
+  .math-columns { grid-template-columns: minmax(0,1fr); gap: 20px; font-size: 15px; }
+  .math-grid { font-size: clamp(14px,4vw,17px); }
+  .math-bits > div { gap: 2px; font-size: 15px; }
+}

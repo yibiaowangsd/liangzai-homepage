@@ -4,6 +4,7 @@ import { mkdir, readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright';
 import { createUnexpectedFetchGuard } from '../tests/fixtures/unexpected-fetch.mjs';
+import { checkVisual } from './check-visual.mjs';
 import { checkProjectJourneys } from './check-project-journeys.mjs';
 
 // Run the built Worker and static lab against a fixed edition. Neither the server
@@ -133,10 +134,10 @@ const routes = [
   '/', '/news', article, '/news/subscribe', '/news/weekly',
   '/knowledge', '/notebook', '/research/tlcp-benchmark',
   '/research', '/research/smtp-starttls-hybrid-offer', '/topics', '/topics/uvw-kem',
-  '/tracking', '/tracking/performance', '/tracking/protocols/tls',
+  '/visual', '/tracking/algorithms', '/tracking/performance', '/tracking/protocols/tls',
   '/pqc-arsenal', '/pqc-practice/index.html', '/pqc-practice/audit.html', '/naiwa-certificate', '/about',
 ];
-const mainLinks = ['/research', '/pqc-practice', '/knowledge', '/news', '/about'];
+const mainLinks = ['/research', '/visual', '/pqc-practice', '/knowledge', '/news'];
 
 // A two-row masthead is valid on mobile. Check the actual controls, not the
 // bounding rect of the nav container, which may include empty space.
@@ -237,6 +238,7 @@ try {
     const browser = await engine.launch();
     try {
       if (!journeysOnly) await checkMatrix(browser, name);
+      await checkVisual(await offlinePage(browser, name), base, output, name);
       await checkProjectJourneys(await offlinePage(browser, name), base, output, name);
     } finally {
       await browser.close();

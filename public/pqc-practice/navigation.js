@@ -23,7 +23,8 @@ if (searchTrigger && source) {
   nav.setAttribute("aria-label", "栏目导航");
   for (const [label, href] of [
     ['首页', '/'],
-    ['技术资料', '/tracking'],
+    ['关于我', '/about'],
+    ['技术资料', '/tracking/algorithms'],
     ['研究手记', '/notebook'],
     ['TLCP 握手时延对比', '/research/tlcp-benchmark'],
     ['订阅日报', '/news/subscribe'],

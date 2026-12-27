@@ -1,0 +1,149 @@
+.classic-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(305px, 1fr);
+  gap: clamp(26px, 4.5vw, 64px);
+  align-items: center;
+  min-width: 0;
+  color: var(--ink);
+}
+.classic-figure, .classic-notes { min-width: 0; }
+.classic-figure { margin: 0; }
+.classic-figure svg { display: block; width: 100%; max-width: 526px; margin-inline: auto; }
+.classic-figure svg text { text-anchor: middle; dominant-baseline: central; font-family: var(--mono); }
+.classic-figure figcaption { margin-top: 12px; text-align: center; font: 14px/1.6 var(--sans); color: var(--muted); }
+.classic-notes { align-self: center; }
+.classic-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  font: 15px/1.5 var(--sans);
+}
+.classic-control select {
+  font: 600 17px/1.4 var(--mono);
+  color: var(--accent);
+  min-width: 76px;
+  min-height: 42px;
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  border-radius: 0;
+  padding: 4px 8px;
+}
+.classic-control span { color: var(--muted); font-size: 14px; }
+.classic-lesson { min-height: 134px; margin-top: 16px; animation: classic-arrive 300ms ease-out; }
+.classic-lesson h3 { margin: 0 0 8px; font: 700 clamp(20px, 2.1vw, 26px)/1.45 var(--serif); text-wrap: balance; }
+.classic-lesson p { font: 16px/1.8 var(--sans); margin: 0; text-wrap: pretty; }
+.classic-values { margin: 14px 0 0; border-top: 1px solid var(--line); }
+.classic-values > div { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.classic-values dt, .classic-ledger th { min-width: 2.5em; color: var(--muted); font: 14px/1.5 var(--sans); }
+.classic-values:not(.classic-rotor-values) dt { min-width: 4em; }
+.classic-values dd { margin: 0; font: 500 clamp(17px, 1.75vw, 21px)/1.36 var(--mono); letter-spacing: .03em; white-space: pre; }
+.classic-rotor-values > div { padding-block: 6px; }
+.classic-rotor-values dd { letter-spacing: 0; }
+.classic-output { color: var(--rust); }
+.classic-notes .classic-footnote { margin: 14px 0 0; font: 14px/1.65 var(--sans); color: var(--muted); }
+
+/* The numbered strip moves as individual cells to preserve their identity. */
+.classic-tile { transition: transform 550ms cubic-bezier(.4,0,.2,1); }
+.classic-tile rect { transition: fill 240ms, x 500ms, y 500ms, width 500ms, height 500ms; }
+.classic-band { transition: opacity 380ms, transform 380ms; }
+.classic-band[opacity="0"] { transform: translateY(10px); }
+.classic-figure .classic-grid-label { fill: var(--muted); font: 15px var(--sans); }
+.classic-rod-letter { fill: var(--accent); font-size: 28px; font-weight: 600; animation: classic-turn 480ms ease-out both; }
+.classic-letter { font-size: 24px; font-weight: 600; animation: classic-arrive 300ms ease-out both; }
+.classic-number { font-size: 18px; fill: var(--muted); }
+.classic-slot { font-size: 12px; fill: var(--muted); }
+.classic-cell-copy { font-size: 23px; font-weight: 600; }
+
+/* Local window of the alphabet square. The highlighted axes meet at the red cell. */
+.classic-square { width: 100%; max-width: 520px; margin-inline: auto; }
+.classic-square-title, .classic-square-side { font: 15px/1.5 var(--sans); color: var(--muted); }
+.classic-square-title { text-align: center; margin: 0 0 12px 16%; }
+.classic-square-side { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .15em; padding-top: 9%; }
+.classic-square-body { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 12px; }
+.classic-matrix { min-width: 0; position: relative; }
+.classic-cross {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: calc(100% / 6);
+  border: 2px solid var(--rust);
+  transition: transform 290ms ease-in-out;
+  pointer-events: none;
+}
+.classic-tabula, .classic-ledger { width: 100%; table-layout: fixed; border-collapse: collapse; font-family: var(--mono); }
+.classic-tabula :is(th,td) { height: clamp(40px, 4.35vw, 56px); font-size: clamp(20px, 2vw, 26px); padding: 0; text-align: center; font-weight: 400; }
+.classic-tabula th { color: var(--accent); font-weight: 650; }
+.classic-tabula thead { border-bottom: 1px solid var(--ink); }
+.classic-tabula thead td, .classic-tabula tbody th { border-right: 1px solid var(--ink); }
+.classic-tabula thead td { color: var(--muted); }
+.classic-tabula tbody td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.classic-tabula th[data-hit=true] { background: var(--accent); color: white; }
+.classic-tabula .classic-hit { background: var(--rust); color: #fff; font-weight: 700; animation: classic-mark 370ms both; }
+.classic-down, .classic-across { background: #deebdf; color: var(--accent); animation: classic-mark 400ms ease-out both; }
+.classic-sum { font: 600 clamp(18px, 1.8vw, 22px)/1.5 var(--mono); color: var(--accent); margin: 14px 0; white-space: pre; }
+.classic-sum strong { color: var(--rust); }
+.classic-ledger { border-top: 1px solid var(--line); }
+.classic-ledger tr { border-bottom: 1px solid var(--line); }
+.classic-ledger th { width: 18%; text-align: left; }
+.classic-ledger td { height: 42px; font-size: 21px; text-align: center; }
+.classic-ledger td[data-active=true] { background: #e7efe4; color: var(--accent); font-weight: 700; }
+.classic-ledger tr:last-child td { color: var(--rust); }
+.classic-ledger tr:last-child td[data-active=true] { background: #f7e4d8; }
+.classic-reveal { display: inline-block; animation: classic-arrive 300ms 320ms both; }
+
+/* Letter contacts remain still while the numbered contacts and wires turn. */
+.classic-machine svg { max-width: 406px; }
+.classic-wheel, .classic-pin { transition: transform 510ms cubic-bezier(.45,0,.2,1); }
+.classic-wheel { transform-origin: center; }
+.classic-pin { font-size: 18px; font-weight: 600; }
+.classic-outer { font-size: 27px; font-weight: 700; }
+.classic-inner { font-size: 20px; font-weight: 600; }
+.classic-wire { stroke: var(--rust); stroke-width: 4.5; fill: none; stroke-linecap: round; }
+.classic-flow { stroke-dasharray: 1; animation: classic-flow 470ms ease-out both; }
+.classic-lamp { animation: classic-mark 280ms 390ms both; }
+.classic-machine [data-advancing=true] :is(.classic-wheel, .classic-pin) { transition-duration: 350ms; }
+.classic-machine [data-advancing=true] .classic-flow { animation-duration: 290ms; animation-delay: 350ms; }
+.classic-machine [data-advancing=true] .classic-lamp { animation-duration: 150ms; animation-delay: 640ms; }
+
+@keyframes classic-arrive {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes classic-turn {
+  from { opacity: .2; transform: translateY(23px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes classic-flow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes classic-mark { from { opacity: .12; } to { opacity: 1; } }
+
+@media (max-width: 830px) {
+  .classic-scene { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .classic-machine svg { max-width: 345px; }
+  .classic-notes { width: 100%; max-width: 520px; margin-inline: auto; }
+  .classic-lesson { min-height: auto; margin-top: 12px; }
+  .classic-lesson p { font-size: 15px; }
+  .classic-values > div { gap: 10px; }
+  .classic-tabula :is(th,td) { height: clamp(34px, 9vw, 54px); font-size: clamp(17px, 4.6vw, 23px); }
+  .classic-control { font-size: 14px; }
+  .classic-square-body { gap: 6px; }
+  .classic-figure figcaption, .classic-notes .classic-footnote, .classic-square-title, .classic-square-side { font-size: 13px; }
+  .classic-number { font-size: 21px; }
+  .classic-slot { font-size: 15px; fill: #656f64; }
+  .classic-figure .classic-grid-label { font-size: 18px; }
+}
+@media (max-width: 385px) {
+  .classic-rotor-values dd, .classic-sum { font-size: 16px; }
+  .classic-tabula :is(th,td) { height: 32px; }
+  .classic-ledger td { font-size: 18px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .classic-scene *, .classic-scene *::before, .classic-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

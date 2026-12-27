@@ -32,6 +32,13 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
+    // vinext config redirects drop query strings, including lab presets from old bookmarks.
+    const path = url.pathname.replace(/\/$/, "");
+    if (path === "/pqc-practice" || path === "/tracking") {
+      url.pathname = path === "/pqc-practice" ? "/pqc-practice/index.html" : "/tracking/algorithms";
+      return Response.redirect(url.href, 307);
+    }
+
     if (url.pathname.startsWith("/api/naiwa-ca/")) {
       const failure = (error: string, status: number) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
       if (!env.NAIWA_CA) return failure("签发服务暂时无法受理，请稍后重试。", 503);

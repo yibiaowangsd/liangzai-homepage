@@ -56,7 +56,7 @@ test("renders the homepage: the latest research, the latest dispatch and the pra
   assert.match(html, /href="\/news\/homepage-fixture\?date=2026-10-02"/);
   assert.match(html, /href="\/research\/[^"]+"/);
   for (const route of [
-    "/news", "/research", "/topics", "/tracking", "/tracking/algorithms",
+    "/news", "/research", "/topics", "/visual", "/visual?chapter=rotor", "/tracking/algorithms",
     "/tracking/products", "/tracking/performance", "/tracking/policies",
     "/naiwa-certificate", "/pqc-arsenal", "/pqc-practice", "/about", "/news/subscribe",
   ]) assert.ok(html.includes(`href="${route}"`), `Homepage links to ${route}`);

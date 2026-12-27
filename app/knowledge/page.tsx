@@ -19,7 +19,7 @@ const chapters = fields.map(field => ({
 export default function Knowledge() {
   return <main id="main-content" className="knowledge reading-page">
     <PageIntro title="密码工程知识库" actions={<>
-      <Link href="/tracking">技术资料</Link>
+      <Link href="/tracking/algorithms">技术资料</Link>
       <Link href="/topics">专题追踪</Link>
       <Link href="/notebook">研究手记</Link>
     </>} />

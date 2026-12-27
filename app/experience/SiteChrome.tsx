@@ -49,6 +49,7 @@ export function SiteFooter() {
       <div className="site-width">
         <span>© 2026 {chrome.brand.name}</span>
         <nav aria-label={chrome.footer.nav}>
+          <Link prefetch={false} href="/about">{chrome.destinations["/about"].name}</Link>
           <Link prefetch={false} href="/notebook">{chrome.destinations["/notebook"].name}</Link>
           <Link prefetch={false} href="/news/subscribe">{chrome.destinations["/news/subscribe"].name}</Link>
           <a href="https://github.com/yibiaowangsd/liangzai-homepage" rel="noreferrer" target="_blank">{chrome.footer.source}</a>

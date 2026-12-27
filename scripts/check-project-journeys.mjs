@@ -12,7 +12,7 @@ export async function checkProjectJourneys(page, base, output, name) {
   await expect(page.locator('#research a[href^="/research/"]').first()).toBeVisible();
   await expect(page.locator('visitor-room')).toHaveCount(0);
   await expect(page.locator('.home-actions a')).toHaveCount(2);
-  await expect(page.locator('.home-actions a').first()).toHaveAttribute('href', '/research');
+  await expect(page.locator('.home-actions a').first()).toHaveAttribute('href', '/visual');
   await expect(page.locator('.home-actions a').last()).toHaveAttribute('href', '/pqc-practice');
   const resources = await page.locator('#projects a').evaluateAll(nodes => nodes.map(node => node.pathname));
   for (const path of ['/topics', '/pqc-arsenal', '/naiwa-certificate', '/tracking/algorithms', '/tracking/performance']) {
@@ -26,7 +26,7 @@ export async function checkProjectJourneys(page, base, output, name) {
   await expect(search).toBeFocused();
   const destinations = await dialog.locator('.jump-collection a').evaluateAll(nodes => nodes.map(node => node.pathname));
   assert.deepEqual(destinations.sort(), [
-    '/', '/about', '/news', '/news/subscribe', '/research', '/topics', '/tracking', '/knowledge', '/notebook', '/research/tlcp-benchmark',
+    '/', '/about', '/news', '/news/subscribe', '/research', '/topics', '/visual', '/tracking/algorithms', '/knowledge', '/notebook', '/research/tlcp-benchmark',
     '/pqc-arsenal', '/pqc-practice', '/naiwa-certificate',
   ].sort());
   if (output) await dialog.screenshot({ path: output + '/' + name + '-directory.png' });

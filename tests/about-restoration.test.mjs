@@ -29,3 +29,16 @@ test('retained technical pages link directly to the current lab', async () => {
   assert.doesNotMatch(html, /pqc-practice\/interop/);
   assert.match(html, /pqc-practice\//);
 });
+
+test('retired directory and lab routes keep bookmark parameters', async () => {
+  for (const [path, target] of [
+    ['/tracking', '/tracking/algorithms'],
+    ['/pqc-practice', '/pqc-practice/index.html'],
+  ]) {
+    const query = '?algorithm=ml-kem&variant=768';
+    const result = await render(path + query);
+    assert.equal(result.status, 307);
+    const url = new URL(result.headers.get('location'), 'https://example.test');
+    assert.equal(url.pathname + url.search, target + query);
+  }
+});

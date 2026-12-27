@@ -71,7 +71,11 @@
         "name": "Dossiers",
         "description": "Suivre des algorithmes, des protocoles et des projets dans le temps et retrouver les sources."
       },
-      "/tracking": {
+      "/visual": {
+        "name": "Guide visuel",
+        "description": "Les mathématiques de la cryptographie en animations, de la scytale à ML-KEM."
+      },
+      "/tracking/algorithms": {
         "name": "Ressources",
         "description": "Consulter les normes post-quantiques, la prise en charge par les composants, les mesures de performance et les plans de migration."
       },
@@ -142,7 +146,7 @@
       "output": "Chiffré ou signature"
     },
     "focus": "Mes sujets",
-    "read": "Les articles",
+    "rotor": "Comment le rotor transforme-t-il une lettre ?",
     "tasks": {
       "ml-kem": "Comment obtenir la même clé des deux côtés ?",
       "ml-dsa": "La signature reste-t-elle valide si on change une lettre ?",

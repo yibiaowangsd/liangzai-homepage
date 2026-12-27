@@ -26,7 +26,7 @@ export default function TopicsPage() {
       actions={<>
         <span>收录至 <time dateTime={index.throughDate}>{index.throughDate}</time></span>
         <Link href="/news">前沿新闻</Link>
-        <Link href="/tracking">技术资料</Link>
+        <Link href="/tracking/algorithms">技术资料</Link>
       </>}
     />
     <TopicDesk summaries={summaries} />

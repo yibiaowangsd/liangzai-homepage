@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (path === "search") return { title: "搜索 · 技术资料", robots: { index: false } };
   if (!page) return { title: "页面未找到 · 技术资料" };
   return {
-    title: path ? page.title + " · 技术资料" : "技术资料 · 王一彪",
+    title: page.title + " · 技术资料",
     description: page.description,
     alternates: { canonical: "https://wangyibiao.com" + trackingHref(path) },
   };
@@ -52,7 +52,7 @@ function TrackingSources({ path }: { path: string }) {
       <TrackingLink href={sourceHref(path)}>原站中文页 ↗</TrackingLink>
       <TrackingLink href={sourceHref(path, "en")} lang="en">English ↗</TrackingLink>
     </div>
-    {!path && <div className="tracking-source-contact">
+    {path === "algorithms" && <div className="tracking-source-contact">
       <TrackingLink href="https://cloud.tencent.com/">腾讯云 ↗</TrackingLink>
       <TrackingLink href="https://xlab.tencent.com/">腾讯玄武实验室 ↗</TrackingLink>
       <a href="mailto:pqc@tencent.com">pqc@tencent.com</a>
@@ -75,23 +75,23 @@ export default async function TrackingRoute({ params, searchParams }: Props) {
   const selectedScene = page?.scenes?.find(scene => scene.id === option(options, "scene")) ?? page?.scenes?.[0];
   const selectedRegion = page?.regions?.find(region => region.id === option(options, "region")) ?? page?.regions?.[0];
 
-  return <main id="main-content" className="tracking-page reading-page" data-tracking-path={path || "overview"}>
+  return <main id="main-content" className="tracking-page reading-page" data-tracking-path={path}>
     <div className="tracking-shell">
       <PageIntro
-        title={path ? page?.title ?? "搜索技术资料" : "技术资料"}
+        title={page?.title ?? "搜索技术资料"}
         back={trail && <Link href={trackingHref(trail.path)}>返回{trail.name}</Link>}
-        actions={!path ? <>
-          <span>资料截至 <time dateTime={catalogDate}>{catalogDate}</time></span>
-          <Link href="/topics">专题追踪</Link>
-          <Link href="/knowledge">知识库</Link>
-        </> : page && <>
+        actions={page && <>
+          {path === "algorithms" && <>
+            <span>资料截至 <time dateTime={catalogDate}>{catalogDate}</time></span>
+            <Link href="/topics">专题追踪</Link>
+          </>}
           {topic && <Link href={`/topics/${topic}`}>专题进展</Link>}
           <Link href="/knowledge">知识库</Link>
           <SaveNote href={trackingHref(path)} title={page.title} />
         </>}
         meta={page?.meta?.length ? <TrackingContent nodes={page.meta} /> : undefined}
       >
-        {path && page && <p>{page.description}</p>}
+        {page && <p>{page.description}</p>}
       </PageIntro>
 
       <TrackingNavigation path={path} query={query} />

@@ -1,5 +1,5 @@
 import { compactTerm, queryTerms } from "../research/query";
-import overview from "./data/overview.json";
+import performance from "./data/performance.json";
 import standards from "./data/standard.json";
 import components from "./data/components.json";
 import policies from "./data/policies.json";
@@ -45,9 +45,8 @@ export type TrackingPage = {
   benchmark?: { library: string; parameters: string[] };
 };
 
-export const catalog = { ...overview, ...standards, ...components, ...policies, ...articles } as Record<string, TrackingPage>;
+export const catalog = { ...performance, ...standards, ...components, ...policies, ...articles } as Record<string, TrackingPage>;
 export const sections = [
-  { path: "", name: "总览" },
   { path: "algorithms", name: "标准资料" },
   { path: "products", name: "组件选型" },
   { path: "performance", name: "性能评估" },

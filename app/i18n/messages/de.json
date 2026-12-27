@@ -71,7 +71,11 @@
         "name": "Themen",
         "description": "Algorithmen, Protokolle und Projekte im Zeitverlauf verfolgen und die Quellen nachlesen."
       },
-      "/tracking": {
+      "/visual": {
+        "name": "Krypto in Bildern",
+        "description": "Interaktive Animationen zur Mathematik der Kryptografie von der Skytale bis ML-KEM."
+      },
+      "/tracking/algorithms": {
         "name": "Referenzen",
         "description": "Post-Quanten-Standards, Komponentenunterstützung, Benchmarks und Migrationspläne nachschlagen."
       },
@@ -142,7 +146,7 @@
       "output": "Chiffrat oder Signatur"
     },
     "focus": "Meine Themen",
-    "read": "Zum Archiv",
+    "rotor": "Wie verändert ein Rotor einen Buchstaben?",
     "tasks": {
       "ml-kem": "Wie erhalten beide Seiten denselben Schlüssel?",
       "ml-dsa": "Bleibt die Signatur nach Änderung eines Buchstabens gültig?",

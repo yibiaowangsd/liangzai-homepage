@@ -71,7 +71,11 @@
         "name": "Temas",
         "description": "Sigue la evolución de algoritmos, protocolos y proyectos y consulta las fuentes."
       },
-      "/tracking": {
+      "/visual": {
+        "name": "Guía visual",
+        "description": "Explora las matemáticas de la criptografía con animaciones desde la escítala hasta ML-KEM."
+      },
+      "/tracking/algorithms": {
         "name": "Recursos",
         "description": "Consulta normas poscuánticas, compatibilidad de componentes, rendimiento y planes de migración."
       },
@@ -142,7 +146,7 @@
       "output": "Cifrado o firma"
     },
     "focus": "Mis temas",
-    "read": "Archivo de artículos",
+    "rotor": "¿Cómo transforma una letra el rotor?",
     "tasks": {
       "ml-kem": "¿Cómo obtienen ambas partes la misma clave?",
       "ml-dsa": "¿Es válida la firma si se cambia una letra?",

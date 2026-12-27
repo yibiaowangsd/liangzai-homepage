@@ -18,6 +18,7 @@
 | `app/notebook/` | 手记模型、本地存储和 JSON 备份，未授权时不保存或发送表单数据 |
 | `app/research/tlcp-benchmark/` | 计时口径、CSV 和分位数计算。演示数据不能作为用户测量结果保存 |
 | `app/tracking/` | 标准、实现、性能和政策资料。核对来源和资料日期后再更新快照 |
+| `app/visual/` | `chapters.ts` 维护时间线、步骤和来源，`VisualBook.tsx` 管理播放与章节链接。图解算例由 `tests/visual-*.test.mjs` 和 `scripts/check-visual.mjs` 核对 |
 | `app/pqc-arsenal/` | `catalog.ts` 维护原理、参数与跳转规则。首页示例直接复用该目录 |
 | `public/pqc-practice/` | 独立静态实验室、接入记录、WASM 与来源说明。同步维护两个 HTML 页的导航和 `navigation.js` 的搜索入口 |
 | `app/naiwa-certificate/`、`worker/naiwa-authority.ts` | 七步证书实验、签发服务和验证。保持旧证书标识、领取码、接口和持久对象绑定兼容 |

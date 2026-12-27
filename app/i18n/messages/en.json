@@ -71,7 +71,11 @@
         "name": "Topics",
         "description": "Follow algorithms, protocols and projects over time and trace developments back to their sources."
       },
-      "/tracking": {
+      "/visual": {
+        "name": "Visual guide",
+        "description": "Explore the mathematics of cryptography from the scytale to ML-KEM in interactive animations."
+      },
+      "/tracking/algorithms": {
         "name": "Resources",
         "description": "Browse post-quantum standards, component support, benchmarks and migration roadmaps."
       },
@@ -142,7 +146,7 @@
       "output": "Ciphertext or signature"
     },
     "focus": "My interests",
-    "read": "Browse the archive",
+    "rotor": "How does a rotor transform a letter?",
     "tasks": {
       "ml-kem": "How do both parties get the same key?",
       "ml-dsa": "Does a signature hold after a one-letter edit?",

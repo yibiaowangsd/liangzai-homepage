@@ -57,11 +57,13 @@ export default async function Home() {
           <h1 id="home-title">{home.title}</h1>
           <p className="home-description">{home.intro}</p>
           <div className="home-actions">
-            <Link prefetch={false} href="/research">{home.read}</Link>
+            <Link prefetch={false} href="/visual">{labels["/visual"].name}</Link>
             <a href="/pqc-practice">{home.lab}</a>
           </div>
         </div>
-        <Image unoptimized className="home-plate" src="/assets/rotors.svg" width="600" height="334" alt="" priority />
+        <Link href="/visual?chapter=rotor" prefetch={false} title={home.rotor}>
+          <Image unoptimized className="home-plate" src="/assets/rotors.svg" width="600" height="334" alt={home.rotor} priority />
+        </Link>
       </section>
 
       <div id="projects" className="home-spread">
@@ -134,7 +136,7 @@ export default async function Home() {
 
         <section className="references" aria-labelledby="resources-heading">
           <header className="home-heading">
-            <h2 id="resources-heading"><Link href="/tracking">{labels["/tracking"].name}</Link></h2>
+            <h2 id="resources-heading"><Link href="/tracking/algorithms">{labels["/tracking/algorithms"].name}</Link></h2>
             <Link href="/knowledge">{labels["/knowledge"].name}</Link>
           </header>
           <nav className="home-references" aria-labelledby="resources-heading">

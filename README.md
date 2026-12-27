@@ -5,12 +5,15 @@
 | 入口 | 主要内容 | 相关页面 |
 | --- | --- | --- |
 | [深度研究](/app/research) | 围绕一个工程问题记录实验方法、结果、原始证据和限制 | [研究原稿](/research)、[专题追踪](/app/topics) |
+| [图解密码学](/app/visual) | 用 12 章交互动画演示字母替换、模运算、曲线加法、签名和密钥封装 | [凯撒字盘](https://wangyibiao.com/visual?chapter=caesar)、[曲线上的加法](https://wangyibiao.com/visual?chapter=curve) |
 | [密码实验室](/public/pqc-practice) | 在本机运行密钥封装、签名、密钥交换与哈希 | [算法图鉴](/app/pqc-arsenal)、[参数接入记录](/public/pqc-practice/audit.html)、[证书实验](/app/naiwa-certificate) |
 | [知识库](/app/knowledge) | 按协议、算法、证书和迁移问题找研究、资料及验证工具 | [技术资料](/app/tracking)、[时延对比](/app/research/tlcp-benchmark) |
 | [前沿新闻](/app/news) | 按日期和栏目读简报，打开原文或继续阅读同一期 | [专题追踪](/app/topics)、[每周回顾](/app/news/weekly)、[订阅](/app/news/subscribe) |
 | [关于我](/app/about) | 研究方向、学习和工作经历、GitHub | [作者主页](https://github.com/yibiaowangsd) |
 
 搜索可用 Ctrl / ⌘ K 打开。首页、作者、导航和搜索界面支持八种语言，新闻与研究原文保留中文。
+
+从[密码棒](https://wangyibiao.com/visual)开始，可以逐步播放或勾选连播。点击时间线后，地址栏会保留当前章节。键盘焦点在正文时，空格控制播放，左右方向键切换步骤。图中使用教学模型和公开算例。数字签名章节调用浏览器 Web Crypto，ML-KEM 章节可以带着所选参数进入实验室。
 
 ## 把问题带到实验里
 

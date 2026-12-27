@@ -20,7 +20,7 @@ export default async function PqcArsenalPage({ searchParams }: {
   return (
     <main id="main-content" className="reading-page algorithm-guide">
       <PageIntro title="算法图鉴" actions={<>
-        <Link href="/tracking">技术资料</Link>
+        <Link href="/tracking/algorithms">技术资料</Link>
         <Link href="/naiwa-certificate">证书实验</Link>
         <a href="/pqc-practice">密码实验室</a>
       </>}>
