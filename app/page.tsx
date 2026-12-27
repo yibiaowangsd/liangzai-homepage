@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import RotorPlate from "./studio/RotorPlate";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getSiteLanguage } from "./i18n/site-language";
@@ -48,25 +48,28 @@ const indexCopy: Record<string, { title: string; deck?: string }> = {
 export default async function Home() {
   const { locale, messages: { chrome, home } } = await getSiteLanguage();
   const labels = chrome.destinations;
+  const [beforeName, afterName] = home.intro.split("{author}");
   const numbers = new Intl.NumberFormat(locale);
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   return (
-    <main id="main-content" className="site-width notes-home">
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-intro">
-          <h1 id="home-title">{home.title}</h1>
-          <p className="home-description">{home.intro}</p>
-          <div className="home-actions">
-            <Link prefetch={false} href="/visual">{labels["/visual"].name}</Link>
-            <a href="/pqc-practice">{home.lab}</a>
+    <main id="main-content" className="notes-home">
+      <div className="home-cover">
+        <section className="site-width home-hero" aria-labelledby="home-title">
+          <div className="home-intro">
+            <h1 id="home-title">{home.title}</h1>
+            <p className="home-description">
+              {beforeName}<Link href="/about" prefetch={false} title={labels["/about"].name}>{home.author}</Link>{afterName}
+            </p>
+            <div className="home-actions">
+              <Link prefetch={false} href="/visual">{labels["/visual"].name}</Link>
+              <a href="/pqc-practice">{home.lab}</a>
+            </div>
           </div>
-        </div>
-        <Link href="/visual?chapter=rotor" prefetch={false} title={home.rotor}>
-          <Image unoptimized className="home-plate" src="/assets/rotors.svg" width="600" height="334" alt={home.rotor} priority />
-        </Link>
-      </section>
+          <RotorPlate labels={{ rotor: home.rotor, turn: home.turn, wheel: home.wheel }} />
+        </section>
+      </div>
 
-      <div id="projects" className="home-spread">
+      <div id="projects" className="site-width home-spread">
         <section id="research" aria-labelledby="research-heading">
           <header className="home-heading">
             <h2 id="research-heading">{home.research}</h2>

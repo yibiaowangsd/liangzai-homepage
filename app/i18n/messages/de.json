@@ -120,7 +120,8 @@
       "description": "Ich dokumentiere den Einsatz von Post-Quanten-Verfahren in TLS, TLCP, SSH und IKE sowie Fragen zu Leistung und Interoperabilität."
     },
     "title": "Notizen zur Kryptografie",
-    "intro": "Ich bin Wang Yibiao. Hier notiere ich, was mir beim Lesen von Standards und beim Testen von Post-Quanten-Verfahren in TLS, SSH und IKE auffällt.",
+    "author": "Wang Yibiao",
+    "intro": "Ich bin {author}. Hier notiere ich, was mir beim Lesen von Standards und beim Testen von Post-Quanten-Verfahren in TLS, SSH und IKE auffällt.",
     "research": "Neue Studien",
     "allResearch": "Alle Studien",
     "allNews": "Alle Nachrichten",
@@ -146,6 +147,8 @@
       "output": "Chiffrat oder Signatur"
     },
     "focus": "Meine Themen",
+    "turn": "Rad anklicken oder ziehen",
+    "wheel": "Rad {n} drehen",
     "rotor": "Wie verändert ein Rotor einen Buchstaben?",
     "tasks": {
       "ml-kem": "Wie erhalten beide Seiten denselben Schlüssel?",

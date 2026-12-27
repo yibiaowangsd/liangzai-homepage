@@ -1,4 +1,4 @@
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -37,7 +37,16 @@ export async function generateTopics() {
   const editions = await Promise.all(names.map(name => readFile(new URL('news/inbox/' + name, root), 'utf8').then(JSON.parse)));
   const reports = JSON.parse(await readFile(new URL('public/pqc-practice/ngcc-reports-zh.json', root), 'utf8'));
   const index = buildTopicIndex(editions, reports);
-  await writeFile(new URL('app/topics/topic-index.json', root), JSON.stringify(index, null, 2) + '\n');
+  // The homepage imports this file while the dev server watches for changes.
+  // Publish it in one rename so a concurrent build never exposes partial JSON.
+  const target = new URL('app/topics/topic-index.json', root);
+  const pending = new URL('.topic-index-' + process.pid + '.tmp', target);
+  try {
+    await writeFile(pending, JSON.stringify(index, null, 2) + '\n');
+    await rename(pending, target);
+  } finally {
+    await rm(pending, { force: true });
+  }
   console.log(`Generated ${index.topics.length} technical dossiers through ${index.throughDate}.`);
   return index;
 }

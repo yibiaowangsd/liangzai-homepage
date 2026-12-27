@@ -120,7 +120,8 @@
       "description": "I write about integrating post-quantum algorithms into TLS, TLCP, SSH and IKE, with a focus on performance and interoperability."
     },
     "title": "Cryptography notes",
-    "intro": "I’m Wang Yibiao. I write about the details I find in packet traces and the experiments I run while bringing post-quantum cryptography to TLS, SSH and IKE.",
+    "author": "Wang Yibiao",
+    "intro": "I’m {author}. I write about the details I find in packet traces and the experiments I run while bringing post-quantum cryptography to TLS, SSH and IKE.",
     "research": "Recent research",
     "allResearch": "All research",
     "allNews": "All news",
@@ -146,6 +147,8 @@
       "output": "Ciphertext or signature"
     },
     "focus": "My interests",
+    "turn": "Click or drag a wheel",
+    "wheel": "Turn wheel {n}",
     "rotor": "How does a rotor transform a letter?",
     "tasks": {
       "ml-kem": "How do both parties get the same key?",

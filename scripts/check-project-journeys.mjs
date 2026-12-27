@@ -18,6 +18,39 @@ export async function checkProjectJourneys(page, base, output, name) {
   for (const path of ['/topics', '/pqc-arsenal', '/naiwa-certificate', '/tracking/algorithms', '/tracking/performance']) {
     assert.ok(resources.includes(path), 'missing home resource ' + path);
   }
+
+  const rotors = page.locator('button.rotor-control');
+  await expect(rotors).toHaveCount(3);
+  const [first, second, third] = await rotors.all();
+  await expect(first).toHaveAttribute('data-letter', 'W');
+  await expect(second).toHaveAttribute('data-letter', 'Y');
+  await expect(third).toHaveAttribute('data-letter', 'B');
+  await first.click();
+  await expect(first).toHaveAttribute('data-letter', 'X');
+  await first.press('ArrowLeft');
+  await expect(first).toHaveAttribute('data-letter', 'W');
+  await page.keyboard.press('ArrowRight');
+  await expect(first).toHaveAttribute('data-letter', 'X');
+  await page.keyboard.press('Tab');
+  await expect(second).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(second).toHaveAttribute('data-letter', 'Z');
+  await page.keyboard.press('ArrowRight');
+  await expect(second).toHaveAttribute('data-letter', 'A');
+  await page.keyboard.press('ArrowLeft');
+  await expect(second).toHaveAttribute('data-letter', 'Z');
+  await page.keyboard.press('Tab');
+  await expect(third).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(third).toHaveAttribute('data-letter', 'C');
+  await expect(first).toHaveAttribute('data-letter', 'X');
+  await expect(second).toHaveAttribute('data-letter', 'Z');
+  await page.locator('.rotor-caption a[href="/visual?chapter=rotor"]').click();
+  await page.waitForURL(url => url.pathname.replace(/\/$/, '') === '/visual' && url.searchParams.get('chapter') === 'rotor');
+  await expect(page.locator('.visual-stage[data-chapter="rotor"]')).toBeVisible();
+  console.log(name, 'home rotor controls, keyboard wraparound and lesson link passed');
+
+  await open('/');
   const trigger = page.locator('.jump-trigger');
   await trigger.focus();
   await page.keyboard.press('Control+k');

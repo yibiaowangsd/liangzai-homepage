@@ -120,7 +120,8 @@
       "description": "Documento cómo incorporar algoritmos poscuánticos en TLS, TLCP, SSH e IKE y los problemas de rendimiento e interoperabilidad de la migración."
     },
     "title": "Notas de criptografía",
-    "intro": "Soy Wang Yibiao. Aquí anoto lo que descubro al leer estándares y probar cómo funcionan los algoritmos poscuánticos en TLS, SSH e IKE.",
+    "author": "Wang Yibiao",
+    "intro": "Soy {author}. Aquí anoto lo que descubro al leer estándares y probar cómo funcionan los algoritmos poscuánticos en TLS, SSH e IKE.",
     "research": "Estudios recientes",
     "allResearch": "Todos los estudios",
     "allNews": "Todas las noticias",
@@ -146,6 +147,8 @@
       "output": "Cifrado o firma"
     },
     "focus": "Mis temas",
+    "turn": "Pulsa o arrastra una rueda",
+    "wheel": "Girar la rueda {n}",
     "rotor": "¿Cómo transforma una letra el rotor?",
     "tasks": {
       "ml-kem": "¿Cómo obtienen ambas partes la misma clave?",

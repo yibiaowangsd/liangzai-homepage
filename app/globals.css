@@ -1,13 +1,14 @@
 :root {
   color-scheme: light;
-  --ink: #202124;
-  --paper: #ffffff;
-  --accent: #12604c;
-  --rust: #a44028;
-  --muted: #545b62;
-  --wash: #f3f5f6;
-  --selected: #e3f1eb;
-  --line: #d9dfe1;
+  --ink: #1c1d1b;
+  --paper: #fcfbf7;
+  --accent: #195748;
+  --rust: #a9331c;
+  --muted: #5d5c55;
+  --wash: #f1efe8;
+  --selected: #e2eee7;
+  --line: #dad8cf;
+  --vermilion: #d73920;
   --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", serif;
   --hand: "Ma Shan Zheng", "Kaiti SC", KaiTi, var(--serif);
@@ -39,10 +40,15 @@ body { margin: 0; font: 16px/1.7 var(--sans); display: flex; min-height: 100vh; 
 .desktop-nav, .chrome-actions, .site-footer nav { display: flex; align-items: center; }
 .desktop-nav { gap: clamp(20px, 3vw, 40px); font-weight: 500; font-size: 16px; }
 .desktop-nav a { position: relative; padding: 12px 0; white-space: nowrap; }
-.desktop-nav a:is([aria-current],:hover) { color: var(--accent); }
-.desktop-nav a[aria-current]::after { content: ""; position: absolute; bottom: 4px; height: 3px; inset-inline: 0; border-radius: 2px; background: var(--accent); }
+.desktop-nav a:is([aria-current],:hover) { color: var(--ink); }
+.desktop-nav a::after {
+  content: ""; position: absolute; bottom: 4px; height: 2px; inset-inline: 0;
+  background: var(--vermilion); transform: scaleX(0); transform-origin: left;
+  transition: transform .22s ease-out;
+}
+.desktop-nav a:is([aria-current],:hover,:focus-visible)::after { transform: scaleX(1); }
 .chrome-actions { gap: 20px; }
-.site-chrome .brand { color: var(--accent); }
+.site-chrome .brand { color: var(--ink); }
 .masthead[data-localized] .brand { letter-spacing: 0; }
 .site-chrome :is(.language-picker, .jump-trigger) { font-size: 14px; }
 .site-chrome .language-picker::before { content: ""; position: absolute; height: 15px; left: -10px; border-left: 1px solid var(--line); }
@@ -105,12 +111,13 @@ body { margin: 0; font: 16px/1.7 var(--sans); display: flex; min-height: 100vh; 
   min-height: 42px;
   padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: 24px;
+  border-radius: 8px;
+  transition: background-color .18s, border-color .18s, color .18s;
   color: var(--muted);
   background: var(--wash);
 }
-.site-chrome .jump-trigger kbd { margin-left: 8px; border-color: #c8cfd2; background: var(--paper); }
-.site-chrome .jump-trigger:is(:hover,:focus-visible) { border-color: #92a59e; color: var(--accent); }
+.site-chrome .jump-trigger kbd { margin-left: 8px; border-color: var(--line); background: var(--paper); }
+.site-chrome .jump-trigger:is(:hover,:focus-visible) { border-color: #aaa89e; color: var(--ink); }
 .site-chrome .desktop-nav a[aria-current] { font-weight: 650; }
 @media(min-width: 1200px) {
   .masthead:not([data-localized]) .jump-trigger { min-width: 174px; }
@@ -118,4 +125,35 @@ body { margin: 0; font: 16px/1.7 var(--sans); display: flex; min-height: 100vh; 
 }
 @media(max-width: 920px) {
   .site-chrome .jump-trigger { min-width: 44px; min-height: 44px; padding: 0 9px; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand img { transition: transform .28s ease-out; }
+  .brand:is(:hover,:focus-visible) img { transform: rotate(-8deg) translateY(-1px); }
+  dialog.jump-dialog[open] { animation: open-search .18s ease-out; }
+  @keyframes open-search {
+    from { opacity: .35; transform: translateY(-8px); }
+  }
+}
+
+/* Scroll-linked feedback only on long, individual articles. */
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    body:has(.research-body, .article-shell)::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: 2px;
+      background: var(--vermilion);
+      z-index: 20;
+      pointer-events: none;
+      transform-origin: left;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes reading-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+  }
 }

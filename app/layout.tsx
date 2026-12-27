@@ -16,7 +16,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale}>
       <head>
-        <meta name="theme-color" content="#fbfaf6" />
+        <meta name="theme-color" content="#fcfbf7" />
       </head>
       <body>
         <LocaleProvider locale={locale} chrome={messages.chrome}>

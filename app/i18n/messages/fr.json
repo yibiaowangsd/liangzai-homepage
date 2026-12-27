@@ -120,7 +120,8 @@
       "description": "Je documente l’intégration des algorithmes post-quantiques dans TLS, TLCP, SSH et IKE, leurs performances et leur interopérabilité."
     },
     "title": "Notes de cryptographie",
-    "intro": "Je m’appelle Wang Yibiao. Je consigne ici mes essais d’interopérabilité et mes observations sur les échanges TLS, SSH et IKE en cryptographie post-quantique.",
+    "author": "Wang Yibiao",
+    "intro": "Je m’appelle {author}. Je consigne ici mes essais d’interopérabilité et mes observations sur les échanges TLS, SSH et IKE en cryptographie post-quantique.",
     "research": "Dernières études",
     "allResearch": "Toutes les études",
     "allNews": "Toute l’actualité",
@@ -146,6 +147,8 @@
       "output": "Chiffré ou signature"
     },
     "focus": "Mes sujets",
+    "turn": "Cliquer ou faire glisser une roue",
+    "wheel": "Tourner la roue {n}",
     "rotor": "Comment le rotor transforme-t-il une lettre ?",
     "tasks": {
       "ml-kem": "Comment obtenir la même clé des deux côtés ?",
